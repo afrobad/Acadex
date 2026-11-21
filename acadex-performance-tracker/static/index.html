@@ -40,7 +40,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 16px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.03);
       position: sticky;
@@ -50,6 +50,17 @@
     .nav-tabs {
       display: flex;
       gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .nav-tabs::-webkit-scrollbar {
+      height: 4px;
+    }
+    .nav-tabs::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
     }
     .nav-tab {
       background: transparent;
@@ -694,13 +705,259 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
+
+    /* Notifications Bell & Dropdown */
+    .notif-wrapper {
+      position: relative;
+    }
+    .notif-bell-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      transition: background 0.15s;
+    }
+    .notif-bell-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .notif-badge {
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      min-width: 18px;
+      text-align: center;
+      line-height: 16px;
+    }
+    .notif-dropdown {
+      position: absolute;
+      top: 40px;
+      right: 0;
+      width: 360px;
+      max-height: 440px;
+      background: #fff;
+      color: #1e293b;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.18), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e2e8f0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeInDropdown 0.15s ease-out;
+    }
+    @keyframes fadeInDropdown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .notif-dropdown-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .notif-action-btn {
+      background: transparent;
+      border: none;
+      color: #1d3a8a;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .notif-action-btn:hover {
+      background: #e2e8f0;
+    }
+    .notif-items {
+      overflow-y: auto;
+      max-height: 380px;
+    }
+    .notif-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+    .notif-item:hover {
+      background: #f8fafc;
+    }
+    .notif-item.unread {
+      background: #eff6ff;
+    }
+    .notif-item.unread::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 16px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2563eb;
+    }
+    .notif-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 3px;
+    }
+    .notif-item.unread .notif-title {
+      color: #1d3a8a;
+      font-weight: 700;
+    }
+    .notif-message {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+    .notif-time {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .notif-empty {
+      padding: 24px;
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    /* Module Hero Card Styles for Navigation Shell */
+    .module-hero-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .module-hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .module-hero-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1d3a8a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+    }
+    .module-hero-desc {
+      font-size: 14px;
+      color: #64748b;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .module-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #dbeafe;
+      color: #1e40af;
+      letter-spacing: 0.5px;
+    }
+    .module-tag.green {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .module-tag.purple {
+      background: #f3e8ff;
+      color: #7e22ce;
+    }
+    .module-tag.amber {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .module-feature-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 18px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .module-feature-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+    .module-feature-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .module-feature-box p {
+      margin: 0;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+    .audit-table th, .audit-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .audit-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #475569;
+    }
   </style>
 </head>
 <body>
   <!-- Header -->
   <header>
-    <h2><span>🎓</span> Acadex · Performance Tracker</h2>
+    <h2><span>🎓</span> Acadex · Academic Hub</h2>
     <div class="header-user" id="header-user">
+      <!-- Notification Bell -->
+      <div class="notif-wrapper">
+        <button id="notif-btn" class="notif-bell-btn" onclick="toggleNotifications(event)" title="Notifications" aria-label="Notifications">
+          <span>🔔</span>
+          <span id="notif-badge" class="notif-badge" style="display: none;">0</span>
+        </button>
+        <div id="notif-dropdown" class="notif-dropdown" style="display: none;">
+          <div class="notif-dropdown-header">
+            <span style="font-weight: 700; font-size: 13px; color: #1e293b;">Notifications</span>
+            <button class="notif-action-btn" onclick="markAllRead(event)">Mark all read</button>
+          </div>
+          <div id="notif-items" class="notif-items">
+            <div class="notif-empty">Loading notifications...</div>
+          </div>
+        </div>
+      </div>
+
       <span class="user-pill" id="user-display">Loading...</span>
       <button class="btn-logout" onclick="logout()">Sign Out</button>
     </div>
@@ -708,18 +965,36 @@
 
   <!-- Top Navigation & Shared Course Bar -->
   <div class="top-nav-bar">
-    <div class="nav-tabs">
+    <div class="nav-tabs" id="main-nav-tabs">
       <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
         <span>📊</span> Overview
       </button>
       <button class="nav-tab" data-tab="marks" onclick="switchTab('marks')">
         <span>📝</span> Marks Entry
       </button>
-      <button class="nav-tab" data-tab="upload" onclick="switchTab('upload')">
-        <span>📤</span> Upload Sheet
+      <button class="nav-tab" data-tab="assessments" onclick="switchTab('assessments')">
+        <span>📈</span> Marks & Assessments
       </button>
       <button class="nav-tab" data-tab="setup" onclick="switchTab('setup')">
         <span>⚙️</span> Course Setup
+      </button>
+      <button class="nav-tab" data-tab="upload" onclick="switchTab('upload')">
+        <span>📤</span> Upload Sheet
+      </button>
+      <button class="nav-tab" data-tab="requests" onclick="switchTab('requests')">
+        <span>💬</span> Requests & Counselling
+      </button>
+      <button class="nav-tab" data-tab="tasks" onclick="switchTab('tasks')">
+        <span>📅</span> Tasks & Schedule
+      </button>
+      <button class="nav-tab" data-tab="ai" onclick="switchTab('ai')">
+        <span>🤖</span> AI Assistant & Templates
+      </button>
+      <button class="nav-tab" data-tab="recommendations" onclick="switchTab('recommendations')">
+        <span>📜</span> Recommendation Letters
+      </button>
+      <button class="nav-tab" data-tab="audit" onclick="switchTab('audit')">
+        <span>🛡️</span> Audit Logs
       </button>
     </div>
 
@@ -1266,6 +1541,190 @@
         </div>
       </div>
     </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: MARKS & ASSESSMENTS  (FR-04)        -->
+    <!-- ========================================== -->
+    <div class="tab-pane" id="tab-assessments">
+      <div class="module-hero-card">
+        <div class="module-hero-header">
+          <h2 class="module-hero-title"><span>📈</span> Marks &amp; Assessments</h2>
+          <span class="module-tag green">FR-04 · In Development</span>
+        </div>
+        <p class="module-hero-desc">
+          Comprehensive marks management across all assessment categories — per-student breakdowns, grade distributions, submission tracking, and weighted aggregate scores with live danger-zone indicators.
+        </p>
+      </div>
+      <div class="module-grid">
+        <div class="module-feature-box">
+          <h4>📊 Grade Distribution Charts</h4>
+          <p>Visual histograms and category-wise comparison charts for each assessment batch.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>🎯 Per-Student Scorecards</h4>
+          <p>Drill into individual student performance with itemised component-level scores.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>✏️ Bulk Marks Editor</h4>
+          <p>Edit multiple student marks simultaneously with inline validation and undo support.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>📥 Import / Export</h4>
+          <p>Upload CSV/Excel sheets, map columns, and export final grade sheets with one click.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 6: REQUESTS & COUNSELLING  (FR-05)     -->
+    <!-- ========================================== -->
+    <div class="tab-pane" id="tab-requests">
+      <div class="module-hero-card">
+        <div class="module-hero-header">
+          <h2 class="module-hero-title"><span>💬</span> Requests &amp; Counselling</h2>
+          <span class="module-tag purple">FR-05 · In Development</span>
+        </div>
+        <p class="module-hero-desc">
+          Students submit academic support requests and counselling appointments; faculty review, respond, and track resolution status in a structured, auditable inbox.
+        </p>
+      </div>
+      <div class="module-grid">
+        <div class="module-feature-box">
+          <h4>📨 Request Inbox</h4>
+          <p>Paginated, filterable list of incoming counselling requests from enrolled students.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>🗒️ Case Notes</h4>
+          <p>Write private faculty notes and attach recommended action plans per request.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>📆 Appointment Scheduler</h4>
+          <p>Propose and confirm meeting slots; integrated with the Tasks &amp; Schedule module.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>🔔 Auto-Notifications</h4>
+          <p>Students get instant bell notifications when their request status changes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 7: TASKS & SCHEDULE  (FR-06)           -->
+    <!-- ========================================== -->
+    <div class="tab-pane" id="tab-tasks">
+      <div class="module-hero-card">
+        <div class="module-hero-header">
+          <h2 class="module-hero-title"><span>📅</span> Tasks &amp; Schedule</h2>
+          <span class="module-tag amber">FR-06 · In Development</span>
+        </div>
+        <p class="module-hero-desc">
+          Personal task board and academic calendar for faculty — manage grading deadlines, office hours, counselling sessions, and department commitments in one place.
+        </p>
+      </div>
+      <div class="module-grid">
+        <div class="module-feature-box">
+          <h4>✅ Task Board</h4>
+          <p>Kanban-style to-do board with priority levels and course-linked task tagging.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>🗓️ Academic Calendar</h4>
+          <p>Month/week calendar view showing exam dates, submission deadlines, and counselling blocks.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>⏰ Deadline Reminders</h4>
+          <p>Automatic bell notifications 48 h and 24 h before each grading deadline.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>🔗 Course-Linked Events</h4>
+          <p>Events created for a course propagate to all enrolled students' dashboards.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 8: AI ASSISTANT & TEMPLATES  (FR-07)   -->
+    <!-- ========================================== -->
+    <div class="tab-pane" id="tab-ai">
+      <div class="module-hero-card">
+        <div class="module-hero-header">
+          <h2 class="module-hero-title"><span>🤖</span> AI Assistant &amp; Templates</h2>
+          <span class="module-tag">FR-07 · In Development</span>
+        </div>
+        <p class="module-hero-desc">
+          AI-powered drafting tools for feedback memos, progress summaries, and standard academic correspondence — built on course data, with faculty review before sending.
+        </p>
+      </div>
+      <div class="module-grid">
+        <div class="module-feature-box">
+          <h4>✍️ Smart Feedback Generator</h4>
+          <p>Draft personalised student feedback using marks, attendance, and danger-zone data.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>📄 Document Templates</h4>
+          <p>Pre-built templates for progress reports, warning letters, and meeting agendas.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>💡 Performance Insights</h4>
+          <p>AI-generated observations on class-wide trends and cohort risk clusters.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>🔒 Faculty Review Gate</h4>
+          <p>All AI-generated content is staged for faculty approval before it is sent or stored.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 9: RECOMMENDATION LETTERS  (FR-08)     -->
+    <!-- ========================================== -->
+    <div class="tab-pane" id="tab-recommendations">
+      <div class="module-hero-card">
+        <div class="module-hero-header">
+          <h2 class="module-hero-title"><span>📜</span> Recommendation Letters</h2>
+          <span class="module-tag green">FR-08 · In Development</span>
+        </div>
+        <p class="module-hero-desc">
+          Students request recommendation letters through a structured form; faculty draft, sign, and issue them with a verifiable PDF download — all tracked in the audit log.
+        </p>
+      </div>
+      <div class="module-grid">
+        <div class="module-feature-box">
+          <h4>📝 Request Form</h4>
+          <p>Students specify purpose (internship, scholarship, visa) and desired submission date.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>🖋️ AI-Assisted Drafting</h4>
+          <p>Pre-fills letter body with academic history; faculty customise and approve.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>📂 Letter Archive</h4>
+          <p>Searchable history of all issued letters per faculty, with download links.</p>
+        </div>
+        <div class="module-feature-box">
+          <h4>🛡️ Audit Trail</h4>
+          <p>Every issue event is logged with timestamp and approver identity.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 10: AUDIT LOGS (Shared Foundation)     -->
+    <!-- ========================================== -->
+    <div class="tab-pane" id="tab-audit">
+      <div class="module-hero-card">
+        <div class="module-hero-header">
+          <h2 class="module-hero-title"><span>🛡️</span> Audit Logs</h2>
+          <span class="module-tag">Faculty &amp; Dept Head</span>
+        </div>
+        <p class="module-hero-desc">
+          Immutable record of all sensitive actions performed in the system — course creation, mark updates, assessment plan changes, and danger-zone rule adjustments.
+        </p>
+      </div>
+      <div id="audit-log-container">
+        <div style="text-align:center;padding:24px;color:#64748b;font-size:13px;">Loading audit logs…</div>
+      </div>
+    </div>
+
   </main>
 
   <!-- Student Detail Modal -->
@@ -1735,6 +2194,145 @@
         updateSetupCourseBadges();
         loadDangerZoneRules();
       }
+      if (tabId === 'audit') {
+        loadAuditLogs();
+      }
+    }
+
+    // ================================================================
+    // NOTIFICATION SYSTEM
+    // ================================================================
+    let notificationsOpen = false;
+
+    function formatRelativeTime(isoStr) {
+      const diff = Date.now() - new Date(isoStr).getTime();
+      const m = Math.floor(diff / 60000);
+      if (m < 1) return 'just now';
+      if (m < 60) return `${m}m ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ago`;
+      return `${Math.floor(h / 24)}d ago`;
+    }
+
+    async function loadNotifications() {
+      try {
+        const res = await fetch('/api/notifications', { headers: authHeaders() });
+        if (!res.ok) return;
+        const notifications = await res.json();
+        const unreadCount = notifications.filter(n => !n.is_read).length;
+
+        const badge = document.getElementById('notif-badge');
+        if (unreadCount > 0) {
+          badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        const container = document.getElementById('notif-items');
+        if (notifications.length === 0) {
+          container.innerHTML = '<div class="notif-empty">🎉 You\'re all caught up!</div>';
+          return;
+        }
+        container.innerHTML = notifications.map(n => `
+          <div class="notif-item ${n.is_read ? '' : 'unread'}" onclick="handleNotifClick(${n.id}, '${n.link || ''}')">
+            <div class="notif-title">${escapeHtml(n.title)}</div>
+            <div class="notif-message">${escapeHtml(n.message)}</div>
+            <div class="notif-time">${formatRelativeTime(n.created_at)}</div>
+          </div>`).join('');
+      } catch (e) {
+        console.error('Failed to load notifications:', e);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function handleNotifClick(id, link) {
+      try {
+        await fetch(`/api/notifications/${id}/read`, { method: 'PATCH', headers: authHeaders() });
+      } catch(e) {}
+      await loadNotifications();
+      if (link && link.startsWith('#')) {
+        const tabId = link.slice(1);
+        const pane = document.getElementById('tab-' + tabId);
+        if (pane) switchTab(tabId);
+      }
+      toggleNotifications();
+    }
+
+    async function markAllRead(e) {
+      e && e.stopPropagation();
+      try {
+        await fetch('/api/notifications/mark-all-read', { method: 'PATCH', headers: authHeaders() });
+        await loadNotifications();
+      } catch(e) { console.error(e); }
+    }
+
+    function toggleNotifications(e) {
+      e && e.stopPropagation();
+      const dropdown = document.getElementById('notif-dropdown');
+      notificationsOpen = !notificationsOpen;
+      dropdown.style.display = notificationsOpen ? 'flex' : 'none';
+      dropdown.style.flexDirection = 'column';
+      if (notificationsOpen) loadNotifications();
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.querySelector('.notif-wrapper');
+      if (wrapper && !wrapper.contains(e.target) && notificationsOpen) {
+        toggleNotifications();
+      }
+    });
+
+    // ================================================================
+    // AUDIT LOG VIEWER
+    // ================================================================
+    async function loadAuditLogs() {
+      const container = document.getElementById('audit-log-container');
+      container.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;font-size:13px;">Loading…</div>';
+      try {
+        const res = await fetch('/api/audit-logs?limit=50', { headers: authHeaders() });
+        if (res.status === 403) {
+          container.innerHTML = '<div style="text-align:center;padding:24px;color:#b00020;font-size:13px;">⛔ Access restricted to Faculty and Department Heads.</div>';
+          return;
+        }
+        if (!res.ok) throw new Error('Failed to fetch audit logs');
+        const logs = await res.json();
+        if (logs.length === 0) {
+          container.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;">No audit entries found.</div>';
+          return;
+        }
+        container.innerHTML = `
+          <div style="overflow-x:auto;">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Action</th>
+                  <th>Entity</th>
+                  <th>Entity ID</th>
+                  <th>Details</th>
+                  <th>When</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${logs.map(l => `
+                  <tr>
+                    <td>${l.id}</td>
+                    <td><code style="font-size:11px;background:#f1f5f9;padding:2px 6px;border-radius:4px;">${escapeHtml(l.action)}</code></td>
+                    <td>${escapeHtml(l.entity_type)}</td>
+                    <td>${l.entity_id !== null ? escapeHtml(String(l.entity_id)) : '—'}</td>
+                    <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#64748b;">${l.details ? escapeHtml(l.details) : '—'}</td>
+                    <td style="white-space:nowrap;">${formatRelativeTime(l.created_at)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } catch(e) {
+        container.innerHTML = `<div style="text-align:center;padding:24px;color:#b00020;font-size:13px;">Failed to load audit logs: ${escapeHtml(e.message)}</div>`;
+      }
     }
 
     function focusEditPlan() {
@@ -1796,11 +2394,14 @@
           throw new Error(`Profile fetch failed (${userRes.status})`);
         }
         const user = await userRes.json();
-        document.getElementById("user-display").textContent = `${user.name} (${user.email})`;
+        const roleLabel = { faculty: 'Faculty', dept_head: 'Dept Head', student: 'Student' }[user.role] || user.role;
+        document.getElementById("user-display").textContent = `${user.name} · ${roleLabel}`;
+        // Load notifications after user is confirmed
+        loadNotifications();
       } catch (e) {
         console.error("Failed to load user:", e);
-        document.getElementById("user-display").textContent = "Faculty Portal";
-        showInitError("Unable to verify faculty profile. Please log in again.");
+        document.getElementById("user-display").textContent = "Portal";
+        showInitError("Unable to verify profile. Please log in again.");
       }
 
       // Step 2: Fetch courses

@@ -7,7 +7,7 @@ class UserRegister(BaseModel):
     name: str = Field(..., min_length=2, max_length=100, description="Full name of the faculty member")
     email: EmailStr = Field(..., description="Valid institutional or personal email")
     password: str = Field(..., description="Password (min 8 chars, 1 letter, 1 number)")
-    role: str = Field(default="faculty", description="Role: faculty")
+    role: str = Field(default="faculty", description="Role: faculty, dept_head, student")
 
     @field_validator("password")
     @classmethod
@@ -26,6 +26,15 @@ class UserRegister(BaseModel):
         cleaned = v.strip()
         if len(cleaned) < 2:
             raise ValueError("Name must be at least 2 characters.")
+        return cleaned
+
+    @field_validator("role")
+    @classmethod
+    def validate_role(cls, v: str) -> str:
+        allowed = {"faculty", "dept_head", "student"}
+        cleaned = (v or "faculty").strip().lower()
+        if cleaned not in allowed:
+            raise ValueError(f"Role must be one of: {', '.join(sorted(allowed))}")
         return cleaned
 
 class UserLogin(BaseModel):
@@ -263,3 +272,32 @@ class DangerZoneRuleUpdate(BaseModel):
     quiz_limit: float = Field(..., ge=0, description="Quiz danger threshold")
     midterm_limit: float = Field(..., ge=0, description="Midterm danger threshold")
     class_limit: float = Field(..., ge=0, description="Class performance danger threshold")
+
+class NotificationOut(BaseModel):
+    id: int
+    user_id: int
+    title: str
+    message: str
+    link: Optional[str] = None
+    is_read: bool
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class NotificationCreate(BaseModel):
+    user_id: int
+    title: str
+    message: str
+    link: Optional[str] = None
+
+class AuditLogOut(BaseModel):
+    id: int
+    user_id: Optional[int] = None
+    action: str
+    entity_type: str
+    entity_id: Optional[str] = None
+    details: Optional[str] = None
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+

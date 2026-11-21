@@ -52,3 +52,29 @@ def get_current_user(
     if user is None:
         raise credentials_exception
     return user
+
+def require_role(*allowed_roles: str):
+    """
+    FastAPI dependency factory enforcing Role-Based Access Control (RBAC).
+    Accepts one or more roles as strings, tuples, or lists:
+      e.g. Depends(require_role("dept_head"))
+      e.g. Depends(require_role("faculty", "dept_head"))
+    """
+    roles = set()
+    for r in allowed_roles:
+        if isinstance(r, (list, tuple, set)):
+            roles.update(str(item).strip().lower() for item in r)
+        else:
+            roles.add(str(r).strip().lower())
+
+    def role_checker(current_user: m.User = Depends(get_current_user)) -> m.User:
+        user_role = (current_user.role or "").strip().lower()
+        if user_role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Access forbidden: role '{current_user.role}' is not authorized. Required: {sorted(list(roles))}"
+            )
+        return current_user
+
+    return role_checker
+

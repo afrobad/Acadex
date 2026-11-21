@@ -1,3 +1,4 @@
+from typing import Optional, List
 from fastapi import FastAPI, Depends, HTTPException, Query, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -10,8 +11,10 @@ from .auth import (
     hash_password,
     verify_password,
     create_access_token,
-    get_current_user
+    get_current_user,
+    require_role
 )
+from .audit import log_audit
 
 Base.metadata.create_all(engine)
 app = FastAPI(title="Acadex - Performance Tracker (FR-03)")
@@ -130,6 +133,14 @@ def create_course(
 
     db.commit()
     db.refresh(course)
+    log_audit(
+        db,
+        action="CREATE_COURSE",
+        entity_type="course",
+        entity_id=course.id,
+        user_id=current_user.id,
+        details={"code": course.code, "name": course.name}
+    )
     return course
 
 @app.post("/api/courses/{course_id}/students", response_model=s.StudentEnrollOut, status_code=status.HTTP_201_CREATED)
@@ -432,6 +443,16 @@ def update_assessment_plan(
     plans = db.query(m.AssessmentPlan).filter_by(course_id=course_id).all()
     items = [{"category": p.category, "max_marks": p.max_marks} for p in plans]
     total = round(sum(p.max_marks for p in plans), 2)
+
+    log_audit(
+        db,
+        action="UPDATE_ASSESSMENT_PLAN",
+        entity_type="assessment_plan",
+        entity_id=course.id,
+        user_id=current_user.id,
+        details={"total_max_marks": total, "course_code": course.code}
+    )
+
     return {
         "course_id": course.id,
         "course_code": course.code,
@@ -528,6 +549,20 @@ def update_danger_zone_rules(
 
     db.commit()
     db.refresh(rule)
+
+    log_audit(
+        db,
+        action="UPDATE_DANGER_RULES",
+        entity_type="danger_zone_rule",
+        entity_id=course.id,
+        user_id=current_user.id,
+        details={
+            "quiz_limit": rule.quiz_limit,
+            "midterm_limit": rule.midterm_limit,
+            "class_limit": rule.class_limit,
+            "course_code": course.code
+        }
+    )
 
     return {
         "course_id": course.id,
@@ -712,6 +747,14 @@ def save_bulk_marks(
             saved_count += 1
 
         db.commit()
+        log_audit(
+            db,
+            action="UPDATE_MARKS",
+            entity_type="mark",
+            entity_id=course.id,
+            user_id=current_user.id,
+            details={"saved_count": saved_count, "course_code": course.code}
+        )
     except Exception as exc:
         db.rollback()
         raise HTTPException(
@@ -725,6 +768,77 @@ def save_bulk_marks(
         "saved_count": saved_count,
         "message": f"Successfully updated {saved_count} mark{'s' if saved_count != 1 else ''}."
     }
+
+# ============================================================================
+# Notification Endpoints (FR-04 Shared Foundation)
+# ============================================================================
+@app.get("/api/notifications", response_model=List[s.NotificationOut])
+def get_notifications(
+    unread_only: bool = Query(False, description="Filter for unread notifications only"),
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.Notification).filter(m.Notification.user_id == current_user.id)
+    if unread_only:
+        query = query.filter(m.Notification.is_read == False)
+    notifications = query.order_by(m.Notification.created_at.desc()).all()
+    return notifications
+
+@app.patch("/api/notifications/{notification_id}/read", response_model=s.NotificationOut)
+def mark_notification_as_read(
+    notification_id: int,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    notif = db.query(m.Notification).filter(
+        m.Notification.id == notification_id,
+        m.Notification.user_id == current_user.id
+    ).first()
+    if not notif:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Notification not found"
+        )
+    notif.is_read = True
+    db.commit()
+    db.refresh(notif)
+    return notif
+
+@app.patch("/api/notifications/mark-all-read")
+def mark_all_notifications_read(
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    db.query(m.Notification).filter(
+        m.Notification.user_id == current_user.id,
+        m.Notification.is_read == False
+    ).update({"is_read": True})
+    db.commit()
+    return {"message": "All notifications marked as read"}
+
+# ============================================================================
+# Audit Log Endpoints (FR-04 Shared Foundation)
+# ============================================================================
+@app.get("/api/audit-logs", response_model=List[s.AuditLogOut])
+def get_audit_logs(
+    limit: int = Query(50, ge=1, le=200),
+    action: Optional[str] = None,
+    entity_type: Optional[str] = None,
+    current_user: m.User = Depends(require_role("dept_head", "faculty")),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.AuditLog)
+    if action:
+        query = query.filter(m.AuditLog.action == action.strip().upper())
+    if entity_type:
+        query = query.filter(m.AuditLog.entity_type == entity_type.strip().lower())
+
+    # Faculty members see their own audit trail; department head sees department-wide audit logs
+    if current_user.role != "dept_head":
+        query = query.filter(m.AuditLog.user_id == current_user.id)
+
+    logs = query.order_by(m.AuditLog.created_at.desc()).limit(limit).all()
+    return logs
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 

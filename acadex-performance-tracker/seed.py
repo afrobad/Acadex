@@ -28,6 +28,24 @@ def seed_database(verbose=True):
         role="faculty"
     )
     db.add(other_faculty)
+
+    # 2b. Create Demo Department Head User
+    demo_dept_head = m.User(
+        name="Prof. Dr. Syed Akhter Hossain",
+        email="head@diu.edu.bd",
+        hashed_password=hash_password("Password123"),
+        role="dept_head"
+    )
+    db.add(demo_dept_head)
+
+    # 2c. Create Demo Student User
+    demo_student_user = m.User(
+        name="Tanvir Rahman",
+        email="student@diu.edu.bd",
+        hashed_password=hash_password("Password123"),
+        role="student"
+    )
+    db.add(demo_student_user)
     db.flush()
 
     # 3. Create courses:
@@ -197,11 +215,108 @@ def seed_database(verbose=True):
     ]
     seed_cohort(course_cse221, list(zip(students_cse221, profiles_cse221)), datetime.date(2026, 9, 3))
 
+    # 6. Seed Sample Notifications
+    now = datetime.datetime.now(datetime.timezone.utc)
+    sample_notifications = [
+        # Faculty notifications (1 unread, 1 read)
+        m.Notification(
+            user_id=demo_faculty.id,
+            title="Assessment Deadline",
+            message="Midterm marks submission for SE 331 is due this Friday.",
+            link="#marks",
+            is_read=False,
+            created_at=now - datetime.timedelta(hours=2)
+        ),
+        m.Notification(
+            user_id=demo_faculty.id,
+            title="Counselling Request",
+            message="Tanvir Rahman submitted a counselling request regarding SE 331.",
+            link="#requests",
+            is_read=False,
+            created_at=now - datetime.timedelta(hours=5)
+        ),
+        m.Notification(
+            user_id=demo_faculty.id,
+            title="Welcome to Acadex",
+            message="Your faculty account is active with 3 assigned courses.",
+            link="#overview",
+            is_read=True,
+            created_at=now - datetime.timedelta(days=2)
+        ),
+        # Dept Head notifications
+        m.Notification(
+            user_id=demo_dept_head.id,
+            title="Department Danger Zone Report",
+            message="4 students flagged in danger zone across SE 331 and SE 311.",
+            link="#overview",
+            is_read=False,
+            created_at=now - datetime.timedelta(hours=1)
+        ),
+        m.Notification(
+            user_id=demo_dept_head.id,
+            title="Curriculum Assessment Review",
+            message="Syllabus weighting schemes for Fall 2026 have been approved.",
+            link="#setup",
+            is_read=True,
+            created_at=now - datetime.timedelta(days=1)
+        ),
+        # Student notifications
+        m.Notification(
+            user_id=demo_student_user.id,
+            title="Quiz 2 Marks Available",
+            message="Quiz 2 marks have been published for SE 331.",
+            link="#marks",
+            is_read=False,
+            created_at=now - datetime.timedelta(hours=3)
+        ),
+        m.Notification(
+            user_id=demo_student_user.id,
+            title="Attendance Summary",
+            message="Your attendance for the current semester is in good standing.",
+            link="#overview",
+            is_read=True,
+            created_at=now - datetime.timedelta(days=3)
+        )
+    ]
+    db.add_all(sample_notifications)
+
+    # 7. Seed Initial Audit Logs
+    sample_audit_logs = [
+        m.AuditLog(
+            user_id=demo_faculty.id,
+            action="CREATE_COURSE",
+            entity_type="course",
+            entity_id=str(course_se331.id),
+            details='{"code": "SE 331", "name": "Software Engineering Design"}',
+            created_at=now - datetime.timedelta(days=10)
+        ),
+        m.AuditLog(
+            user_id=demo_faculty.id,
+            action="UPDATE_ASSESSMENT_PLAN",
+            entity_type="assessment_plan",
+            entity_id=str(course_se331.id),
+            details='{"course_code": "SE 331", "total_marks": 105.0}',
+            created_at=now - datetime.timedelta(days=5)
+        ),
+        m.AuditLog(
+            user_id=demo_dept_head.id,
+            action="REVIEW_DEPARTMENT_METRICS",
+            entity_type="system",
+            entity_id="dept_cse",
+            details='{"action": "Standing inspection for 4 running courses"}',
+            created_at=now - datetime.timedelta(days=1)
+        ),
+    ]
+    db.add_all(sample_audit_logs)
+
     db.commit()
     if verbose:
         print("Seeding completed successfully.")
         print("Demo Faculty: faculty@diu.edu.bd (Password: Password123) -> Owns SE 331, SE 311, CSE 221 (Plans: 105)")
         print("Other Faculty: sadia.faculty@diu.edu.bd (Password: Password123) -> Owns SE 412 (Plan: 100)")
+        print("Demo Dept Head: head@diu.edu.bd (Password: Password123) -> Role: dept_head")
+        print("Demo Student: student@diu.edu.bd (Password: Password123) -> Role: student")
+
     return db
 
 db = seed_database(verbose=False)
