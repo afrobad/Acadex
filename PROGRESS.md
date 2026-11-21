@@ -22,4 +22,12 @@
 - [x] Course Marks Lock and Dept Head Approval Workflow
 - [x] Marks Export endpoint (.xlsx / .csv)
 - [x] Comprehensive test suite for FR-04 backend (`test_marks_management_fr04.py`, 42/42 tests passing)
-- [ ] Step 2: Frontend wiring in `static/index.html` (Marks & Assessments tab)
+- [x] Step 2: Frontend wiring in `static/index.html` (Marks & Assessments tab)
+  - [x] Assessment Items Manager (item chips, plan total weight warning badge, add/rename/delete)
+  - [x] Centralized Marks Grid (student search, dirty-cell tracking, atomic save, inline error tooltips)
+  - [x] Per-cell and per-row Marks History modal (`/api/courses/{id}/marks/history`)
+  - [x] In-memory Excel/CSV Upload with Preview modal (file validation, match statistics, save valid rows)
+  - [x] Course Lock / Unlock toggle and Locked mark status
+  - [x] Mark Change Request flow on locked cells and Dept Head Pending Approvals review panel
+  - [x] Export marks buttons (.xlsx and .csv)
+  - [x] All 42 automated tests verified passing

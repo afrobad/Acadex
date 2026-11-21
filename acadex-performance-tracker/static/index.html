@@ -934,6 +934,190 @@
       font-weight: 700;
       color: #475569;
     }
+
+    /* FR-04 Marks & Assessments UI Styles */
+    .fr04-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 16px;
+    }
+    .fr04-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+    .badge-locked {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-unlocked {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-plan-ok {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-plan-warn {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .items-container {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .items-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .item-chip-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .item-chip-info b {
+      font-size: 14px;
+      color: #1e293b;
+      display: block;
+    }
+    .item-chip-info span {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .item-chip-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-icon-tiny {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+    .btn-icon-tiny:hover {
+      background: #e2e8f0;
+    }
+    .mark-cell-dirty {
+      background-color: #fef9c3 !important;
+      border-color: #eab308 !important;
+      font-weight: bold;
+    }
+    .mark-cell-invalid {
+      background-color: #fee2e2 !important;
+      border-color: #ef4444 !important;
+      color: #b91c1c !important;
+    }
+    .mark-cell-locked {
+      background-color: #f1f5f9;
+      cursor: pointer;
+    }
+    .cell-err-msg {
+      font-size: 10px;
+      color: #b91c1c;
+      display: block;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 14px;
+    }
+    .preview-table th, .preview-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .preview-table th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+    }
+    .preview-row-valid {
+      background: #f0fdf4;
+    }
+    .preview-row-error {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .approvals-panel {
+      background: #fff;
+      border: 1.5px solid #3b82f6;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.1);
+    }
   </style>
 </head>
 <body>
@@ -1546,31 +1730,86 @@
     <!-- TAB 5: MARKS & ASSESSMENTS  (FR-04)        -->
     <!-- ========================================== -->
     <div class="tab-pane" id="tab-assessments">
-      <div class="module-hero-card">
-        <div class="module-hero-header">
-          <h2 class="module-hero-title"><span>📈</span> Marks &amp; Assessments</h2>
-          <span class="module-tag green">FR-04 · In Development</span>
+      <!-- Toolbar -->
+      <div class="fr04-toolbar">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a; font-size:18px;">
+            <span>📈</span> Marks &amp; Assessments Central
+          </h3>
+          <span style="font-size:13px; color:#64748b;">
+            Active Course: <strong id="fr04-course-title">Loading...</strong>
+            &nbsp;·&nbsp;
+            <span id="fr04-lock-badge" class="badge-unlocked">🔓 Open for Edits</span>
+          </span>
         </div>
-        <p class="module-hero-desc">
-          Comprehensive marks management across all assessment categories — per-student breakdowns, grade distributions, submission tracking, and weighted aggregate scores with live danger-zone indicators.
-        </p>
+        <div class="fr04-actions">
+          <button id="btn-toggle-lock" class="btn-secondary" onclick="toggleCourseLock()">
+            <span>🔒</span> Lock Marks
+          </button>
+          <button class="btn-secondary" onclick="exportMarks('xlsx')" title="Export course marks to Excel">
+            <span>📥</span> Download Excel
+          </button>
+          <button class="btn-secondary" onclick="exportMarks('csv')" title="Export course marks to CSV">
+            <span>📄</span> Download CSV
+          </button>
+          <button class="primary-btn" onclick="openUploadModal()">
+            <span>📤</span> Upload with Preview
+          </button>
+        </div>
       </div>
-      <div class="module-grid">
-        <div class="module-feature-box">
-          <h4>📊 Grade Distribution Charts</h4>
-          <p>Visual histograms and category-wise comparison charts for each assessment batch.</p>
+
+      <!-- Pending Mark Change Approvals (Dept Head & Course Inquiries) -->
+      <div id="fr04-approvals-panel" class="approvals-panel" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h4 style="margin:0; color:#1d3a8a; font-size:15px; display:flex; align-items:center; gap:8px;">
+            <span>🛡️</span> Pending Mark Change Requests for Department Approval
+          </h4>
+          <span id="fr04-pending-count-badge" class="badge-plan-warn">0 Pending</span>
         </div>
-        <div class="module-feature-box">
-          <h4>🎯 Per-Student Scorecards</h4>
-          <p>Drill into individual student performance with itemised component-level scores.</p>
+        <div id="fr04-approvals-list" style="overflow-x:auto;">
+          <!-- Approvals table rendered here -->
         </div>
-        <div class="module-feature-box">
-          <h4>✏️ Bulk Marks Editor</h4>
-          <p>Edit multiple student marks simultaneously with inline validation and undo support.</p>
+      </div>
+
+      <!-- Assessment Items & Weighting Distribution Manager -->
+      <div class="items-container">
+        <div class="items-header">
+          <div>
+            <h4 style="margin:0 0 4px 0; color:#1e293b; font-size:15px;">Assessment Items &amp; Syllabus Weighting</h4>
+            <span id="fr04-plan-badge" class="badge-plan-ok">Total: 100.0 / 100 Marks</span>
+          </div>
+          <div>
+            <button class="btn-secondary" onclick="openItemModal(null)" id="btn-add-item">
+              <span>➕</span> Add Assessment Item
+            </button>
+          </div>
         </div>
-        <div class="module-feature-box">
-          <h4>📥 Import / Export</h4>
-          <p>Upload CSV/Excel sheets, map columns, and export final grade sheets with one click.</p>
+        <div id="fr04-items-grid" class="items-grid">
+          <!-- Item chips rendered here -->
+        </div>
+      </div>
+
+      <!-- Centralized Spreadsheet Grid -->
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:18px 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <input type="text" id="fr04-search" placeholder="🔍 Search student ID or name..." oninput="filterFR04Grid()" style="padding:8px 14px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; min-width:260px;">
+            <span id="fr04-dirty-status" style="display:none; font-size:13px; color:#d97706; font-weight:700;">
+              ⚠️ <span id="fr04-dirty-count">0</span> unsaved change(s)
+            </span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="btn-fr04-discard" class="btn-secondary" onclick="discardFR04Changes()" style="display:none;">
+              ↺ Discard
+            </button>
+            <button id="btn-fr04-save" class="primary-btn" onclick="saveFR04Marks()" disabled>
+              💾 Save All Changes
+            </button>
+          </div>
+        </div>
+
+        <div id="fr04-grid-container" style="overflow-x:auto; max-height:580px; position:relative;">
+          <div style="text-align:center; padding:32px; color:#64748b;">Loading assessment grid...</div>
         </div>
       </div>
     </div>
@@ -1785,6 +2024,176 @@
         </thead>
         <tbody id="det-assessments"></tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- FR-04: Upload with Preview Modal -->
+  <div id="upload-preview-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeUploadModal()">
+    <div class="modal-card" style="max-width: 900px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>📤</span> Upload Marks with In-Memory Preview</h3>
+          <span style="font-size:13px; color:#64748b;">Supports .xlsx and .csv (Max 2 MB). Validates student enrollment and bounds before saving.</span>
+        </div>
+        <button class="modal-close" onclick="closeUploadModal()">&times;</button>
+      </div>
+
+      <div style="background:#f8fafc; border:2px dashed #cbd5e1; border-radius:10px; padding:24px; text-align:center; margin-bottom:16px;">
+        <input type="file" id="preview-file-input" accept=".xlsx,.csv" style="display:none;" onchange="handlePreviewFileSelected(this)">
+        <p style="margin:0 0 10px 0; font-size:14px; color:#334155;">
+          Select a spreadsheet (.xlsx or .csv) to preview
+        </p>
+        <button type="button" class="btn-secondary" onclick="document.getElementById('preview-file-input').click()">
+          Browse File
+        </button>
+        <span id="preview-selected-filename" style="margin-left:12px; font-weight:600; font-size:13px; color:#1d3a8a;"></span>
+      </div>
+
+      <div id="preview-status-area" style="display:none; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <span id="preview-stat-total" class="badge">Total: 0</span>
+            <span id="preview-stat-valid" class="badge-plan-ok">Valid: 0</span>
+            <span id="preview-stat-error" class="badge-plan-warn">Errors: 0</span>
+            <span id="preview-stat-matched" class="badge" style="background:#e0e7ff; color:#3730a3;">Matched: 0</span>
+          </div>
+          <button id="btn-confirm-save-upload" class="primary-btn" onclick="saveValidUploadedRows()" disabled>
+            Save Valid Rows
+          </button>
+        </div>
+      </div>
+
+      <div id="preview-table-container" style="max-height:360px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; display:none;">
+        <!-- Table populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- FR-04: Marks History Modal -->
+  <div id="history-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeHistoryModal()">
+    <div class="modal-card" style="max-width: 820px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>📜</span> Marks Change Audit Trail</h3>
+          <span id="history-modal-subtitle" style="font-size:13px; color:#64748b;">Chronological audit history of mark adjustments</span>
+        </div>
+        <button class="modal-close" onclick="closeHistoryModal()">&times;</button>
+      </div>
+      <div id="history-table-container" style="max-height:440px; overflow-y:auto;">
+        <div style="text-align:center; padding:24px; color:#64748b;">Loading history...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FR-04: Request Mark Change Modal (When course is locked) -->
+  <div id="change-request-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeChangeRequestModal()">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>🔒</span> Request Mark Change</h3>
+          <span style="font-size:13px; color:#64748b;">Course marks are locked. Submit a change request for Department Head review.</span>
+        </div>
+        <button class="modal-close" onclick="closeChangeRequestModal()">&times;</button>
+      </div>
+      <form id="change-request-form" onsubmit="submitChangeRequestForm(event)">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Student</label>
+          <input type="text" id="cr-student-display" readonly style="width:100%; padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          <input type="hidden" id="cr-student-code">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Assessment</label>
+            <input type="text" id="cr-assessment-display" readonly style="width:100%; padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <input type="hidden" id="cr-category">
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Current Mark</label>
+            <input type="text" id="cr-old-mark" readonly style="width:100%; padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Proposed New Mark *</label>
+          <input type="number" step="0.1" min="0" id="cr-new-mark" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Justification / Reason *</label>
+          <textarea id="cr-reason" rows="3" required placeholder="Explain why this mark adjustment is required (e.g. script re-check, re-evaluation)..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeChangeRequestModal()">Cancel</button>
+          <button type="submit" class="primary-btn" id="btn-submit-cr">Submit for Approval</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FR-04: Assessment Item Modal (Add/Edit) -->
+  <div id="item-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeItemModal()">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="item-modal-title" style="margin:0 0 4px 0; color:#1d3a8a;"><span>➕</span> Add Assessment Item</h3>
+          <span style="font-size:13px; color:#64748b;">Configure assessment component and maximum score</span>
+        </div>
+        <button class="modal-close" onclick="closeItemModal()">&times;</button>
+      </div>
+      <form id="item-form" onsubmit="submitItemForm(event)">
+        <input type="hidden" id="item-id">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Item Name *</label>
+          <input type="text" id="item-name" required placeholder="e.g. Quiz 3, Lab Test, Assignment 2" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Category *</label>
+          <select id="item-category" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#fff;">
+            <option value="quiz">Quiz</option>
+            <option value="assignment">Assignment</option>
+            <option value="presentation">Presentation</option>
+            <option value="midterm">Midterm</option>
+            <option value="final">Final</option>
+            <option value="attendance">Attendance</option>
+          </select>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Max Marks *</label>
+          <input type="number" step="0.5" min="0.5" id="item-max-marks" required placeholder="10.0" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Due / Exam Date (Optional)</label>
+          <input type="date" id="item-due-date" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeItemModal()">Cancel</button>
+          <button type="submit" class="primary-btn" id="btn-save-item">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FR-04: Approval Decision Modal (Dept Head) -->
+  <div id="approval-decision-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeApprovalDecisionModal()">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="app-decision-title" style="margin:0 0 4px 0; color:#1d3a8a;">Review Mark Change</h3>
+          <span style="font-size:13px; color:#64748b;">Department Head Evaluation Gate</span>
+        </div>
+        <button class="modal-close" onclick="closeApprovalDecisionModal()">&times;</button>
+      </div>
+      <div id="app-decision-details" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; margin-bottom:14px;">
+        <!-- Details populated dynamically -->
+      </div>
+      <input type="hidden" id="app-decision-req-id">
+      <input type="hidden" id="app-decision-action">
+      <div style="margin-bottom:16px;">
+        <label id="app-reason-label" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Reason / Comments *</label>
+        <textarea id="app-decision-reason" rows="3" required placeholder="Mandatory reason for decision..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn-secondary" onclick="closeApprovalDecisionModal()">Cancel</button>
+        <button type="button" id="btn-confirm-decision" class="primary-btn" onclick="executeApprovalDecision()">Confirm</button>
+      </div>
     </div>
   </div>
 
@@ -2197,6 +2606,9 @@
       if (tabId === 'audit') {
         loadAuditLogs();
       }
+      if (tabId === 'assessments') {
+        loadAssessmentsTab();
+      }
     }
 
     // ================================================================
@@ -2378,6 +2790,9 @@
       if (activeTab === 'marks') {
         loadMarksGrid();
       }
+      if (activeTab === 'assessments') {
+        loadAssessmentsTab();
+      }
     });
 
     async function init() {
@@ -2394,6 +2809,7 @@
           throw new Error(`Profile fetch failed (${userRes.status})`);
         }
         const user = await userRes.json();
+        activeUserRole = user.role || "faculty";
         const roleLabel = { faculty: 'Faculty', dept_head: 'Dept Head', student: 'Student' }[user.role] || user.role;
         document.getElementById("user-display").textContent = `${user.name} · ${roleLabel}`;
         // Load notifications after user is confirmed
@@ -3951,6 +4367,879 @@
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "Save Mark";
+      }
+    }
+
+    // ================================================================
+    // FR-04: CENTRALIZED MARKS & ASSESSMENTS LOGIC
+    // ================================================================
+    let fr04Items = [];
+    let fr04Students = [];
+    let fr04CourseLocked = false;
+    let fr04PendingRequests = [];
+    let dirtyFR04Cells = {}; // key: "student_code-assessment" -> payload
+    let fr04Errors = new Set();
+    let currentPreviewValidPayload = [];
+    let activeUserRole = "faculty";
+
+    function round1(val) {
+      if (val === null || val === undefined || isNaN(val)) return '0.0';
+      return (Math.round(Number(val) * 10) / 10).toFixed(1);
+    }
+
+    async function loadAssessmentsTab() {
+      const courseSelect = document.getElementById("course");
+      if (!courseSelect || !courseSelect.value) return;
+      const courseId = courseSelect.value;
+      const courseTitle = courseSelect.options[courseSelect.selectedIndex]?.text || "Selected Course";
+      
+      const titleEl = document.getElementById("fr04-course-title");
+      if (titleEl) titleEl.textContent = courseTitle;
+
+      // 1. Fetch Assessment Items & Plan Status
+      try {
+        const res = await fetch(`/api/courses/${courseId}/assessment-items`, { headers: authHeaders() });
+        if (res.ok) {
+          const data = await res.json();
+          fr04Items = data.items || [];
+          renderFR04Items(data);
+        }
+      } catch (err) {
+        console.error("Failed to load assessment items:", err);
+      }
+
+      // 2. Fetch Pending Approvals
+      try {
+        const res = await fetch(`/api/courses/${courseId}/marks/change-requests`, { headers: authHeaders() });
+        if (res.ok) {
+          fr04PendingRequests = await res.json();
+          renderFR04Approvals();
+        }
+      } catch (err) {
+        console.error("Failed to load change requests:", err);
+      }
+
+      // 3. Fetch Marks Grid
+      try {
+        const res = await fetch(`/api/courses/${courseId}/marks/grid`, { headers: authHeaders() });
+        if (res.ok) {
+          const data = await res.json();
+          fr04CourseLocked = !!data.is_marks_locked;
+          updateFR04LockBadge();
+          renderFR04Grid(data);
+        }
+      } catch (err) {
+        console.error("Failed to load marks grid:", err);
+      }
+    }
+
+    function updateFR04LockBadge() {
+      const badge = document.getElementById("fr04-lock-badge");
+      const btn = document.getElementById("btn-toggle-lock");
+      if (!badge || !btn) return;
+
+      if (fr04CourseLocked) {
+        badge.className = "badge-locked";
+        badge.innerHTML = "<span>🔒</span> Marks Locked";
+        btn.innerHTML = "<span>🔓</span> Unlock Marks";
+      } else {
+        badge.className = "badge-unlocked";
+        badge.innerHTML = "<span>🔓</span> Open for Edits";
+        btn.innerHTML = "<span>🔒</span> Lock Marks";
+      }
+    }
+
+    async function toggleCourseLock() {
+      const courseId = document.getElementById("course").value;
+      if (!courseId) return;
+
+      const endpoint = fr04CourseLocked ? `/api/courses/${courseId}/marks/unlock` : `/api/courses/${courseId}/marks/lock`;
+      try {
+        const res = await fetch(endpoint, { method: "POST", headers: authHeaders() });
+        if (!res.ok) {
+          const errData = await res.json();
+          alert(errData.detail || "Failed to toggle lock status.");
+          return;
+        }
+        await loadAssessmentsTab();
+      } catch (err) {
+        alert("Error connecting to server.");
+      }
+    }
+
+    function renderFR04Items(data) {
+      const planBadge = document.getElementById("fr04-plan-badge");
+      if (planBadge) {
+        if (data.is_plan_100) {
+          planBadge.className = "badge-plan-ok";
+          planBadge.textContent = `Total: ${data.total_max_marks} / 100 Marks (Standard)`;
+        } else {
+          planBadge.className = "badge-plan-warn";
+          planBadge.textContent = `⚠️ Total: ${data.total_max_marks} / 100 Marks (${data.warning_note || "Plan differs from 100 marks"})`;
+        }
+      }
+
+      const gridContainer = document.getElementById("fr04-items-grid");
+      if (!gridContainer) return;
+
+      if (!data.items || data.items.length === 0) {
+        gridContainer.innerHTML = '<div style="color:#64748b; font-size:13px;">No assessment items configured yet.</div>';
+        return;
+      }
+
+      gridContainer.innerHTML = data.items.map(it => `
+        <div class="item-chip-card">
+          <div class="item-chip-info">
+            <b>${escapeHtml(it.name)}</b>
+            <span>${escapeHtml(it.category.toUpperCase())} · Max: ${it.max_marks} marks</span>
+          </div>
+          <div class="item-chip-actions">
+            <button class="btn-icon-tiny" title="Edit / Rename" onclick='openItemModal(${JSON.stringify(it)})'>✏️</button>
+            <button class="btn-icon-tiny" title="Delete" onclick="deleteAssessmentItem(${it.id}, '${escapeHtml(it.name)}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openItemModal(item) {
+      const modal = document.getElementById("item-modal");
+      const title = document.getElementById("item-modal-title");
+      const idInput = document.getElementById("item-id");
+      const nameInput = document.getElementById("item-name");
+      const catInput = document.getElementById("item-category");
+      const maxInput = document.getElementById("item-max-marks");
+      const dueInput = document.getElementById("item-due-date");
+
+      if (item) {
+        title.innerHTML = "<span>✏️</span> Edit Assessment Item";
+        idInput.value = item.id;
+        nameInput.value = item.name;
+        catInput.value = item.category.toLowerCase();
+        maxInput.value = item.max_marks;
+        dueInput.value = item.due_date || "";
+      } else {
+        title.innerHTML = "<span>➕</span> Add Assessment Item";
+        idInput.value = "";
+        nameInput.value = "";
+        catInput.value = "quiz";
+        maxInput.value = "10.0";
+        dueInput.value = "";
+      }
+      modal.style.display = "flex";
+    }
+
+    function closeItemModal() {
+      document.getElementById("item-modal").style.display = "none";
+    }
+
+    async function submitItemForm(e) {
+      e.preventDefault();
+      const courseId = document.getElementById("course").value;
+      const itemId = document.getElementById("item-id").value;
+      const payload = {
+        name: document.getElementById("item-name").value.trim(),
+        category: document.getElementById("item-category").value,
+        max_marks: parseFloat(document.getElementById("item-max-marks").value),
+        due_date: document.getElementById("item-due-date").value || null
+      };
+
+      const url = itemId ? `/api/courses/${courseId}/assessment-items/${itemId}` : `/api/courses/${courseId}/assessment-items`;
+      const method = itemId ? "PUT" : "POST";
+
+      try {
+        const res = await fetch(url, {
+          method: method,
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          alert(errData.detail || "Failed to save assessment item.");
+          return;
+        }
+        closeItemModal();
+        await loadAssessmentsTab();
+      } catch (err) {
+        alert("Error saving assessment item.");
+      }
+    }
+
+    async function deleteAssessmentItem(itemId, name) {
+      if (!confirm(`Are you sure you want to delete assessment item '${name}'?`)) return;
+      const courseId = document.getElementById("course").value;
+      try {
+        const res = await fetch(`/api/courses/${courseId}/assessment-items/${itemId}`, {
+          method: "DELETE",
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          alert(errData.detail || "Failed to delete item.");
+          return;
+        }
+        await loadAssessmentsTab();
+      } catch (err) {
+        alert("Error deleting item.");
+      }
+    }
+
+    function renderFR04Approvals() {
+      const panel = document.getElementById("fr04-approvals-panel");
+      const list = document.getElementById("fr04-approvals-list");
+      const countBadge = document.getElementById("fr04-pending-count-badge");
+      if (!panel || !list) return;
+
+      const pending = fr04PendingRequests.filter(r => r.status === "pending");
+      if (countBadge) countBadge.textContent = `${pending.length} Pending`;
+
+      if (pending.length === 0) {
+        panel.style.display = "none";
+        return;
+      }
+      panel.style.display = "block";
+
+      const isDeptHead = activeUserRole === "dept_head";
+
+      list.innerHTML = `
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Student</th>
+              <th>Assessment</th>
+              <th>Current</th>
+              <th>Proposed</th>
+              <th>Reason</th>
+              <th>Status</th>
+              ${isDeptHead ? '<th>Action</th>' : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${pending.map(r => `
+              <tr>
+                <td>${formatRelativeTime(r.created_at)}</td>
+                <td><strong>${escapeHtml(r.student_code || '')}</strong> <span style="font-size:11px;color:#64748b;">(${escapeHtml(r.student_name || '')})</span></td>
+                <td><span class="badge" style="background:#f1f5f9;">${escapeHtml(r.assessment)}</span></td>
+                <td>${r.old_value !== null ? r.old_value : '—'}</td>
+                <td style="font-weight:700; color:#1d3a8a;">${r.new_value}</td>
+                <td style="max-width:240px; font-size:12px; color:#475569;">${escapeHtml(r.reason)}</td>
+                <td><span class="badge-plan-warn">Pending</span></td>
+                ${isDeptHead ? `
+                  <td>
+                    <button class="primary-btn" style="padding:4px 10px; font-size:12px; margin-right:4px;" onclick='openApprovalDecisionModal(${r.id}, "approve", "${escapeHtml(r.student_code)}", "${escapeHtml(r.assessment)}", ${r.new_value})'>Approve</button>
+                    <button class="btn-secondary" style="padding:4px 10px; font-size:12px; color:#b91c1c;" onclick='openApprovalDecisionModal(${r.id}, "reject", "${escapeHtml(r.student_code)}", "${escapeHtml(r.assessment)}", ${r.new_value})'>Reject</button>
+                  </td>
+                ` : ''}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openApprovalDecisionModal(reqId, action, studentCode, assessment, newVal) {
+      const modal = document.getElementById("approval-decision-modal");
+      const title = document.getElementById("app-decision-title");
+      const details = document.getElementById("app-decision-details");
+      const idInput = document.getElementById("app-decision-req-id");
+      const actionInput = document.getElementById("app-decision-action");
+      const reasonLabel = document.getElementById("app-reason-label");
+      const btn = document.getElementById("btn-confirm-decision");
+
+      idInput.value = reqId;
+      actionInput.value = action;
+      details.innerHTML = `<strong>Student:</strong> ${studentCode} · <strong>Assessment:</strong> ${assessment} · <strong>New Mark:</strong> ${newVal}`;
+
+      if (action === "approve") {
+        title.innerHTML = "<span>✅</span> Approve Mark Change";
+        reasonLabel.textContent = "Comments / Approval Note (Optional):";
+        btn.textContent = "Confirm Approval";
+        btn.style.background = "#15803d";
+      } else {
+        title.innerHTML = "<span>❌</span> Reject Mark Change";
+        reasonLabel.textContent = "Mandatory Reason for Rejection *:";
+        btn.textContent = "Confirm Rejection";
+        btn.style.background = "#b91c1c";
+      }
+
+      document.getElementById("app-decision-reason").value = "";
+      modal.style.display = "flex";
+    }
+
+    function closeApprovalDecisionModal() {
+      document.getElementById("approval-decision-modal").style.display = "none";
+    }
+
+    async function executeApprovalDecision() {
+      const reqId = document.getElementById("app-decision-req-id").value;
+      const action = document.getElementById("app-decision-action").value;
+      const reason = document.getElementById("app-decision-reason").value.trim();
+
+      if (action === "reject" && !reason) {
+        alert("Please provide a reason for rejecting this request.");
+        return;
+      }
+
+      const endpoint = `/api/marks/change-requests/${reqId}/${action}`;
+      try {
+        const res = await fetch(endpoint, {
+          method: "PATCH",
+          headers: authHeaders(),
+          body: JSON.stringify({ review_reason: reason || "Reviewed by Department Head" })
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          alert(errData.detail || "Action failed.");
+          return;
+        }
+        closeApprovalDecisionModal();
+        await load(); // Refreshes danger zones & overview charts
+        await loadAssessmentsTab();
+      } catch (err) {
+        alert("Error executing decision.");
+      }
+    }
+
+    function renderFR04Grid(data) {
+      fr04Students = data.students || [];
+      const container = document.getElementById("fr04-grid-container");
+      if (!container) return;
+
+      dirtyFR04Cells = {};
+      fr04Errors.clear();
+      updateFR04DirtyUI();
+
+      if (fr04Students.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:32px; color:#64748b;">No students enrolled in this course yet.</div>';
+        return;
+      }
+
+      let html = `
+        <table class="grid-table" id="fr04-table">
+          <thead>
+            <tr>
+              <th style="width:40px;">#</th>
+              <th style="min-width:110px;">Student ID</th>
+              <th style="min-width:160px; text-align:left;">Student Name</th>
+      `;
+
+      data.columns.forEach(col => {
+        html += `<th style="min-width:110px;">${escapeHtml(col.label)}<br><span style="font-size:11px; font-weight:normal; color:#64748b;">(Max ${col.max_marks})</span></th>`;
+      });
+
+      html += `
+              <th style="min-width:90px;">Total</th>
+              <th style="min-width:70px;">History</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      fr04Students.forEach((st, idx) => {
+        let totalScore = 0.0;
+        let cellsHtml = '';
+
+        data.columns.forEach(col => {
+          const isPending = !!col.pending || !!col.disabled;
+          const assessName = col.assessment;
+          const rawVal = (st.marks && st.marks[assessName] !== undefined) ? st.marks[assessName] : null;
+          const displayVal = rawVal !== null ? rawVal : '';
+          if (rawVal !== null) totalScore += Number(rawVal);
+
+          if (isPending) {
+            cellsHtml += `<td><input type="text" value="Pending" disabled class="grid-pending-input" title="Final-Term is pending"></td>`;
+          } else {
+            const cellKey = `${st.student_code}-${assessName}`;
+            cellsHtml += `
+              <td style="position:relative;">
+                <input type="number" step="0.1" min="0" max="${col.max_marks}"
+                  class="grid-mark-input ${fr04CourseLocked ? 'mark-cell-locked' : ''}"
+                  id="fr04-cell-${cellKey}"
+                  data-student="${st.student_code}"
+                  data-student-name="${escapeHtml(st.name)}"
+                  data-assessment="${escapeHtml(assessName)}"
+                  data-category="${escapeHtml(col.category)}"
+                  data-max="${col.max_marks}"
+                  data-orig="${displayVal}"
+                  value="${displayVal}"
+                  ${fr04CourseLocked ? 'readonly' : ''}
+                  onclick="onFR04CellClick(this)"
+                  oninput="onFR04CellInput(this)">
+                <span class="cell-err-msg" id="err-${cellKey}" style="display:none;"></span>
+              </td>
+            `;
+          }
+        });
+
+        html += `
+          <tr class="fr04-row" data-code="${st.student_code.toLowerCase()}" data-name="${st.name.toLowerCase()}">
+            <td style="color:#64748b; font-weight:600;">${idx + 1}</td>
+            <td><strong>${escapeHtml(st.student_code)}</strong></td>
+            <td style="text-align:left;">${escapeHtml(st.name)}</td>
+            ${cellsHtml}
+            <td><strong id="fr04-total-${st.student_code}" style="color:#1d3a8a;">${round1(totalScore)}</strong></td>
+            <td>
+              <button class="btn-icon-tiny" title="View Audit History" onclick="openHistoryModal('${st.student_code}', '')">📜</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    }
+
+    function onFR04CellClick(input) {
+      if (fr04CourseLocked) {
+        const studentCode = input.dataset.student;
+        const studentName = input.dataset.studentName;
+        const assessment = input.dataset.assessment;
+        const category = input.dataset.category;
+        const currentVal = input.value;
+        openChangeRequestModal(studentCode, studentName, assessment, category, currentVal);
+      }
+    }
+
+    function onFR04CellInput(input) {
+      if (fr04CourseLocked) return;
+
+      const studentCode = input.dataset.student;
+      const assessment = input.dataset.assessment;
+      const category = input.dataset.category;
+      const maxMarks = parseFloat(input.dataset.max);
+      const origValStr = input.dataset.orig;
+      const cellKey = `${studentCode}-${assessment}`;
+      const errEl = document.getElementById(`err-${cellKey}`);
+
+      const rawVal = input.value.trim();
+      let hasError = false;
+
+      if (rawVal !== "") {
+        const num = parseFloat(rawVal);
+        if (isNaN(num)) {
+          hasError = true;
+          if (errEl) { errEl.textContent = "Invalid number"; errEl.style.display = "block"; }
+        } else if (num < 0) {
+          hasError = true;
+          if (errEl) { errEl.textContent = "Cannot be negative"; errEl.style.display = "block"; }
+        } else if (num > maxMarks) {
+          hasError = true;
+          if (errEl) { errEl.textContent = `Max: ${maxMarks}`; errEl.style.display = "block"; }
+        }
+      }
+
+      if (hasError) {
+        input.classList.add("mark-cell-invalid");
+        fr04Errors.add(cellKey);
+      } else {
+        input.classList.remove("mark-cell-invalid");
+        if (errEl) errEl.style.display = "none";
+        fr04Errors.delete(cellKey);
+      }
+
+      // Check dirty state
+      const isDirty = (rawVal !== origValStr);
+      if (isDirty && !hasError && rawVal !== "") {
+        input.classList.add("mark-cell-dirty");
+        dirtyFR04Cells[cellKey] = {
+          student_code: studentCode,
+          category: category,
+          assessment: assessment,
+          obtained: parseFloat(rawVal),
+          total: maxMarks
+        };
+      } else {
+        input.classList.remove("mark-cell-dirty");
+        delete dirtyFR04Cells[cellKey];
+      }
+
+      updateFR04DirtyUI();
+    }
+
+    function updateFR04DirtyUI() {
+      const count = Object.keys(dirtyFR04Cells).length;
+      const statusSpan = document.getElementById("fr04-dirty-status");
+      const countSpan = document.getElementById("fr04-dirty-count");
+      const saveBtn = document.getElementById("btn-fr04-save");
+      const discardBtn = document.getElementById("btn-fr04-discard");
+
+      if (countSpan) countSpan.textContent = count;
+      if (statusSpan) statusSpan.style.display = count > 0 ? "inline-block" : "none";
+      if (discardBtn) discardBtn.style.display = count > 0 ? "inline-block" : "none";
+      if (saveBtn) {
+        saveBtn.disabled = (count === 0 || fr04Errors.size > 0);
+        saveBtn.textContent = count > 0 ? `💾 Save All Changes (${count})` : "💾 Save All Changes";
+      }
+    }
+
+    function discardFR04Changes() {
+      loadAssessmentsTab();
+    }
+
+    async function saveFR04Marks() {
+      const courseId = document.getElementById("course").value;
+      if (!courseId) return;
+
+      const itemsToSave = Object.values(dirtyFR04Cells);
+      if (itemsToSave.length === 0) return;
+
+      const saveBtn = document.getElementById("btn-fr04-save");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      try {
+        const res = await fetch(`/api/courses/${courseId}/marks/bulk`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify(itemsToSave)
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          alert(errData.detail || "Failed to save marks.");
+          saveBtn.disabled = false;
+          saveBtn.textContent = "💾 Save All Changes";
+          return;
+        }
+        await load(); // Refreshes danger zones & overview charts
+        await loadAssessmentsTab();
+      } catch (err) {
+        alert("Network error while saving marks.");
+        saveBtn.disabled = false;
+        saveBtn.textContent = "💾 Save All Changes";
+      }
+    }
+
+    function filterFR04Grid() {
+      const query = (document.getElementById("fr04-search").value || "").toLowerCase().trim();
+      const rows = document.querySelectorAll(".fr04-row");
+      rows.forEach(r => {
+        const code = r.dataset.code || "";
+        const name = r.dataset.name || "";
+        if (!query || code.includes(query) || name.includes(query)) {
+          r.style.display = "";
+        } else {
+          r.style.display = "none";
+        }
+      });
+    }
+
+    // History Modal
+    async function openHistoryModal(studentCode, assessment) {
+      const courseId = document.getElementById("course").value;
+      const modal = document.getElementById("history-modal");
+      const container = document.getElementById("history-table-container");
+      const subtitle = document.getElementById("history-modal-subtitle");
+
+      subtitle.textContent = studentCode ? `Audit trail for Student: ${studentCode}` : `Course Marks Audit History`;
+      container.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">Loading audit records...</div>';
+      modal.style.display = "flex";
+
+      let url = `/api/courses/${courseId}/marks/history?limit=100`;
+      if (studentCode) url += `&student_code=${encodeURIComponent(studentCode)}`;
+      if (assessment) url += `&assessment=${encodeURIComponent(assessment)}`;
+
+      try {
+        const res = await fetch(url, { headers: authHeaders() });
+        if (!res.ok) throw new Error("Failed to load history");
+        const logs = await res.json();
+
+        if (logs.length === 0) {
+          container.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">No history records found for this selection.</div>';
+          return;
+        }
+
+        container.innerHTML = `
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Student</th>
+                <th>Assessment</th>
+                <th>Old Value</th>
+                <th>New Value</th>
+                <th>Delta</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${logs.map(l => {
+                const oldV = l.old_value !== null ? l.old_value : '—';
+                const delta = l.old_value !== null ? round1(l.new_value - l.old_value) : '+New';
+                const deltaColor = delta > 0 ? '#15803d' : (delta < 0 ? '#b91c1c' : '#64748b');
+                return `
+                  <tr>
+                    <td style="white-space:nowrap;">${formatRelativeTime(l.created_at)}</td>
+                    <td><strong>${escapeHtml(l.student_code || '')}</strong> <span style="font-size:11px;color:#64748b;">(${escapeHtml(l.student_name || '')})</span></td>
+                    <td>${escapeHtml(l.assessment)}</td>
+                    <td>${oldV}</td>
+                    <td style="font-weight:700; color:#1d3a8a;">${l.new_value}</td>
+                    <td style="font-weight:600; color:${deltaColor};">${delta > 0 ? '+' + delta : delta}</td>
+                    <td><code style="font-size:11px; background:#f1f5f9; padding:2px 6px; border-radius:4px;">${escapeHtml(l.source)}</code></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div style="text-align:center; padding:24px; color:#b91c1c;">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function closeHistoryModal() {
+      document.getElementById("history-modal").style.display = "none";
+    }
+
+    // Change Request Modal
+    function openChangeRequestModal(studentCode, studentName, assessment, category, currentVal) {
+      document.getElementById("cr-student-display").value = `${studentCode} - ${studentName}`;
+      document.getElementById("cr-student-code").value = studentCode;
+      document.getElementById("cr-assessment-display").value = assessment;
+      document.getElementById("cr-category").value = category;
+      document.getElementById("cr-old-mark").value = currentVal || "0";
+      document.getElementById("cr-new-mark").value = currentVal || "";
+      document.getElementById("cr-reason").value = "";
+
+      document.getElementById("change-request-modal").style.display = "flex";
+    }
+
+    function closeChangeRequestModal() {
+      document.getElementById("change-request-modal").style.display = "none";
+    }
+
+    async function submitChangeRequestForm(e) {
+      e.preventDefault();
+      const courseId = document.getElementById("course").value;
+      const studentCode = document.getElementById("cr-student-code").value;
+      const assessment = document.getElementById("cr-assessment-display").value;
+      const category = document.getElementById("cr-category").value;
+      const newVal = parseFloat(document.getElementById("cr-new-mark").value);
+      const reason = document.getElementById("cr-reason").value.trim();
+
+      const btn = document.getElementById("btn-submit-cr");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      try {
+        const res = await fetch(`/api/courses/${courseId}/marks/change-requests`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({
+            student_code: studentCode,
+            assessment: assessment,
+            category: category,
+            new_value: newVal,
+            reason: reason
+          })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          alert(errData.detail || "Failed to submit request.");
+          btn.disabled = false;
+          btn.textContent = "Submit for Approval";
+          return;
+        }
+
+        alert("Mark change request submitted successfully. The Department Head has been notified for approval.");
+        closeChangeRequestModal();
+        await loadAssessmentsTab();
+      } catch (err) {
+        alert("Error connecting to server.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit for Approval";
+      }
+    }
+
+    // Export Buttons
+    async function exportMarks(format) {
+      const courseId = document.getElementById("course").value;
+      if (!courseId) return;
+
+      try {
+        const res = await fetch(`/api/courses/${courseId}/marks/export?format=${format}`, {
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          alert(errData.detail || "Export failed.");
+          return;
+        }
+
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.href = url;
+        a.download = `marks_export_${courseId}.${format}`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        a.remove();
+      } catch (err) {
+        alert("Failed to download export file.");
+      }
+    }
+
+    // Upload with Preview Modal
+    function openUploadModal() {
+      document.getElementById("preview-file-input").value = "";
+      document.getElementById("preview-selected-filename").textContent = "";
+      document.getElementById("preview-status-area").style.display = "none";
+      document.getElementById("preview-table-container").style.display = "none";
+      currentPreviewValidPayload = [];
+      document.getElementById("upload-preview-modal").style.display = "flex";
+    }
+
+    function closeUploadModal() {
+      document.getElementById("upload-preview-modal").style.display = "none";
+    }
+
+    async function handlePreviewFileSelected(input) {
+      if (!input.files || input.files.length === 0) return;
+      const file = input.files[0];
+      const courseId = document.getElementById("course").value;
+
+      document.getElementById("preview-selected-filename").textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const statusArea = document.getElementById("preview-status-area");
+      const tableContainer = document.getElementById("preview-table-container");
+      tableContainer.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">Validating and generating in-memory preview...</div>';
+      tableContainer.style.display = "block";
+      statusArea.style.display = "none";
+
+      try {
+        const token = getToken();
+        const res = await fetch(`/api/courses/${courseId}/marks/upload-preview`, {
+          method: "POST",
+          headers: token ? { "Authorization": `Bearer ${token}` } : {},
+          body: formData
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          tableContainer.innerHTML = `<div style="text-align:center; padding:24px; color:#b91c1c;">${escapeHtml(errData.detail || "Upload validation failed.")}</div>`;
+          return;
+        }
+
+        const data = await res.json();
+        renderUploadPreview(data);
+      } catch (err) {
+        tableContainer.innerHTML = `<div style="text-align:center; padding:24px; color:#b91c1c;">Connection error during file upload.</div>`;
+      }
+    }
+
+    function renderUploadPreview(data) {
+      document.getElementById("preview-stat-total").textContent = `Total: ${data.total_rows}`;
+      document.getElementById("preview-stat-valid").textContent = `Valid: ${data.valid_rows}`;
+      document.getElementById("preview-stat-error").textContent = `Errors: ${data.error_rows}`;
+      document.getElementById("preview-stat-matched").textContent = `Matched: ${data.matched_students}`;
+      document.getElementById("preview-status-area").style.display = "block";
+
+      const confirmBtn = document.getElementById("btn-confirm-save-upload");
+      confirmBtn.disabled = (data.valid_rows === 0);
+      confirmBtn.textContent = `Save ${data.valid_rows} Valid Rows`;
+
+      // Build payload for valid rows
+      currentPreviewValidPayload = [];
+      data.rows.filter(r => r.is_valid).forEach(r => {
+        Object.entries(r.marks).forEach(([assessName, val]) => {
+          if (val !== null && val !== undefined) {
+            // Find category from fr04Items
+            const matchItem = fr04Items.find(it => it.name.toLowerCase() === assessName.toLowerCase());
+            const cat = matchItem ? matchItem.category : "quiz";
+            const tot = matchItem ? matchItem.max_marks : 10.0;
+            currentPreviewValidPayload.push({
+              student_code: r.student_code,
+              category: cat,
+              assessment: assessName,
+              obtained: val,
+              total: tot
+            });
+          }
+        });
+      });
+
+      const tableContainer = document.getElementById("preview-table-container");
+      const columns = data.detected_columns || [];
+
+      let html = `
+        <table class="preview-table">
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Student ID</th>
+              <th>Student Name</th>
+              <th>Status</th>
+              <th>Diagnostics / Errors</th>
+      `;
+      columns.forEach(c => {
+        html += `<th>${escapeHtml(c)}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      data.rows.forEach(r => {
+        const rowClass = r.is_valid ? 'preview-row-valid' : 'preview-row-error';
+        const statusBadge = r.is_valid ? '<span class="badge-plan-ok">Valid</span>' : '<span class="badge-plan-warn">Error</span>';
+        const errText = r.errors && r.errors.length > 0 ? r.errors.join("; ") : "Ready to save";
+
+        html += `
+          <tr class="${rowClass}">
+            <td>${r.row_index}</td>
+            <td><strong>${escapeHtml(r.student_code || '—')}</strong></td>
+            <td>${escapeHtml(r.student_name || '—')}</td>
+            <td>${statusBadge}</td>
+            <td style="font-size:11px;">${escapeHtml(errText)}</td>
+        `;
+
+        columns.forEach(col => {
+          const val = r.marks ? r.marks[col] : undefined;
+          html += `<td>${val !== undefined && val !== null ? val : '—'}</td>`;
+        });
+
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table>`;
+      tableContainer.innerHTML = html;
+    }
+
+    async function saveValidUploadedRows() {
+      if (currentPreviewValidPayload.length === 0) {
+        alert("No valid rows available to save.");
+        return;
+      }
+      const courseId = document.getElementById("course").value;
+      const btn = document.getElementById("btn-confirm-save-upload");
+      btn.disabled = true;
+      btn.textContent = "Saving valid rows...";
+
+      try {
+        const res = await fetch(`/api/courses/${courseId}/marks/bulk`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify(currentPreviewValidPayload)
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          alert(errData.detail || "Failed to commit upload marks.");
+          btn.disabled = false;
+          return;
+        }
+
+        alert(`Successfully saved ${currentPreviewValidPayload.length} mark entries!`);
+        closeUploadModal();
+        await load(); // Refreshes danger zones & overview charts
+        await loadAssessmentsTab();
+      } catch (err) {
+        alert("Connection error while saving uploaded marks.");
+      } finally {
+        btn.disabled = false;
       }
     }
 
