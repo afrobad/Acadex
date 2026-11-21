@@ -301,3 +301,144 @@ class AuditLogOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+# ============================================================================
+# FR-04: Assessment Items, Marks History, Upload Preview & Change Requests
+# ============================================================================
+
+class AssessmentItemCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100, description="Assessment display name (e.g. Quiz 3)")
+    category: str = Field(..., description="quiz, assignment, midterm, final, presentation, attendance")
+    max_marks: float = Field(..., gt=0, description="Maximum marks (must be > 0)")
+    due_date: Optional[datetime.date] = None
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Item name cannot be empty.")
+        return cleaned
+
+    @field_validator("category")
+    @classmethod
+    def validate_category(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if cleaned not in ALLOWED_PLAN_CATEGORIES:
+            raise ValueError(f"Category must be one of: {', '.join(sorted(ALLOWED_PLAN_CATEGORIES))}")
+        return cleaned
+
+class AssessmentItemUpdate(BaseModel):
+    name: Optional[str] = None
+    category: Optional[str] = None
+    max_marks: Optional[float] = None
+    due_date: Optional[datetime.date] = None
+
+    @field_validator("category")
+    @classmethod
+    def validate_category(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            cleaned = v.strip().lower()
+            if cleaned not in ALLOWED_PLAN_CATEGORIES:
+                raise ValueError(f"Category must be one of: {', '.join(sorted(ALLOWED_PLAN_CATEGORIES))}")
+            return cleaned
+        return v
+
+    @field_validator("max_marks")
+    @classmethod
+    def validate_max_marks(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and v <= 0:
+            raise ValueError("Max marks must be greater than 0.")
+        return v
+
+class AssessmentItemOut(BaseModel):
+    id: int
+    course_id: int
+    name: str
+    category: str
+    max_marks: float
+    due_date: Optional[datetime.date] = None
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class AssessmentItemsListResponse(BaseModel):
+    course_id: int
+    course_code: str
+    items: list[AssessmentItemOut]
+    total_max_marks: float
+    is_plan_100: bool
+    warning_note: Optional[str] = None
+
+class MarksHistoryOut(BaseModel):
+    id: int
+    course_id: int
+    student_id: int
+    student_code: Optional[str] = None
+    student_name: Optional[str] = None
+    assessment: str
+    category: str
+    old_value: Optional[float] = None
+    new_value: float
+    source: str
+    user_id: Optional[int] = None
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class MarkChangeRequestCreate(BaseModel):
+    student_code: str = Field(..., min_length=1)
+    category: str = Field(..., min_length=1)
+    assessment: str = Field(..., min_length=1)
+    new_value: float = Field(..., ge=0)
+    reason: str = Field(..., min_length=3, description="Mandatory explanation for changing locked mark")
+
+class MarkChangeRequestReview(BaseModel):
+    review_reason: str = Field(..., min_length=1, description="Mandatory note or reason for decision")
+
+class MarkChangeRequestOut(BaseModel):
+    id: int
+    course_id: int
+    faculty_id: int
+    faculty_name: Optional[str] = None
+    student_id: int
+    student_code: Optional[str] = None
+    student_name: Optional[str] = None
+    category: str
+    assessment: str
+    old_value: Optional[float] = None
+    new_value: float
+    reason: str
+    status: str
+    reviewer_id: Optional[int] = None
+    review_reason: Optional[str] = None
+    reviewed_at: Optional[datetime.datetime] = None
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class CourseLockStatusOut(BaseModel):
+    course_id: int
+    course_code: str
+    is_marks_locked: bool
+    message: str
+
+class UploadPreviewRow(BaseModel):
+    row_index: int
+    student_code: str
+    student_name: Optional[str] = None
+    is_enrolled: bool
+    marks: dict[str, Optional[float]]
+    errors: list[str]
+    is_valid: bool
+
+class UploadPreviewResponse(BaseModel):
+    filename: str
+    total_rows: int
+    valid_rows: int
+    error_rows: int
+    detected_columns: list[str]
+    matched_students: int
+    unmatched_students: int
+    rows: list[UploadPreviewRow]
+
+

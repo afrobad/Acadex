@@ -1,7 +1,11 @@
+import io
+import csv
+import datetime
+import openpyxl
 from typing import Optional, List
-from fastapi import FastAPI, Depends, HTTPException, Query, status
+from fastapi import FastAPI, Depends, HTTPException, Query, status, UploadFile, File
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
 from .database import Base, engine, get_db
 from . import models as m
@@ -681,6 +685,12 @@ def save_bulk_marks(
     if not course or course.faculty_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
+    if course.is_marks_locked:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Course marks are locked. Direct edits are disabled. Please submit a mark change request for Department Head review."
+        )
+
     if not payload:
         return {
             "course_id": course.id,
@@ -716,7 +726,7 @@ def save_bulk_marks(
                 detail=f"Row {idx+1}: Category '{item.category}' is not allowed."
             )
 
-    # Step 2: Atomic Upsert in one transaction
+    # Step 2: Atomic Upsert in one transaction with MarksHistory tracking
     try:
         saved_count = 0
         for item in payload:
@@ -731,8 +741,11 @@ def save_bulk_marks(
                 m.Mark.assessment == assessment_clean
             ).first()
 
+            old_val = existing_mark.obtained if existing_mark else None
+            new_val = float(item.obtained)
+
             if existing_mark:
-                existing_mark.obtained = float(item.obtained)
+                existing_mark.obtained = new_val
                 existing_mark.total = float(item.total)
             else:
                 new_mark = m.Mark(
@@ -740,10 +753,24 @@ def save_bulk_marks(
                     course_id=course.id,
                     category=category_clean,
                     assessment=assessment_clean,
-                    obtained=float(item.obtained),
+                    obtained=new_val,
                     total=float(item.total)
                 )
                 db.add(new_mark)
+
+            if old_val != new_val:
+                hist = m.MarksHistory(
+                    course_id=course.id,
+                    student_id=student.id,
+                    assessment=assessment_clean,
+                    category=category_clean,
+                    old_value=old_val,
+                    new_value=new_val,
+                    source="grid",
+                    user_id=current_user.id
+                )
+                db.add(hist)
+
             saved_count += 1
 
         db.commit()
@@ -768,6 +795,749 @@ def save_bulk_marks(
         "saved_count": saved_count,
         "message": f"Successfully updated {saved_count} mark{'s' if saved_count != 1 else ''}."
     }
+
+# ============================================================================
+# FR-04: Assessment Items CRUD Endpoints
+# ============================================================================
+
+@app.get("/api/courses/{course_id}/assessment-items", response_model=s.AssessmentItemsListResponse)
+def get_assessment_items(
+    course_id: int,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or (course.faculty_id != current_user.id and current_user.role != "dept_head"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    items = db.query(m.AssessmentItem).filter_by(course_id=course.id).order_by(m.AssessmentItem.id).all()
+    if not items:
+        # Default seeds if none exist yet for this course
+        default_items = [
+            ("Quiz 1", "quiz", 10.0),
+            ("Quiz 2", "quiz", 10.0),
+            ("Assignment", "assignment", 5.0),
+            ("Presentation", "presentation", 8.0),
+            ("Midterm", "midterm", 30.0),
+            ("Attendance", "attendance", 7.0),
+            ("Final", "final", 30.0),
+        ]
+        created_items = []
+        for name, cat, mm in default_items:
+            it = m.AssessmentItem(course_id=course.id, name=name, category=cat, max_marks=mm)
+            db.add(it)
+            created_items.append(it)
+        db.commit()
+        for it in created_items:
+            db.refresh(it)
+        items = created_items
+
+    total = round(sum(it.max_marks for it in items), 2)
+    is_plan_100 = (total == 100.0)
+    warning_note = None if is_plan_100 else f"Total assessment plan marks ({total}) do not sum to 100. Standard DIU grading recommends a 100-mark distribution."
+
+    return {
+        "course_id": course.id,
+        "course_code": course.code,
+        "items": items,
+        "total_max_marks": total,
+        "is_plan_100": is_plan_100,
+        "warning_note": warning_note
+    }
+
+@app.post("/api/courses/{course_id}/assessment-items", response_model=s.AssessmentItemOut, status_code=status.HTTP_201_CREATED)
+def create_assessment_item(
+    course_id: int,
+    payload: s.AssessmentItemCreate,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or course.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    if course.is_marks_locked:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot add assessment items to a locked course.")
+
+    clean_name = payload.name.strip()
+    existing = db.query(m.AssessmentItem).filter(
+        m.AssessmentItem.course_id == course.id,
+        m.AssessmentItem.name.ilike(clean_name)
+    ).first()
+    if existing:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Assessment item '{clean_name}' already exists.")
+
+    item = m.AssessmentItem(
+        course_id=course.id,
+        name=clean_name,
+        category=payload.category.lower().strip(),
+        max_marks=payload.max_marks,
+        due_date=payload.due_date
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+
+    log_audit(db, "CREATE_ASSESSMENT_ITEM", "assessment_item", item.id, current_user.id, {"name": item.name, "max_marks": item.max_marks})
+    return item
+
+@app.put("/api/courses/{course_id}/assessment-items/{item_id}", response_model=s.AssessmentItemOut)
+def update_assessment_item(
+    course_id: int,
+    item_id: int,
+    payload: s.AssessmentItemUpdate,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or course.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    if course.is_marks_locked:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot modify assessment items in a locked course.")
+
+    item = db.query(m.AssessmentItem).filter_by(id=item_id, course_id=course.id).first()
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment item not found")
+
+    if payload.name is not None:
+        clean_name = payload.name.strip()
+        if not clean_name:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Item name cannot be empty")
+        item.name = clean_name
+    if payload.category is not None:
+        item.category = payload.category.lower().strip()
+    if payload.max_marks is not None:
+        item.max_marks = payload.max_marks
+    if payload.due_date is not None:
+        item.due_date = payload.due_date
+
+    db.commit()
+    db.refresh(item)
+    log_audit(db, "UPDATE_ASSESSMENT_ITEM", "assessment_item", item.id, current_user.id, {"name": item.name, "max_marks": item.max_marks})
+    return item
+
+@app.delete("/api/courses/{course_id}/assessment-items/{item_id}")
+def delete_assessment_item(
+    course_id: int,
+    item_id: int,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or course.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    if course.is_marks_locked:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot delete assessment items in a locked course.")
+
+    item = db.query(m.AssessmentItem).filter_by(id=item_id, course_id=course.id).first()
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment item not found")
+
+    item_name = item.name
+    db.delete(item)
+    db.commit()
+    log_audit(db, "DELETE_ASSESSMENT_ITEM", "assessment_item", item_id, current_user.id, {"name": item_name})
+    return {"message": f"Assessment item '{item_name}' deleted successfully."}
+
+# ============================================================================
+# FR-04: Excel/CSV Upload Preview Endpoint
+# ============================================================================
+
+@app.post("/api/courses/{course_id}/marks/upload-preview", response_model=s.UploadPreviewResponse)
+def preview_marks_upload(
+    course_id: int,
+    file: UploadFile = File(...),
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or (course.faculty_id != current_user.id and current_user.role != "dept_head"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    filename = file.filename or ""
+    parts = filename.split(".")
+    ext = parts[-1].lower() if len(parts) > 1 else ""
+    if ext not in ["csv", "xlsx"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid file format. Only .xlsx and .csv files are supported."
+        )
+
+    # 2 MB limit check
+    raw_bytes = file.file.read(2 * 1024 * 1024 + 1)
+    if len(raw_bytes) > 2 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="File size exceeds the 2 MB limit."
+        )
+
+    enrollments = db.query(m.Enrollment).filter_by(course_id=course.id).all()
+    enrolled_map = {e.student.student_code.strip(): e.student for e in enrollments}
+
+    items = db.query(m.AssessmentItem).filter_by(course_id=course.id).all()
+    item_max_map = {it.name.lower().strip(): it.max_marks for it in items}
+
+    parsed_rows_data = []
+    detected_headers = []
+
+    if ext == "csv":
+        try:
+            text = raw_bytes.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = raw_bytes.decode("latin-1")
+        reader = csv.DictReader(io.StringIO(text))
+        detected_headers = list(reader.fieldnames or [])
+        for row in reader:
+            parsed_rows_data.append(row)
+    else:  # xlsx
+        wb = openpyxl.load_workbook(io.BytesIO(raw_bytes), data_only=True)
+        sheet = wb.active
+        all_rows = list(sheet.iter_rows(values_only=True))
+        if all_rows:
+            header_row = [str(c or "").strip() for c in all_rows[0]]
+            detected_headers = [h for h in header_row if h]
+            for row in all_rows[1:]:
+                row_dict = {}
+                for idx, cell in enumerate(row):
+                    if idx < len(detected_headers):
+                        row_dict[detected_headers[idx]] = cell
+                parsed_rows_data.append(row_dict)
+
+    # Find the student identifier column
+    student_col = None
+    for h in detected_headers:
+        if h.lower().strip() in ["student_code", "student_id", "student id", "student", "id", "code"]:
+            student_col = h
+            break
+    if not student_col and detected_headers:
+        student_col = detected_headers[0]
+
+    mark_cols = [h for h in detected_headers if h != student_col]
+
+    preview_rows = []
+    matched_count = 0
+    unmatched_count = 0
+    valid_count = 0
+    error_count = 0
+
+    for idx, row in enumerate(parsed_rows_data, start=1):
+        raw_code = str(row.get(student_col, "") or "").strip()
+        student = enrolled_map.get(raw_code)
+        errors = []
+        marks_dict = {}
+
+        if not raw_code:
+            errors.append("Missing student ID")
+        elif not student:
+            errors.append(f"Student code '{raw_code}' is not enrolled in this course.")
+            unmatched_count += 1
+        else:
+            matched_count += 1
+
+        for col in mark_cols:
+            val_raw = row.get(col)
+            if val_raw is not None and str(val_raw).strip() != "":
+                try:
+                    num_val = float(str(val_raw).strip())
+                    if num_val < 0:
+                        errors.append(f"{col}: Mark cannot be negative ({num_val}).")
+                    col_lower = col.lower().strip()
+                    if col_lower in item_max_map and num_val > item_max_map[col_lower]:
+                        errors.append(f"{col}: Mark {num_val} exceeds max {item_max_map[col_lower]}.")
+                    marks_dict[col] = num_val
+                except ValueError:
+                    errors.append(f"{col}: Invalid numeric value '{val_raw}'.")
+            else:
+                marks_dict[col] = None
+
+        is_valid = (len(errors) == 0 and bool(student))
+        if is_valid:
+            valid_count += 1
+        else:
+            error_count += 1
+
+        preview_rows.append(s.UploadPreviewRow(
+            row_index=idx,
+            student_code=raw_code,
+            student_name=student.name if student else None,
+            is_enrolled=bool(student),
+            marks=marks_dict,
+            errors=errors,
+            is_valid=is_valid
+        ))
+
+    log_audit(db, "UPLOAD_PREVIEW_MARKS", "course", course.id, current_user.id, {"filename": filename, "total_rows": len(preview_rows), "valid_rows": valid_count})
+
+    return s.UploadPreviewResponse(
+        filename=filename,
+        total_rows=len(preview_rows),
+        valid_rows=valid_count,
+        error_rows=error_count,
+        detected_columns=detected_headers,
+        matched_students=matched_count,
+        unmatched_students=unmatched_count,
+        rows=preview_rows
+    )
+
+# ============================================================================
+# FR-04: Marks History Endpoint
+# ============================================================================
+
+@app.get("/api/courses/{course_id}/marks/history", response_model=List[s.MarksHistoryOut])
+def get_marks_history(
+    course_id: int,
+    student_code: Optional[str] = None,
+    assessment: Optional[str] = None,
+    limit: int = Query(100, ge=1, le=500),
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or (course.faculty_id != current_user.id and current_user.role != "dept_head"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    query = db.query(m.MarksHistory).filter(m.MarksHistory.course_id == course.id)
+    if student_code:
+        student = db.query(m.Student).filter_by(student_code=student_code.strip()).first()
+        if student:
+            query = query.filter(m.MarksHistory.student_id == student.id)
+        else:
+            return []
+    if assessment:
+        query = query.filter(m.MarksHistory.assessment.ilike(assessment.strip()))
+
+    histories = query.order_by(m.MarksHistory.created_at.desc()).limit(limit).all()
+    results = []
+    for h in histories:
+        results.append(s.MarksHistoryOut(
+            id=h.id,
+            course_id=h.course_id,
+            student_id=h.student_id,
+            student_code=h.student.student_code if h.student else None,
+            student_name=h.student.name if h.student else None,
+            assessment=h.assessment,
+            category=h.category,
+            old_value=h.old_value,
+            new_value=h.new_value,
+            source=h.source,
+            user_id=h.user_id,
+            created_at=h.created_at
+        ))
+    return results
+
+# ============================================================================
+# FR-04: Lock & Unlock Endpoints
+# ============================================================================
+
+@app.post("/api/courses/{course_id}/marks/lock", response_model=s.CourseLockStatusOut)
+def lock_course_marks(
+    course_id: int,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or (course.faculty_id != current_user.id and current_user.role != "dept_head"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    course.is_marks_locked = True
+    db.commit()
+
+    log_audit(db, "LOCK_MARKS", "course", course.id, current_user.id, {"course_code": course.code})
+    db.add(m.Notification(
+        user_id=course.faculty_id,
+        title="Marks Locked",
+        message=f"Assessment marks for course {course.code} are now locked.",
+        link="#marks"
+    ))
+    db.commit()
+    return {
+        "course_id": course.id,
+        "course_code": course.code,
+        "is_marks_locked": True,
+        "message": f"Marks for {course.code} are now locked. Direct edits require Department Head approval."
+    }
+
+@app.post("/api/courses/{course_id}/marks/unlock", response_model=s.CourseLockStatusOut)
+def unlock_course_marks(
+    course_id: int,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or (course.faculty_id != current_user.id and current_user.role != "dept_head"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    course.is_marks_locked = False
+    db.commit()
+
+    log_audit(db, "UNLOCK_MARKS", "course", course.id, current_user.id, {"course_code": course.code})
+    db.add(m.Notification(
+        user_id=course.faculty_id,
+        title="Marks Unlocked",
+        message=f"Assessment marks for course {course.code} have been unlocked.",
+        link="#marks"
+    ))
+    db.commit()
+    return {
+        "course_id": course.id,
+        "course_code": course.code,
+        "is_marks_locked": False,
+        "message": f"Marks for {course.code} have been unlocked."
+    }
+
+# ============================================================================
+# FR-04: Mark Change Requests & Approval Workflow
+# ============================================================================
+
+@app.post("/api/courses/{course_id}/marks/change-requests", response_model=s.MarkChangeRequestOut, status_code=status.HTTP_201_CREATED)
+def submit_mark_change_request(
+    course_id: int,
+    payload: s.MarkChangeRequestCreate,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or course.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    clean_code = payload.student_code.strip()
+    student = db.query(m.Student).filter_by(student_code=clean_code).first()
+    if not student:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Student '{clean_code}' not found.")
+
+    enrollment = db.query(m.Enrollment).filter_by(course_id=course.id, student_id=student.id).first()
+    if not enrollment:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Student '{clean_code}' is not enrolled in {course.code}.")
+
+    category_clean = payload.category.lower().strip()
+    assessment_clean = payload.assessment.strip()
+
+    existing_mark = db.query(m.Mark).filter_by(
+        student_id=student.id,
+        course_id=course.id,
+        category=category_clean,
+        assessment=assessment_clean
+    ).first()
+    old_val = existing_mark.obtained if existing_mark else None
+
+    req = m.MarkChangeRequest(
+        course_id=course.id,
+        faculty_id=current_user.id,
+        student_id=student.id,
+        category=category_clean,
+        assessment=assessment_clean,
+        old_value=old_val,
+        new_value=payload.new_value,
+        reason=payload.reason.strip(),
+        status="pending"
+    )
+    db.add(req)
+    db.commit()
+    db.refresh(req)
+
+    # Notify all Department Heads
+    dept_heads = db.query(m.User).filter_by(role="dept_head").all()
+    for head in dept_heads:
+        db.add(m.Notification(
+            user_id=head.id,
+            title="Mark Change Request",
+            message=f"{current_user.name} submitted mark change for {student.student_code} ({assessment_clean}: {payload.new_value}). Reason: {req.reason}",
+            link="#requests"
+        ))
+    db.commit()
+
+    log_audit(db, "SUBMIT_MARK_CHANGE_REQUEST", "mark_change_request", req.id, current_user.id, {"course_code": course.code, "student_code": student.student_code, "reason": req.reason})
+    return s.MarkChangeRequestOut(
+        id=req.id,
+        course_id=req.course_id,
+        faculty_id=req.faculty_id,
+        faculty_name=current_user.name,
+        student_id=req.student_id,
+        student_code=student.student_code,
+        student_name=student.name,
+        category=req.category,
+        assessment=req.assessment,
+        old_value=req.old_value,
+        new_value=req.new_value,
+        reason=req.reason,
+        status=req.status,
+        reviewer_id=None,
+        review_reason=None,
+        reviewed_at=None,
+        created_at=req.created_at
+    )
+
+@app.get("/api/courses/{course_id}/marks/change-requests", response_model=List[s.MarkChangeRequestOut])
+def list_mark_change_requests(
+    course_id: int,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or (course.faculty_id != current_user.id and current_user.role != "dept_head"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    query = db.query(m.MarkChangeRequest).filter_by(course_id=course.id)
+    if current_user.role == "faculty":
+        query = query.filter_by(faculty_id=current_user.id)
+
+    requests = query.order_by(m.MarkChangeRequest.created_at.desc()).all()
+    results = []
+    for r in requests:
+        results.append(s.MarkChangeRequestOut(
+            id=r.id,
+            course_id=r.course_id,
+            faculty_id=r.faculty_id,
+            faculty_name=r.faculty.name if r.faculty else None,
+            student_id=r.student_id,
+            student_code=r.student.student_code if r.student else None,
+            student_name=r.student.name if r.student else None,
+            category=r.category,
+            assessment=r.assessment,
+            old_value=r.old_value,
+            new_value=r.new_value,
+            reason=r.reason,
+            status=r.status,
+            reviewer_id=r.reviewer_id,
+            review_reason=r.review_reason,
+            reviewed_at=r.reviewed_at,
+            created_at=r.created_at
+        ))
+    return results
+
+@app.patch("/api/marks/change-requests/{request_id}/approve", response_model=s.MarkChangeRequestOut)
+def approve_mark_change_request(
+    request_id: int,
+    payload: Optional[s.MarkChangeRequestReview] = None,
+    current_user: m.User = Depends(require_role("dept_head")),
+    db: Session = Depends(get_db)
+):
+    req = db.get(m.MarkChangeRequest, request_id)
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Change request not found")
+
+    if req.status != "pending":
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Request is already {req.status}.")
+
+    req.status = "approved"
+    req.reviewer_id = current_user.id
+    req.review_reason = payload.review_reason.strip() if payload and payload.review_reason else "Approved by Department Head"
+    req.reviewed_at = datetime.datetime.utcnow()
+
+    # Apply mark update to database
+    mark = db.query(m.Mark).filter_by(
+        student_id=req.student_id,
+        course_id=req.course_id,
+        category=req.category,
+        assessment=req.assessment
+    ).first()
+
+    if mark:
+        mark.obtained = req.new_value
+    else:
+        mark = m.Mark(
+            student_id=req.student_id,
+            course_id=req.course_id,
+            category=req.category,
+            assessment=req.assessment,
+            obtained=req.new_value,
+            total=req.new_value or 10.0
+        )
+        db.add(mark)
+
+    # Record in MarksHistory
+    hist = m.MarksHistory(
+        course_id=req.course_id,
+        student_id=req.student_id,
+        assessment=req.assessment,
+        category=req.category,
+        old_value=req.old_value,
+        new_value=req.new_value,
+        source="approval",
+        user_id=current_user.id
+    )
+    db.add(hist)
+
+    # Notify faculty
+    db.add(m.Notification(
+        user_id=req.faculty_id,
+        title="Mark Change Approved",
+        message=f"Department Head approved mark change for student {req.student.student_code} ({req.assessment}: {req.new_value}).",
+        link="#marks"
+    ))
+
+    db.commit()
+    db.refresh(req)
+    log_audit(db, "APPROVE_MARK_CHANGE", "mark_change_request", req.id, current_user.id, {"new_value": req.new_value})
+
+    return s.MarkChangeRequestOut(
+        id=req.id,
+        course_id=req.course_id,
+        faculty_id=req.faculty_id,
+        faculty_name=req.faculty.name if req.faculty else None,
+        student_id=req.student_id,
+        student_code=req.student.student_code if req.student else None,
+        student_name=req.student.name if req.student else None,
+        category=req.category,
+        assessment=req.assessment,
+        old_value=req.old_value,
+        new_value=req.new_value,
+        reason=req.reason,
+        status=req.status,
+        reviewer_id=req.reviewer_id,
+        review_reason=req.review_reason,
+        reviewed_at=req.reviewed_at,
+        created_at=req.created_at
+    )
+
+@app.patch("/api/marks/change-requests/{request_id}/reject", response_model=s.MarkChangeRequestOut)
+def reject_mark_change_request(
+    request_id: int,
+    payload: s.MarkChangeRequestReview,
+    current_user: m.User = Depends(require_role("dept_head")),
+    db: Session = Depends(get_db)
+):
+    req = db.get(m.MarkChangeRequest, request_id)
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Change request not found")
+
+    if req.status != "pending":
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Request is already {req.status}.")
+
+    clean_reason = payload.review_reason.strip()
+    if not clean_reason:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Reason required to reject a mark change request.")
+
+    req.status = "rejected"
+    req.reviewer_id = current_user.id
+    req.review_reason = clean_reason
+    req.reviewed_at = datetime.datetime.utcnow()
+
+    # Notify faculty
+    db.add(m.Notification(
+        user_id=req.faculty_id,
+        title="Mark Change Rejected",
+        message=f"Department Head rejected mark change request for {req.student.student_code} ({req.assessment}). Reason: {clean_reason}",
+        link="#marks"
+    ))
+
+    db.commit()
+    db.refresh(req)
+    log_audit(db, "REJECT_MARK_CHANGE", "mark_change_request", req.id, current_user.id, {"reason": clean_reason})
+
+    return s.MarkChangeRequestOut(
+        id=req.id,
+        course_id=req.course_id,
+        faculty_id=req.faculty_id,
+        faculty_name=req.faculty.name if req.faculty else None,
+        student_id=req.student_id,
+        student_code=req.student.student_code if req.student else None,
+        student_name=req.student.name if req.student else None,
+        category=req.category,
+        assessment=req.assessment,
+        old_value=req.old_value,
+        new_value=req.new_value,
+        reason=req.reason,
+        status=req.status,
+        reviewer_id=req.reviewer_id,
+        review_reason=req.review_reason,
+        reviewed_at=req.reviewed_at,
+        created_at=req.created_at
+    )
+
+# ============================================================================
+# FR-04: Marks Export Endpoint
+# ============================================================================
+
+@app.get("/api/courses/{course_id}/marks/export")
+def export_course_marks(
+    course_id: int,
+    format: str = Query("xlsx", regex="^(xlsx|csv)$"),
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, course_id)
+    if not course or (course.faculty_id != current_user.id and current_user.role != "dept_head"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    enrollments = db.query(m.Enrollment).filter_by(course_id=course.id).all()
+    enrollments.sort(key=lambda e: e.student.student_code)
+
+    items = db.query(m.AssessmentItem).filter_by(course_id=course.id).order_by(m.AssessmentItem.id).all()
+    if items:
+        col_names = [it.name for it in items]
+    else:
+        col_names = ["Quiz 1", "Quiz 2", "Assignment", "Presentation", "Midterm", "Attendance"]
+
+    headers = ["Student ID", "Student Name"] + col_names + ["Total Score"]
+
+    data_rows = []
+    for e in enrollments:
+        st = e.student
+        marks = db.query(m.Mark).filter_by(student_id=st.id, course_id=course.id).all()
+        att = db.query(m.Attendance).filter_by(student_id=st.id, course_id=course.id).all()
+
+        marks_dict = {m.assessment: m.obtained for m in marks}
+        if "Attendance" not in marks_dict and att:
+            att_pct = sum(a.present for a in att) / len(att)
+            marks_dict["Attendance"] = round(att_pct * 7.0, 1)
+
+        row = [st.student_code, st.name]
+        total_score = 0.0
+        for c in col_names:
+            val = marks_dict.get(c, 0.0)
+            row.append(val)
+            if val:
+                total_score += val
+        row.append(round(total_score, 1))
+        data_rows.append(row)
+
+    safe_code = course.code.replace(" ", "_")
+    log_audit(db, "EXPORT_MARKS", "course", course.id, current_user.id, {"format": format, "rows": len(data_rows)})
+
+    if format == "csv":
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(headers)
+        writer.writerows(data_rows)
+        csv_bytes = output.getvalue().encode("utf-8")
+        return StreamingResponse(
+            io.BytesIO(csv_bytes),
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{safe_code}_marks.csv"'}
+        )
+    else:  # xlsx
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = f"{course.code} Marks"
+        ws.append(headers)
+
+        header_fill = openpyxl.styles.PatternFill(start_color="1D3A8A", end_color="1D3A8A", fill_type="solid")
+        header_font = openpyxl.styles.Font(color="FFFFFF", bold=True)
+        for cell in ws[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = openpyxl.styles.Alignment(horizontal="center")
+
+        for r in data_rows:
+            ws.append(r)
+
+        for col in ws.columns:
+            max_len = max(len(str(cell.value or "")) for cell in col)
+            col_letter = openpyxl.utils.get_column_letter(col[0].column)
+            ws.column_dimensions[col_letter].width = max(max_len + 4, 12)
+
+        excel_buf = io.BytesIO()
+        wb.save(excel_buf)
+        excel_buf.seek(0)
+        return StreamingResponse(
+            excel_buf,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{safe_code}_marks.xlsx"'}
+        )
+
 
 # ============================================================================
 # Notification Endpoints (FR-04 Shared Foundation)

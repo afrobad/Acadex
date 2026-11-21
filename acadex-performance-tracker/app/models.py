@@ -21,10 +21,14 @@ class Course(Base):
     code = Column(String, nullable=False)
     name = Column(String, nullable=False)
     faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    is_marks_locked = Column(Boolean, default=False, nullable=False)
 
     faculty = relationship("User", back_populates="courses")
     assessment_plans = relationship("AssessmentPlan", back_populates="course", cascade="all, delete-orphan")
     danger_zone_rule = relationship("DangerZoneRule", back_populates="course", uselist=False, cascade="all, delete-orphan")
+    assessment_items = relationship("AssessmentItem", back_populates="course", cascade="all, delete-orphan")
+    marks_history = relationship("MarksHistory", back_populates="course", cascade="all, delete-orphan")
+    change_requests = relationship("MarkChangeRequest", back_populates="course", cascade="all, delete-orphan")
 
 class DangerZoneRule(Base):
     __tablename__ = "danger_zone_rules"
@@ -104,4 +108,56 @@ class AuditLog(Base):
     created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
 
     user = relationship("User", back_populates="audit_logs")
+
+class AssessmentItem(Base):
+    __tablename__ = "assessment_items"
+    id = Column(Integer, primary_key=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False, index=True)
+    name = Column(String, nullable=False)          # Quiz 1, Quiz 2, Assignment, Presentation, Midterm, Final
+    category = Column(String, nullable=False)      # quiz, assignment, presentation, midterm, final, attendance
+    max_marks = Column(Float, nullable=False)
+    due_date = Column(Date, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    course = relationship("Course", back_populates="assessment_items")
+
+class MarksHistory(Base):
+    __tablename__ = "marks_history"
+    id = Column(Integer, primary_key=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False, index=True)
+    student_id = Column(Integer, ForeignKey("students.id"), nullable=False, index=True)
+    assessment = Column(String, nullable=False)
+    category = Column(String, nullable=False)
+    old_value = Column(Float, nullable=True)
+    new_value = Column(Float, nullable=False)
+    source = Column(String, nullable=False)        # grid, upload, approval, manual
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    course = relationship("Course", back_populates="marks_history")
+    student = relationship("Student")
+    user = relationship("User")
+
+class MarkChangeRequest(Base):
+    __tablename__ = "mark_change_requests"
+    id = Column(Integer, primary_key=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False, index=True)
+    faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    student_id = Column(Integer, ForeignKey("students.id"), nullable=False, index=True)
+    category = Column(String, nullable=False)
+    assessment = Column(String, nullable=False)
+    old_value = Column(Float, nullable=True)
+    new_value = Column(Float, nullable=False)
+    reason = Column(Text, nullable=False)
+    status = Column(String, default="pending", nullable=False)  # pending, approved, rejected
+    reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    review_reason = Column(Text, nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    course = relationship("Course", back_populates="change_requests")
+    faculty = relationship("User", foreign_keys=[faculty_id])
+    reviewer = relationship("User", foreign_keys=[reviewer_id])
+    student = relationship("Student")
+
 

@@ -105,6 +105,23 @@ def seed_database(verbose=True):
     db.add(m.DangerZoneRule(course_id=course_se311.id, quiz_limit=10.0, midterm_limit=15.0, class_limit=15.0))
     db.add(m.DangerZoneRule(course_id=course_cse221.id, quiz_limit=10.0, midterm_limit=15.0, class_limit=15.0))
     db.add(m.DangerZoneRule(course_id=course_se412.id, quiz_limit=12.0, midterm_limit=15.0, class_limit=15.0))
+
+    # 4c. Assessment Items (FR-04)
+    items_se331 = [
+        ("Quiz 1", "quiz", 10.0),
+        ("Quiz 2", "quiz", 10.0),
+        ("Assignment", "assignment", 5.0),
+        ("Presentation", "presentation", 8.0),
+        ("Midterm", "midterm", 30.0),
+        ("Attendance", "attendance", 7.0),
+        ("Final", "final", 30.0),
+    ]
+    for n, cat, mm in items_se331:
+        db.add(m.AssessmentItem(course_id=course_se331.id, name=n, category=cat, max_marks=mm))
+    for n, cat, mm in items_se331:
+        db.add(m.AssessmentItem(course_id=course_se311.id, name=n, category=cat, max_marks=mm))
+        db.add(m.AssessmentItem(course_id=course_cse221.id, name=n, category=cat, max_marks=mm))
+        db.add(m.AssessmentItem(course_id=course_se412.id, name=n, category=cat, max_marks=mm))
     db.flush()
 
     # 5. Helper function to seed attendance and marks for a course cohort
