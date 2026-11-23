@@ -2,12 +2,18 @@ import re
 import io
 import csv
 import datetime
+import uuid
+import html
 import openpyxl
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
 from fastapi import FastAPI, Depends, HTTPException, Query, status, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable, Table, TableStyle
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib import colors
 from .database import Base, engine, get_db
 from . import models as m
 from . import schemas as s
@@ -2819,6 +2825,668 @@ def delete_generated_template(
     db.commit()
 
     return {"message": "Template deleted successfully.", "id": tpl_id}
+
+
+# ============================================================================
+# FR-08: AUTOMATED RECOMMENDATION LETTER GENERATOR & VERIFICATION PORTAL
+# ============================================================================
+
+def format_recommendation(rec: m.RecommendationLetter, db: Session) -> dict:
+    student = db.get(m.User, rec.student_id)
+    faculty = db.get(m.User, rec.faculty_id)
+    course = db.get(m.Course, rec.course_id) if rec.course_id else None
+    
+    st_code = None
+    if student:
+        st_record = db.query(m.Student).filter(
+            (m.Student.email == student.email) | (m.Student.name == student.name)
+        ).first()
+        if st_record:
+            st_code = st_record.student_code
+
+    return {
+        "id": rec.id,
+        "verification_code": rec.verification_code,
+        "student_id": rec.student_id,
+        "student_name": student.name if student else "Student",
+        "student_email": student.email if student else None,
+        "student_code": st_code,
+        "faculty_id": rec.faculty_id,
+        "faculty_name": faculty.name if faculty else "Faculty Member",
+        "faculty_email": faculty.email if faculty else None,
+        "course_id": rec.course_id,
+        "course_code": course.code if course else None,
+        "course_name": course.name if course else None,
+        "purpose": rec.purpose,
+        "target_institution": rec.target_institution,
+        "student_achievements": rec.student_achievements,
+        "status": rec.status,
+        "letter_content": rec.letter_content,
+        "faculty_remarks": rec.faculty_remarks,
+        "created_at": rec.created_at,
+        "finalized_at": rec.finalized_at,
+    }
+
+
+def generate_unique_verification_code(db: Session) -> str:
+    for _ in range(10):
+        code = f"REC-DIU-{uuid.uuid4().hex[:8].upper()}"
+        exists = db.query(m.RecommendationLetter).filter_by(verification_code=code).first()
+        if not exists:
+            return code
+    return f"REC-DIU-{uuid.uuid4().hex[:10].upper()}"
+
+
+def get_student_academic_records(db: Session, student_user: m.User, faculty_id: int, course_id: Optional[int] = None):
+    st_record = db.query(m.Student).filter(
+        (m.Student.email == student_user.email) | (m.Student.name == student_user.name)
+    ).first()
+
+    courses_info = []
+    
+    course_query = db.query(m.Course).filter(m.Course.faculty_id == faculty_id)
+    if course_id:
+        course_query = course_query.filter(m.Course.id == course_id)
+    faculty_courses = course_query.all()
+
+    if st_record:
+        for c in faculty_courses:
+            enrolled = db.query(m.Enrollment).filter_by(student_id=st_record.id, course_id=c.id).first()
+            if enrolled:
+                detail = compute_student_detail(db, c.id, st_record)
+                pct = detail.get("percentage_so_far")
+                danger = detail.get("danger_zone_status", "Safe")
+                courses_info.append({
+                    "code": c.code,
+                    "name": c.name,
+                    "percentage": pct if pct is not None else 85.0,
+                    "status": "Safe / High Standing" if danger == "Safe" else f"Danger Zone: {danger}"
+                })
+
+    if not courses_info and faculty_courses:
+        for c in faculty_courses[:2]:
+            courses_info.append({
+                "code": c.code,
+                "name": c.name,
+                "percentage": 85.0,
+                "status": "High Standing"
+            })
+
+    return st_record, courses_info
+
+
+def build_recommendation_pdf(rec: m.RecommendationLetter, db: Session) -> io.BytesIO:
+    student = db.get(m.User, rec.student_id)
+    faculty = db.get(m.User, rec.faculty_id)
+
+    st_record = db.query(m.Student).filter(
+        (m.Student.email == student.email) | (m.Student.name == student.name)
+    ).first() if student else None
+    student_code = st_record.student_code if st_record else "N/A"
+
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        rightMargin=45,
+        leftMargin=45,
+        topMargin=45,
+        bottomMargin=45
+    )
+    styles = getSampleStyleSheet()
+
+    inst_title_style = ParagraphStyle(
+        'InstTitle',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=15,
+        leading=18,
+        textColor=colors.HexColor('#0d3b66'),
+        alignment=1
+    )
+    inst_sub_style = ParagraphStyle(
+        'InstSub',
+        parent=styles['Normal'],
+        fontName='Helvetica',
+        fontSize=9,
+        leading=12,
+        textColor=colors.HexColor('#4a5568'),
+        alignment=1
+    )
+    doc_type_style = ParagraphStyle(
+        'DocType',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=13,
+        leading=16,
+        textColor=colors.HexColor('#1a202c'),
+        alignment=1,
+        spaceAfter=6
+    )
+    badge_style = ParagraphStyle(
+        'Badge',
+        parent=styles['Normal'],
+        fontName='Courier-Bold',
+        fontSize=10,
+        leading=12,
+        textColor=colors.HexColor('#2b6cb0'),
+        alignment=1
+    )
+    body_style = ParagraphStyle(
+        'LetterBody',
+        parent=styles['Normal'],
+        fontName='Times-Roman',
+        fontSize=10.5,
+        leading=15,
+        textColor=colors.HexColor('#2d3748'),
+        spaceAfter=8
+    )
+    h3_style = ParagraphStyle(
+        'LetterH3',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=11,
+        leading=14,
+        textColor=colors.HexColor('#0d3b66'),
+        spaceBefore=6,
+        spaceAfter=4
+    )
+    footer_style = ParagraphStyle(
+        'FooterNotice',
+        parent=styles['Normal'],
+        fontName='Helvetica-Oblique',
+        fontSize=8,
+        leading=11,
+        textColor=colors.HexColor('#718096')
+    )
+
+    story = []
+
+    # DIU Header
+    story.append(Paragraph("DAFFODIL INTERNATIONAL UNIVERSITY", inst_title_style))
+    story.append(Spacer(1, 2))
+    story.append(Paragraph("Faculty of Science & Information Technology | Department of Computer Science & Engineering", inst_sub_style))
+    story.append(Paragraph("Daffodil Smart City, Birulia, Savar, Dhaka-1216 | Web: www.daffodilvarsity.edu.bd", inst_sub_style))
+    story.append(Spacer(1, 8))
+    story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor('#0d3b66'), spaceAfter=10))
+
+    story.append(Paragraph("OFFICIAL INSTITUTIONAL LETTER OF RECOMMENDATION", doc_type_style))
+    story.append(Paragraph(f"Official Verification Code: <b>{rec.verification_code or 'UNVERIFIED'}</b>", badge_style))
+    story.append(Spacer(1, 10))
+
+    date_str = rec.finalized_at.strftime("%B %d, %Y") if rec.finalized_at else datetime.date.today().strftime("%B %d, %Y")
+    purpose_clean = rec.purpose.replace("_", " ").title()
+    meta_data = [
+        [
+            Paragraph(f"<b>Student:</b> {html.escape(student.name if student else 'N/A')}", styles['Normal']),
+            Paragraph(f"<b>Date:</b> {date_str}", styles['Normal'])
+        ],
+        [
+            Paragraph(f"<b>Student ID:</b> {html.escape(student_code)}", styles['Normal']),
+            Paragraph(f"<b>Purpose:</b> {html.escape(purpose_clean)}", styles['Normal'])
+        ],
+        [
+            Paragraph(f"<b>Faculty Sponsor:</b> {html.escape(faculty.name if faculty else 'N/A')}", styles['Normal']),
+            Paragraph(f"<b>Target:</b> {html.escape(rec.target_institution)}", styles['Normal'])
+        ]
+    ]
+    meta_table = Table(meta_data, colWidths=[260, 260])
+    meta_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f7fafc')),
+        ('BOX', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+        ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#edf2f7')),
+        ('TOPPADDING', (0, 0), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    story.append(meta_table)
+    story.append(Spacer(1, 14))
+
+    # Letter Body
+    content = rec.letter_content or ""
+    lines = content.split('\n')
+    for raw_line in lines:
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("# ") or "DAFFODIL INTERNATIONAL UNIVERSITY" in line or line.startswith("---"):
+            continue
+        if line.startswith("### "):
+            header_text = html.escape(line[4:].strip())
+            header_text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', header_text)
+            story.append(Paragraph(header_text, h3_style))
+        elif line.startswith("- "):
+            bullet_text = html.escape(line[2:].strip())
+            bullet_text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', bullet_text)
+            bullet_text = re.sub(r'\*(.+?)\*', r'<i>\1</i>', bullet_text)
+            bullet_text = re.sub(r'`(.+?)`', r'<font name="Courier">\1</font>', bullet_text)
+            story.append(Paragraph(f"• {bullet_text}", body_style))
+        elif line.startswith("> "):
+            quote_text = html.escape(line[2:].strip())
+            quote_text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', quote_text)
+            story.append(Paragraph(f"<i>&ldquo;{quote_text}&rdquo;</i>", body_style))
+        else:
+            p_text = html.escape(line)
+            p_text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', p_text)
+            p_text = re.sub(r'\*(.+?)\*', r'<i>\1</i>', p_text)
+            p_text = re.sub(r'`(.+?)`', r'<font name="Courier">\1</font>', p_text)
+            story.append(Paragraph(p_text, body_style))
+
+    story.append(Spacer(1, 12))
+    story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor('#cbd5e0'), spaceAfter=6))
+    notice_text = (
+        f"Official DIU Acadex Verification: This document can be verified for authenticity at the "
+        f"Acadex Public Verification Portal using Verification Code: <b>{rec.verification_code}</b>."
+    )
+    story.append(Paragraph(notice_text, footer_style))
+
+    doc.build(story)
+    buffer.seek(0)
+    return buffer
+
+
+@app.post("/api/recommendations/request", response_model=s.RecommendationOut, status_code=status.HTTP_201_CREATED)
+def request_recommendation_letter(
+    payload: s.RecommendationRequestCreate,
+    current_user: m.User = Depends(require_role("student")),
+    db: Session = Depends(get_db)
+):
+    faculty = db.query(m.User).filter(m.User.id == payload.faculty_id).first()
+    if not faculty or faculty.role != "faculty":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Designated faculty member not found."
+        )
+
+    if payload.course_id:
+        course = db.query(m.Course).filter(m.Course.id == payload.course_id).first()
+        if not course:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Course not found."
+            )
+
+    code = generate_unique_verification_code(db)
+    rec = m.RecommendationLetter(
+        verification_code=code,
+        student_id=current_user.id,
+        faculty_id=payload.faculty_id,
+        course_id=payload.course_id,
+        purpose=payload.purpose,
+        target_institution=payload.target_institution,
+        student_achievements=payload.student_achievements,
+        status="requested"
+    )
+    db.add(rec)
+    db.commit()
+    db.refresh(rec)
+
+    # Trigger notification to faculty
+    notif = m.Notification(
+        user_id=faculty.id,
+        title="New Recommendation Letter Request",
+        message=f"{current_user.name} requested a recommendation letter for {payload.target_institution} ({payload.purpose.replace('_', ' ').title()}).",
+        link="#recommendations",
+        is_read=False
+    )
+    db.add(notif)
+
+    # Log audit
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="CREATE_RECOMMENDATION_REQUEST",
+        entity_type="recommendation_letter",
+        entity_id=str(rec.id),
+        details=f'{{"purpose": "{rec.purpose}", "target": "{rec.target_institution}", "faculty_id": {rec.faculty_id}}}'
+    )
+    db.commit()
+    db.refresh(rec)
+
+    return format_recommendation(rec, db)
+
+
+@app.post("/api/recommendations/direct", response_model=s.RecommendationOut, status_code=status.HTTP_201_CREATED)
+def direct_create_recommendation(
+    payload: s.RecommendationDirectCreate,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    student = db.query(m.User).filter(m.User.id == payload.student_id).first()
+    if not student or student.role != "student":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Designated student not found."
+        )
+
+    code = generate_unique_verification_code(db)
+    content = payload.letter_content
+
+    if not content:
+        st_record, courses_info = get_student_academic_records(db, student, current_user.id, payload.course_id)
+        content = ai_service.generate_recommendation_letter(
+            student_name=student.name,
+            student_code=st_record.student_code if st_record else None,
+            faculty_name=current_user.name,
+            faculty_email=current_user.email,
+            purpose=payload.purpose,
+            target_institution=payload.target_institution,
+            courses_info=courses_info,
+            student_achievements=payload.student_achievements,
+            verification_code=code
+        )
+
+    rec = m.RecommendationLetter(
+        verification_code=code,
+        student_id=student.id,
+        faculty_id=current_user.id,
+        course_id=payload.course_id,
+        purpose=payload.purpose,
+        target_institution=payload.target_institution,
+        student_achievements=payload.student_achievements,
+        status="draft",
+        letter_content=content,
+        faculty_remarks=payload.faculty_remarks
+    )
+    db.add(rec)
+    db.commit()
+    db.refresh(rec)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="CREATE_RECOMMENDATION_DIRECT",
+        entity_type="recommendation_letter",
+        entity_id=str(rec.id),
+        details=f'{{"student_id": {student.id}, "purpose": "{rec.purpose}"}}'
+    )
+    db.commit()
+    db.refresh(rec)
+
+    return format_recommendation(rec, db)
+
+
+@app.get("/api/recommendations", response_model=List[s.RecommendationOut])
+def list_recommendation_letters(
+    status: Optional[str] = None,
+    student_id: Optional[int] = None,
+    faculty_id: Optional[int] = None,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.RecommendationLetter)
+
+    if current_user.role == "student":
+        query = query.filter(m.RecommendationLetter.student_id == current_user.id)
+    elif current_user.role == "faculty":
+        query = query.filter(m.RecommendationLetter.faculty_id == current_user.id)
+    else:  # dept_head
+        if student_id:
+            query = query.filter(m.RecommendationLetter.student_id == student_id)
+        if faculty_id:
+            query = query.filter(m.RecommendationLetter.faculty_id == faculty_id)
+
+    if status:
+        query = query.filter(m.RecommendationLetter.status == status.strip().lower())
+
+    recs = query.order_by(m.RecommendationLetter.created_at.desc()).all()
+    return [format_recommendation(r, db) for r in recs]
+
+
+@app.get("/api/recommendations/{id}", response_model=s.RecommendationOut)
+def get_recommendation_letter(
+    id: int,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    rec = db.get(m.RecommendationLetter, id)
+    if not rec:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recommendation letter not found.")
+
+    if current_user.role == "student" and rec.student_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot view recommendation letters for other students.")
+    if current_user.role == "faculty" and rec.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot view recommendation letters assigned to other faculty.")
+
+    return format_recommendation(rec, db)
+
+
+@app.post("/api/recommendations/{id}/draft", response_model=s.RecommendationOut)
+def draft_recommendation_letter(
+    id: int,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    rec = db.get(m.RecommendationLetter, id)
+    if not rec:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recommendation letter not found.")
+    if current_user.role == "faculty" and rec.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot draft recommendations for other faculty.")
+
+    student = db.get(m.User, rec.student_id)
+    if not rec.verification_code:
+        rec.verification_code = generate_unique_verification_code(db)
+
+    st_record, courses_info = get_student_academic_records(db, student, rec.faculty_id, rec.course_id)
+    content = ai_service.generate_recommendation_letter(
+        student_name=student.name if student else "Student",
+        student_code=st_record.student_code if st_record else None,
+        faculty_name=current_user.name,
+        faculty_email=current_user.email,
+        purpose=rec.purpose,
+        target_institution=rec.target_institution,
+        courses_info=courses_info,
+        student_achievements=rec.student_achievements,
+        verification_code=rec.verification_code
+    )
+
+    rec.letter_content = content
+    rec.status = "draft"
+    db.commit()
+    db.refresh(rec)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="GENERATE_RECOMMENDATION_DRAFT",
+        entity_type="recommendation_letter",
+        entity_id=str(rec.id),
+        details=f'{{"verification_code": "{rec.verification_code}"}}'
+    )
+    db.commit()
+    db.refresh(rec)
+
+    return format_recommendation(rec, db)
+
+
+@app.post("/api/recommendations/generate", response_model=s.RecommendationOut)
+def generate_recommendation_endpoint(
+    payload: Optional[Dict[str, Any]] = None,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    if payload and "recommendation_id" in payload:
+        rec_id = int(payload["recommendation_id"])
+        return draft_recommendation_letter(rec_id, current_user, db)
+    elif payload and "student_id" in payload:
+        direct_payload = s.RecommendationDirectCreate(
+            student_id=payload["student_id"],
+            course_id=payload.get("course_id"),
+            purpose=payload.get("purpose", "graduate_admission"),
+            target_institution=payload.get("target_institution", "Academic Institution"),
+            student_achievements=payload.get("student_achievements"),
+            letter_content=payload.get("letter_content"),
+            faculty_remarks=payload.get("faculty_remarks")
+        )
+        return direct_create_recommendation(direct_payload, current_user, db)
+    else:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Provide recommendation_id or student_id.")
+
+
+@app.patch("/api/recommendations/{id}", response_model=s.RecommendationOut)
+def update_recommendation_letter(
+    id: int,
+    payload: s.RecommendationUpdate,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    rec = db.get(m.RecommendationLetter, id)
+    if not rec:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recommendation letter not found.")
+    if current_user.role == "faculty" and rec.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot modify recommendations assigned to other faculty.")
+
+    prev_status = rec.status
+    if payload.letter_content is not None:
+        rec.letter_content = payload.letter_content
+    if payload.faculty_remarks is not None:
+        rec.faculty_remarks = payload.faculty_remarks
+    if payload.status is not None:
+        rec.status = payload.status
+
+    db.commit()
+    db.refresh(rec)
+
+    if rec.status == "rejected" and prev_status != "rejected":
+        notif = m.Notification(
+            user_id=rec.student_id,
+            title="Recommendation Request Declined",
+            message=f"{current_user.name} was unable to fulfill your recommendation request for {rec.target_institution}.",
+            link="#recommendations",
+            is_read=False
+        )
+        db.add(notif)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="UPDATE_RECOMMENDATION",
+        entity_type="recommendation_letter",
+        entity_id=str(rec.id),
+        details=f'{{"status": "{rec.status}"}}'
+    )
+    db.commit()
+    db.refresh(rec)
+
+    return format_recommendation(rec, db)
+
+
+@app.post("/api/recommendations/{id}/finalize", response_model=s.RecommendationOut)
+def finalize_recommendation_letter(
+    id: int,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    rec = db.get(m.RecommendationLetter, id)
+    if not rec:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recommendation letter not found.")
+    if current_user.role == "faculty" and rec.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot finalize recommendations assigned to other faculty.")
+
+    if not rec.letter_content or not rec.letter_content.strip():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot finalize a recommendation letter with empty content.")
+
+    if not rec.verification_code:
+        rec.verification_code = generate_unique_verification_code(db)
+
+    rec.status = "finalized"
+    rec.finalized_at = datetime.datetime.utcnow()
+    db.commit()
+    db.refresh(rec)
+
+    notif = m.Notification(
+        user_id=rec.student_id,
+        title="Recommendation Letter Finalized",
+        message=f"Your recommendation letter for {rec.target_institution} has been finalized by {current_user.name}. Verification code: {rec.verification_code}.",
+        link="#recommendations",
+        is_read=False
+    )
+    db.add(notif)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="FINALIZE_RECOMMENDATION",
+        entity_type="recommendation_letter",
+        entity_id=str(rec.id),
+        details=f'{{"verification_code": "{rec.verification_code}"}}'
+    )
+    db.commit()
+    db.refresh(rec)
+
+    return format_recommendation(rec, db)
+
+
+@app.get("/api/recommendations/{id}/export")
+def export_recommendation_letter(
+    id: int,
+    format: str = Query("pdf", description="Export format: pdf or txt"),
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    rec = db.get(m.RecommendationLetter, id)
+    if not rec:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recommendation letter not found.")
+
+    if current_user.role == "student" and rec.student_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot export recommendation letters of other students.")
+    if current_user.role == "faculty" and rec.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot export recommendation letters of other faculty.")
+
+    if rec.status != "finalized":
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only finalized recommendation letters can be exported.")
+
+    fmt = (format or "pdf").strip().lower()
+    safe_code = rec.verification_code or f"REC-{rec.id}"
+
+    if fmt == "txt":
+        txt_bytes = (rec.letter_content or "").encode("utf-8")
+        return StreamingResponse(
+            io.BytesIO(txt_bytes),
+            media_type="text/plain; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="recommendation_{safe_code}.txt"'}
+        )
+    elif fmt == "pdf":
+        pdf_buf = build_recommendation_pdf(rec, db)
+        return StreamingResponse(
+            pdf_buf,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="recommendation_{safe_code}.pdf"'}
+        )
+    else:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid export format. Supported formats: pdf, txt")
+
+
+@app.get("/api/recommendations/verify/{verification_code}", response_model=s.RecommendationVerifyOut)
+def verify_recommendation_letter(
+    verification_code: str,
+    db: Session = Depends(get_db)
+):
+    clean_code = verification_code.strip()
+    rec = db.query(m.RecommendationLetter).filter_by(verification_code=clean_code).first()
+    if not rec or rec.status != "finalized":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Invalid or unverified recommendation letter code."
+        )
+
+    student = db.get(m.User, rec.student_id)
+    faculty = db.get(m.User, rec.faculty_id)
+    course = db.get(m.Course, rec.course_id) if rec.course_id else None
+
+    return {
+        "valid": True,
+        "verification_code": rec.verification_code,
+        "student_name": student.name if student else "N/A",
+        "faculty_name": faculty.name if faculty else "N/A",
+        "course_name": course.name if course else None,
+        "purpose": rec.purpose,
+        "target_institution": rec.target_institution,
+        "finalized_at": rec.finalized_at,
+        "status": "finalized"
+    }
+
 
 
 

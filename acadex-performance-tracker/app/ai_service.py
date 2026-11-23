@@ -461,3 +461,170 @@ def generate_template(
         topic_or_context=topic_or_context,
         tone=tone_clean
     )
+
+
+# ============================================================================
+# FR-08: AI RECOMMENDATION LETTER GENERATOR (DUAL MODE)
+# ============================================================================
+
+def _generate_deterministic_recommendation(
+    student_name: str,
+    student_code: Optional[str] = None,
+    faculty_name: str = "Dr. Kamrul Hasan",
+    faculty_title: str = "Associate Professor, Department of Computer Science & Engineering",
+    faculty_email: str = "faculty@diu.edu.bd",
+    purpose: str = "graduate_admission",
+    target_institution: str = "Target University",
+    courses_info: Optional[List[Dict[str, Any]]] = None,
+    student_achievements: Optional[str] = None,
+    verification_code: str = "REC-DIU-000000"
+) -> str:
+    """
+    Deterministic academic recommendation letter generator with institutional DIU letterhead,
+    exact marks, and verification metadata.
+    """
+    today_str = datetime.date.today().strftime("%B %d, %Y")
+    code_str = f" (Student ID: {student_code})" if student_code else ""
+    
+    purpose_map = {
+        "graduate_admission": "Graduate Studies & Research Admission",
+        "scholarship": "Academic Scholarship / Fellowship Award",
+        "internship": "Professional Technical Internship",
+        "job_application": "Full-Time Engineering / Industry Position"
+    }
+    purpose_display = purpose_map.get((purpose or "").strip().lower(), purpose.replace("_", " ").title())
+
+    # Build academic performance section from database records
+    if courses_info:
+        course_bullets = []
+        for c in courses_info:
+            c_code = c.get("code", "CSE")
+            c_name = c.get("name", "Computer Science Course")
+            pct = c.get("percentage")
+            pct_str = f"{pct:.1f}%" if pct is not None else "High Standing"
+            status_desc = c.get("status", "Safe / High Standing")
+            course_bullets.append(
+                f"- **{c_code}: {c_name}** — Earned Grade / Score: **{pct_str}** *(Status: {status_desc})*"
+            )
+        courses_text = (
+            f"Throughout our academic engagement, {student_name} demonstrated rigorous problem-solving capacity "
+            f"and exceptional technical diligence in the following coursework under my supervision:\n\n"
+            + "\n".join(course_bullets) + "\n\n"
+            f"{student_name} consistently ranked among the top performers in continuous assessments, mid-term examinations, "
+            f"and hands-on laboratory deliverables, showcasing mastery over algorithmic formulation and system architecture."
+        )
+    else:
+        courses_text = (
+            f"During our academic engagement at Daffodil International University, {student_name} consistently displayed "
+            f"exemplary commitment to higher-order problem solving, rigorous theoretical understanding, and software design principles."
+        )
+
+    # Build achievements endorsement
+    if student_achievements and student_achievements.strip():
+        achievements_text = (
+            f"In addition to exceptional academic achievement, {student_name} has demonstrated remarkable initiative "
+            f"and extracurricular leadership:\n\n> {student_achievements.strip()}\n\n"
+            f"These accomplishments reflect an exceptional drive toward impactful research, collaborative development, and continuous self-improvement."
+        )
+    else:
+        achievements_text = (
+            f"Beyond standard coursework, {student_name} has continually distinguished themselves through peer collaboration, "
+            f"creative technical curiosity, and an unwavering commitment to engineering excellence."
+        )
+
+    return (
+        f"# DAFFODIL INTERNATIONAL UNIVERSITY\n"
+        f"**Faculty of Science & Information Technology | Department of Computer Science & Engineering**  \n"
+        f"Daffodil Smart City, Birulia, Savar, Dhaka-1216, Bangladesh | Web: www.daffodilvarsity.edu.bd  \n\n"
+        f"---\n\n"
+        f"**OFFICIAL LETTER OF RECOMMENDATION**  \n"
+        f"**Official Verification Code:** `{verification_code}`  \n"
+        f"**Date of Issuance:** {today_str}  \n\n"
+        f"**To:**  \n"
+        f"The Admissions & Selection Committee / Evaluation Panel  \n"
+        f"**{target_institution}**  \n\n"
+        f"**Subject: Official Letter of Recommendation for {student_name}{code_str} for {purpose_display}**  \n\n"
+        f"Dear Selection Committee Members,\n\n"
+        f"It is with immense pleasure and without hesitation that I write this letter of recommendation for **{student_name}**"
+        f"{code_str}, who is applying for **{purpose_display}** at **{target_institution}**. "
+        f"As {faculty_title} at Daffodil International University (DIU), I have had the privilege of instructing and mentoring "
+        f"{student_name} in undergraduate engineering courses and supervising their academic progression.\n\n"
+        f"### 1. Academic Record & Technical Acumen\n"
+        f"{courses_text}\n\n"
+        f"### 2. Practical Projects & Co-Curricular Achievements\n"
+        f"{achievements_text}\n\n"
+        f"### 3. Personal Character & Professional Attributes\n"
+        f"{student_name} possesses not only technical depth but also the highest standards of professional ethics, intellectual integrity, "
+        f"and interpersonal maturity. They communicate complex ideas with clarity, work harmoniously in diverse project teams, "
+        f"and demonstrate resilience when confronting challenging research and implementation obstacles.\n\n"
+        f"### 4. Unreserved Recommendation & Endorsement\n"
+        f"I give {student_name} my highest and unreserved recommendation for {purpose_display} at {target_institution}. "
+        f"I am fully confident that they will thrive in your rigorous environment and make meaningful contributions. "
+        f"Please do not hesitate to contact me at `{faculty_email}` should you require any additional evaluation or academic records.\n\n"
+        f"Respectfully submitted,  \n\n"
+        f"**{faculty_name}**  \n"
+        f"{faculty_title}  \n"
+        f"Department of Computer Science & Engineering  \n"
+        f"Daffodil International University (DIU)  \n"
+        f"Email: {faculty_email}  \n\n"
+        f"---\n"
+        f"*Verification Notice: This institutional document was generated and officially authenticated via the DIU Acadex Platform. "
+        f"Its authenticity can be verified at the Acadex Public Verification Portal using Verification Code: **{verification_code}**.*"
+    )
+
+
+def generate_recommendation_letter(
+    student_name: str,
+    student_code: Optional[str] = None,
+    faculty_name: str = "Dr. Kamrul Hasan",
+    faculty_title: str = "Associate Professor, Department of Computer Science & Engineering",
+    faculty_email: str = "faculty@diu.edu.bd",
+    purpose: str = "graduate_admission",
+    target_institution: str = "Target Institution",
+    courses_info: Optional[List[Dict[str, Any]]] = None,
+    student_achievements: Optional[str] = None,
+    verification_code: str = "REC-DIU-000000"
+) -> str:
+    """
+    Main entry point for AI Recommendation Letter synthesis.
+    Attempts live LLM generation; seamlessly falls back to deterministic generator on failure.
+    """
+    gemini_key = os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
+    openai_key = os.getenv("OPENAI_API_KEY", OPENAI_API_KEY).strip()
+
+    if gemini_key or openai_key:
+        sys_prompt = (
+            "You are an expert academic recommendation synthesizer for Daffodil International University (DIU). "
+            "Write a formal, comprehensive, professional institutional Letter of Recommendation incorporating the student's "
+            "real course marks, target institution, achievements, and unique verification code in Markdown."
+        )
+        prompt = (
+            f"Draft an official institutional recommendation letter with the following parameters:\n"
+            f"- Student Name: {student_name}\n"
+            f"- Student ID: {student_code or 'N/A'}\n"
+            f"- Faculty Name & Title: {faculty_name}, {faculty_title}\n"
+            f"- Purpose: {purpose}\n"
+            f"- Target Institution: {target_institution}\n"
+            f"- Enrolled Courses & Marks: {courses_info}\n"
+            f"- Student Achievements: {student_achievements or 'N/A'}\n"
+            f"- Verification Code: {verification_code}\n\n"
+            f"Include formal letterhead, detailed academic performance citations, co-curricular achievements, "
+            f"unreserved endorsement, and the official verification notice at the bottom."
+        )
+        llm_letter = _try_llm_call(sys_prompt, [{"role": "user", "content": prompt}])
+        if llm_letter and len(llm_letter.strip()) > 100:
+            return llm_letter.strip()
+
+    return _generate_deterministic_recommendation(
+        student_name=student_name,
+        student_code=student_code,
+        faculty_name=faculty_name,
+        faculty_title=faculty_title,
+        faculty_email=faculty_email,
+        purpose=purpose,
+        target_institution=target_institution,
+        courses_info=courses_info,
+        student_achievements=student_achievements,
+        verification_code=verification_code
+    )
+

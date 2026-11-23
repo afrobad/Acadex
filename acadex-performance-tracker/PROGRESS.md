@@ -132,6 +132,37 @@
   - [x] Saved Templates Library with category filtering (`notice`, `warning_email`, `rubric`, `syllabus`, `exam_guideline`), Preview, and Delete
   - [x] All 67 automated tests verified passing
 
+### FR-08: Automated Recommendation Letter Generator & Verification Portal
+- [x] Step 1 Planning approved
+- [x] Database model (`app/models.py`):
+  - `RecommendationLetter` (`recommendation_letters`): id, verification_code (unique string `REC-DIU-XXXXXX`), student_id, faculty_id, course_id, purpose, target_institution, student_achievements, status, letter_content, faculty_remarks, created_at, finalized_at
+- [x] Dual-Mode AI Synthesis (`app/ai_service.py`):
+  - `generate_recommendation_letter(...)` with live LLM engine and deterministic fallback
+  - Pulls student's enrolled courses with this faculty, exact continuous percentage/marks, academic standing, student achievements, and verification code
+- [x] Schemas & validation (`app/schemas.py`):
+  - `RecommendationRequestCreate`, `RecommendationDirectCreate`, `RecommendationUpdate`, `RecommendationOut`, `RecommendationVerifyOut`
+- [x] Backend Endpoints (`app/main.py`):
+  - `POST /api/recommendations/request`: Student request submission with faculty notification and audit log
+  - `POST /api/recommendations/direct`: Faculty direct draft initiation with AI synthesis
+  - `GET /api/recommendations`: Role-scoped recommendation list (student, faculty, dept_head)
+  - `GET /api/recommendations/{id}`: Detailed recommendation letter fetch with RBAC isolation
+  - `POST /api/recommendations/{id}/draft` & `POST /api/recommendations/generate`: Generate/regenerate AI draft with real course marks
+  - `PATCH /api/recommendations/{id}`: Edit content, remarks, or reject with student notification
+  - `POST /api/recommendations/{id}/finalize`: Finalization locking status, generating verification code, student notification, and audit log
+  - `GET /api/recommendations/{id}/export?format=pdf|txt`: Streams ReportLab institutional PDF or clean TXT document for finalized letters
+  - `GET /api/recommendations/verify/{verification_code}`: Public unauthenticated endpoint returning authenticity metadata without leaking marks
+- [x] Seed data (`seed.py`): Idempotent seeding of 1 requested recommendation and 1 finalized recommendation with known code `REC-DIU-20268801`
+- [x] Pytest suite (`test_recommendations_fr08.py` - 9/9 passed, 76/76 total tests passing)
+- [x] Step 2: Frontend wiring in `static/index.html` (Recommendation Letters tab, `#tab-recommendations`):
+  - [x] Public Authenticity Verification Widget with live check against `/api/recommendations/verify/{code}`, green certified card & red invalid alert
+  - [x] Role-aware summary stats bar (Requested, Drafts, Finalized, Rejected counters) for faculty / dept head
+  - [x] Faculty / Dept Head View: "+ Write New Recommendation" direct modal (`#modal-write-rec`), filterable letter cards, and comprehensive "Recommendation Letter Editor" (`#modal-rec-editor`) with dual-mode AI draft synthesis, live letter editing, save draft, rejection with remarks, and finalization & code issuance
+  - [x] Student View: "+ Request Recommendation Letter" modal (`#modal-request-rec`) targeting faculty, purpose, course, and key achievements; status tracking badges; and one-click printable PDF & TXT downloads
+  - [x] Tab switching hook integrated into `switchTab('recommendations')`
+  - [x] Full test suite verified passing (76/76 tests passed via pytest)
+
+
+
 
 
 

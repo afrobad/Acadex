@@ -1809,6 +1809,132 @@
       border-color: #93c5fd;
       box-shadow: 0 2px 6px rgba(0,0,0,0.06);
     }
+
+    /* ============================================================ */
+    /* FR-08: RECOMMENDATION LETTERS STYLES                         */
+    /* ============================================================ */
+    .rec-verify-widget {
+      background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
+      border: 1.5px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .rec-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 700px) {
+      .rec-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .rec-stat-card {
+      border-radius: 10px;
+      padding: 16px 18px;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+    .rec-stat-num { font-size: 28px; font-weight: 800; line-height: 1; }
+    .rec-stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+    .rec-stat-requested { background: #fffbeb; border-color: #fde68a; }
+    .rec-stat-requested .rec-stat-num { color: #b45309; }
+    .rec-stat-requested .rec-stat-label { color: #92400e; }
+    .rec-stat-draft { background: #eff6ff; border-color: #bfdbfe; }
+    .rec-stat-draft .rec-stat-num { color: #1d4ed8; }
+    .rec-stat-draft .rec-stat-label { color: #1e40af; }
+    .rec-stat-finalized { background: #f0fdf4; border-color: #bbf7d0; }
+    .rec-stat-finalized .rec-stat-num { color: #15803d; }
+    .rec-stat-finalized .rec-stat-label { color: #166534; }
+    .rec-stat-rejected { background: #fef2f2; border-color: #fecaca; }
+    .rec-stat-rejected .rec-stat-num { color: #b91c1c; }
+    .rec-stat-rejected .rec-stat-label { color: #991b1b; }
+    .rec-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .rec-letter-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      transition: box-shadow 0.15s;
+      flex-wrap: wrap;
+    }
+    .rec-letter-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.08); border-color: #94a3b8; }
+    .rec-letter-card-left { flex: 1; min-width: 200px; }
+    .rec-letter-card-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .rec-letter-title { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+    .rec-letter-meta { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+    .rec-verify-code {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #374151;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .rec-empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .status-badge.requested { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .status-badge.draft { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .status-badge.finalized { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .rec-verified-card {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .rec-invalid-card {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .rec-editor-textarea {
+      width: 100%;
+      min-height: 300px;
+      font-family: 'Georgia', serif;
+      font-size: 13px;
+      line-height: 1.65;
+      padding: 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      resize: vertical;
+      color: #1e293b;
+      background: #fafafa;
+    }
+    .rec-editor-textarea:focus { outline: none; border-color: #1d3a8a; background: #fff; }
+    .rec-modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+    }
   </style>
 </head>
 <body>
@@ -3067,33 +3193,95 @@
     <!-- TAB 9: RECOMMENDATION LETTERS  (FR-08)     -->
     <!-- ========================================== -->
     <div class="tab-pane" id="tab-recommendations">
+
+      <!-- ── Module Hero ─────────────────────────────────────────── -->
       <div class="module-hero-card">
         <div class="module-hero-header">
           <h2 class="module-hero-title"><span>📜</span> Recommendation Letters</h2>
-          <span class="module-tag green">FR-08 · In Development</span>
+          <span class="module-tag green">FR-08 · Active</span>
         </div>
         <p class="module-hero-desc">
-          Students request recommendation letters through a structured form; faculty draft, sign, and issue them with a verifiable PDF download — all tracked in the audit log.
+          AI-powered institutional recommendation letters with public authenticity verification.
+          Faculty draft and finalize with real course marks; students download signed PDF/TXT.
         </p>
       </div>
-      <div class="module-grid">
-        <div class="module-feature-box">
-          <h4>📝 Request Form</h4>
-          <p>Students specify purpose (internship, scholarship, visa) and desired submission date.</p>
+
+      <!-- ── Public Verification Widget ─────────────────────────── -->
+      <div class="rec-verify-widget">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span style="font-size:18px;">🛡️</span>
+          <span style="font-weight:700; font-size:14px; color:#1e293b;">Public Authenticity Verifier</span>
+          <span style="font-size:11px; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; border-radius:6px; padding:2px 8px; font-weight:600;">Open to All · No Login Required</span>
         </div>
-        <div class="module-feature-box">
-          <h4>🖋️ AI-Assisted Drafting</h4>
-          <p>Pre-fills letter body with academic history; faculty customise and approve.</p>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input id="rec-verify-input" type="text" placeholder="Enter code e.g. REC-DIU-20268801"
+            style="flex:1; min-width:220px; padding:9px 14px; border:1.5px solid #cbd5e1; border-radius:7px; font-size:13px; font-family:monospace; letter-spacing:0.5px;"
+            onkeydown="if(event.key==='Enter') verifyRecommendationCode()">
+          <button class="primary-btn" onclick="verifyRecommendationCode()" style="white-space:nowrap;">
+            🔍 Verify Authenticity
+          </button>
         </div>
-        <div class="module-feature-box">
-          <h4>📂 Letter Archive</h4>
-          <p>Searchable history of all issued letters per faculty, with download links.</p>
-        </div>
-        <div class="module-feature-box">
-          <h4>🛡️ Audit Trail</h4>
-          <p>Every issue event is logged with timestamp and approver identity.</p>
+        <div id="rec-verify-result" style="margin-top:12px; display:none;"></div>
+      </div>
+
+      <!-- ── Summary Stats (Faculty / Dept Head only) ───────────── -->
+      <div id="rec-stats-bar" style="display:none;">
+        <div class="rec-stats-grid">
+          <div class="rec-stat-card rec-stat-requested">
+            <div class="rec-stat-num" id="rec-stat-num-requested">0</div>
+            <div class="rec-stat-label">Requested</div>
+          </div>
+          <div class="rec-stat-card rec-stat-draft">
+            <div class="rec-stat-num" id="rec-stat-num-draft">0</div>
+            <div class="rec-stat-label">Drafts</div>
+          </div>
+          <div class="rec-stat-card rec-stat-finalized">
+            <div class="rec-stat-num" id="rec-stat-num-finalized">0</div>
+            <div class="rec-stat-label">Finalized</div>
+          </div>
+          <div class="rec-stat-card rec-stat-rejected">
+            <div class="rec-stat-num" id="rec-stat-num-rejected">0</div>
+            <div class="rec-stat-label">Rejected</div>
+          </div>
         </div>
       </div>
+
+      <!-- ── Action Bar ──────────────────────────────────────────── -->
+      <div class="rec-action-bar">
+        <!-- Faculty / Dept Head: write new -->
+        <div id="rec-faculty-actions" style="display:none; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="primary-btn" onclick="openWriteRecModal()">
+            ✍️ Write New Recommendation
+          </button>
+          <span style="font-size:12px; color:#64748b;">or select a pending request below</span>
+        </div>
+        <!-- Student: request new -->
+        <div id="rec-student-actions" style="display:none;">
+          <button class="primary-btn" onclick="openRequestRecModal()">
+            📝 Request Recommendation Letter
+          </button>
+        </div>
+        <!-- Filter bar (right) -->
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="rec-filter-status" onchange="loadRecommendationsList()"
+            style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; color:#374151;">
+            <option value="">All Statuses</option>
+            <option value="requested">Requested</option>
+            <option value="draft">Draft</option>
+            <option value="finalized">Finalized</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <button class="btn-secondary" onclick="loadRecommendationsList()" style="padding:7px 12px; font-size:13px;">
+            🔄 Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Letters List ────────────────────────────────────────── -->
+      <div id="rec-list-container">
+        <div class="rec-empty-state">Loading recommendation letters...</div>
+      </div>
+
     </div>
 
     <!-- ========================================== -->
@@ -3635,6 +3823,179 @@
     </div>
   </div>
 
+  <!-- ============================================================ -->
+  <!-- FR-08: Write New Recommendation Modal (Faculty / Dept Head)  -->
+  <!-- ============================================================ -->
+  <div id="modal-write-rec" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeWriteRecModal()">
+    <div class="modal-card" style="max-width: 600px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>✍️</span> Write Recommendation Letter</h3>
+          <span style="font-size:13px; color:#64748b;">Directly initiate and draft an institutional recommendation</span>
+        </div>
+        <button class="modal-close" onclick="closeWriteRecModal()">&times;</button>
+      </div>
+
+      <form id="form-write-rec" onsubmit="submitWriteRec(event)">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Select Student *</label>
+          <select id="write-rec-student" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="">-- Choose Student --</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Associated Course (Optional)</label>
+          <select id="write-rec-course" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="">-- No specific course / All courses --</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Purpose *</label>
+            <select id="write-rec-purpose" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+              <option value="graduate_admission">Graduate Admission</option>
+              <option value="scholarship">Scholarship</option>
+              <option value="internship">Internship</option>
+              <option value="job_application">Job Application</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Target Institution / Org *</label>
+            <input type="text" id="write-rec-target" required placeholder="e.g. Stanford University" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Student Key Achievements &amp; Co-curriculars</label>
+          <textarea id="write-rec-achievements" placeholder="Notable projects, research publications, leadership, competitions..." style="width:100%; min-height:80px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeWriteRecModal()">Cancel</button>
+          <button type="submit" id="btn-submit-write-rec" class="primary-btn">Create &amp; Open Editor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FR-08: Student Request Recommendation Modal                  -->
+  <!-- ============================================================ -->
+  <div id="modal-request-rec" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeRequestRecModal()">
+    <div class="modal-card" style="max-width: 600px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>📝</span> Request Recommendation Letter</h3>
+          <span style="font-size:13px; color:#64748b;">Submit an official request to your faculty</span>
+        </div>
+        <button class="modal-close" onclick="closeRequestRecModal()">&times;</button>
+      </div>
+
+      <form id="form-request-rec" onsubmit="submitRequestRec(event)">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Select Faculty Member *</label>
+          <select id="request-rec-faculty" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="">-- Choose Faculty --</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Associated Course (Optional)</label>
+          <select id="request-rec-course" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="">-- No specific course / All courses --</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Purpose *</label>
+            <select id="request-rec-purpose" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+              <option value="graduate_admission">Graduate Admission</option>
+              <option value="scholarship">Scholarship</option>
+              <option value="internship">Internship</option>
+              <option value="job_application">Job Application</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Target Institution / Org *</label>
+            <input type="text" id="request-rec-target" required placeholder="e.g. Oxford University / Google" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Your Achievements &amp; Notes for Faculty</label>
+          <textarea id="request-rec-achievements" placeholder="Mention specific projects completed under this faculty, grades, awards..." style="width:100%; min-height:80px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeRequestRecModal()">Cancel</button>
+          <button type="submit" id="btn-submit-request-rec" class="primary-btn">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FR-08: Recommendation Letter Editor Modal (Faculty)         -->
+  <!-- ============================================================ -->
+  <div id="modal-rec-editor" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeRecEditorModal()">
+    <div class="modal-card" style="max-width: 840px; max-height: 92vh; display:flex; flex-direction:column;">
+      <div class="modal-header">
+        <div>
+          <h3 id="rec-editor-student-title" style="margin:0 0 4px 0; color:#1d3a8a;"><span>📜</span> Recommendation Letter Editor</h3>
+          <span id="rec-editor-meta-subtitle" style="font-size:13px; color:#64748b;">Review, edit, AI-generate, and finalize letter</span>
+        </div>
+        <button class="modal-close" onclick="closeRecEditorModal()">&times;</button>
+      </div>
+
+      <div style="overflow-y:auto; padding-right:4px; flex:1;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-size:13px;">
+            <span style="font-weight:700; color:#1e293b;" id="rec-editor-student-name">Student</span> · 
+            <span id="rec-editor-purpose" style="color:#475569;">Purpose</span> · 
+            <span id="rec-editor-target" style="font-weight:600; color:#1e40af;">Target</span>
+          </div>
+          <div id="rec-editor-status-badge"></div>
+        </div>
+
+        <div id="rec-editor-achievements-box" style="display:none; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:10px 12px; font-size:12px; color:#92400e; margin-bottom:12px;">
+          <strong>Student's Provided Achievements:</strong>
+          <div id="rec-editor-achievements-text" style="margin-top:4px;"></div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="font-size:12px; font-weight:700; color:#475569;">Official Letter Content</label>
+            <button type="button" class="btn-secondary" id="btn-rec-ai-generate" onclick="generateRecDraft()" style="font-size:12px; padding:4px 10px; background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">
+              ✨ Generate / Regenerate AI Draft
+            </button>
+          </div>
+          <textarea id="rec-editor-content" class="rec-editor-textarea" placeholder="Letter content will appear here once drafted or generated..."></textarea>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Faculty Remarks / Notes</label>
+          <input type="text" id="rec-editor-remarks" placeholder="Optional internal remarks or rejection reason..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+      </div>
+
+      <div class="rec-modal-actions">
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btn-rec-reject" class="btn-secondary" onclick="rejectRec()" style="color:#b91c1c; border-color:#fca5a5;">
+            ❌ Reject Request
+          </button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeRecEditorModal()">Close</button>
+          <button type="button" id="btn-rec-save" class="btn-secondary" onclick="saveRecDraft()">💾 Save Draft</button>
+          <button type="button" id="btn-rec-finalize" class="primary-btn" onclick="finalizeRec()">✅ Finalize &amp; Issue Code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toast-container"></div>
 
@@ -4060,6 +4421,9 @@
       }
       if (tabId === 'ai') {
         loadAITab();
+      }
+      if (tabId === 'recommendations') {
+        loadRecommendationsTab();
       }
     }
 
@@ -8578,6 +8942,643 @@
       } catch (err) {
         console.error("Error deleting template:", err);
         showToast("Network error deleting template.", "error");
+      }
+    }
+
+    // ================================================================
+    // FR-08: RECOMMENDATION LETTERS & AUTHENTICITY VERIFICATION
+    // ================================================================
+    let recCurrentLetters = [];
+    let recEditorCurrentId = null;
+
+    function recPurposeDisplay(purpose) {
+      const map = {
+        graduate_admission: 'Graduate Admission',
+        scholarship: 'Scholarship',
+        internship: 'Internship',
+        job_application: 'Job Application'
+      };
+      return map[purpose] || purpose || 'Academic Reference';
+    }
+
+    function recStatusBadge(status) {
+      const labels = {
+        requested: 'Requested',
+        draft: 'Draft',
+        finalized: 'Finalized',
+        rejected: 'Rejected'
+      };
+      return `<span class="status-badge ${status || 'requested'}">${labels[status] || status}</span>`;
+    }
+
+    async function verifyRecommendationCode() {
+      const input = document.getElementById('rec-verify-input');
+      const resultDiv = document.getElementById('rec-verify-result');
+      if (!input || !resultDiv) return;
+      const code = input.value.trim();
+      if (!code) {
+        showToast("Please enter a verification code e.g. REC-DIU-20268801", "error");
+        return;
+      }
+
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = '<div style="font-size:13px; color:#64748b; padding:8px 0;">🔍 Verifying code with institutional ledger...</div>';
+
+      try {
+        const res = await fetch(`/api/recommendations/verify/${encodeURIComponent(code)}`);
+        if (res.ok) {
+          const data = await res.json();
+          resultDiv.innerHTML = `
+            <div class="rec-verified-card">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                <span style="font-size:20px;">✅</span>
+                <strong style="color:#15803d; font-size:15px;">OFFICIALLY VERIFIED &amp; AUTHENTIC</strong>
+                <span class="rec-verify-code" style="margin-left:auto; background:#dcfce7; border-color:#86efac; color:#14532d;">${escapeHtml(data.verification_code || code)}</span>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; font-size:13px; color:#1e293b; margin-top:10px;">
+                <div><strong>Student:</strong> ${escapeHtml(data.student_name || 'N/A')}</div>
+                <div><strong>Faculty:</strong> ${escapeHtml(data.faculty_name || 'N/A')}</div>
+                <div><strong>Target Institution:</strong> ${escapeHtml(data.target_institution || 'N/A')}</div>
+                <div><strong>Purpose:</strong> ${recPurposeDisplay(data.purpose)}</div>
+                <div><strong>Course:</strong> ${escapeHtml(data.course_name || 'Departmental Reference')}</div>
+                <div><strong>Finalized Date:</strong> ${data.finalized_at ? new Date(data.finalized_at).toLocaleDateString() : 'N/A'}</div>
+              </div>
+              <div style="margin-top:10px; font-size:11px; color:#166534; font-weight:600;">
+                🏛️ Issued under seal of Daffodil International University (DIU). Authenticity confirmed.
+              </div>
+            </div>
+          `;
+        } else {
+          resultDiv.innerHTML = `
+            <div class="rec-invalid-card">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:20px;">❌</span>
+                <div>
+                  <strong>INVALID OR UNVERIFIED CODE</strong>
+                  <div style="font-size:12px; margin-top:2px;">No finalized institutional letter was found matching "<strong>${escapeHtml(code)}</strong>".</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        resultDiv.innerHTML = `<div class="rec-invalid-card">Error contacting verification service. Please try again.</div>`;
+      }
+    }
+
+    async function loadRecommendationsTab() {
+      const isStudent = (activeUserRole === 'student');
+      const facultyActions = document.getElementById('rec-faculty-actions');
+      const studentActions = document.getElementById('rec-student-actions');
+      const statsBar = document.getElementById('rec-stats-bar');
+
+      if (facultyActions) facultyActions.style.display = isStudent ? 'none' : 'flex';
+      if (studentActions) studentActions.style.display = isStudent ? 'block' : 'none';
+      if (statsBar) statsBar.style.display = isStudent ? 'none' : 'block';
+
+      await loadRecommendationsList();
+    }
+
+    async function loadRecommendationsList() {
+      const container = document.getElementById('rec-list-container');
+      if (!container) return;
+
+      const statusFilter = document.getElementById('rec-filter-status')?.value || '';
+      let url = '/api/recommendations';
+      if (statusFilter) url += `?status=${encodeURIComponent(statusFilter)}`;
+
+      try {
+        container.innerHTML = '<div class="rec-empty-state">Loading recommendations...</div>';
+        const res = await fetch(url, { headers: authHeaders() });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error("Failed to load recommendations");
+
+        recCurrentLetters = await res.json();
+
+        // Update stats bar for faculty / dept head
+        if (activeUserRole !== 'student') {
+          const counts = { requested: 0, draft: 0, finalized: 0, rejected: 0 };
+          recCurrentLetters.forEach(r => {
+            if (counts[r.status] !== undefined) counts[r.status]++;
+          });
+          const elReq = document.getElementById('rec-stat-num-requested');
+          const elDraft = document.getElementById('rec-stat-num-draft');
+          const elFin = document.getElementById('rec-stat-num-finalized');
+          const elRej = document.getElementById('rec-stat-num-rejected');
+          if (elReq) elReq.textContent = counts.requested;
+          if (elDraft) elDraft.textContent = counts.draft;
+          if (elFin) elFin.textContent = counts.finalized;
+          if (elRej) elRej.textContent = counts.rejected;
+        }
+
+        if (!recCurrentLetters || recCurrentLetters.length === 0) {
+          container.innerHTML = `
+            <div class="rec-empty-state">
+              <div style="font-size:32px; margin-bottom:8px;">📜</div>
+              <div>No recommendation letters found ${statusFilter ? `with status "${escapeHtml(statusFilter)}"` : ''}.</div>
+              <div style="font-size:12px; margin-top:4px; color:#94a3b8;">
+                ${activeUserRole === 'student' ? 'Click "Request Recommendation Letter" above to submit a request.' : 'Click "Write New Recommendation" to create an institutional draft.'}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = recCurrentLetters.map(rec => renderRecLetterCard(rec)).join('');
+      } catch (e) {
+        console.error("Error loading recommendations:", e);
+        container.innerHTML = `<div class="rec-empty-state" style="color:#b91c1c;">Error loading recommendation letters. Please refresh.</div>`;
+      }
+    }
+
+    function renderRecLetterCard(rec) {
+      const isStudent = (activeUserRole === 'student');
+      const purposeName = recPurposeDisplay(rec.purpose);
+      const createdDate = rec.created_at ? new Date(rec.created_at).toLocaleDateString() : '';
+      const finalizedDate = rec.finalized_at ? new Date(rec.finalized_at).toLocaleDateString() : '';
+
+      let actionButtons = '';
+      if (isStudent) {
+        if (rec.status === 'finalized') {
+          actionButtons = `
+            <button class="primary-btn" onclick="downloadRecExport(${rec.id}, 'pdf')" style="font-size:12px; padding:6px 12px;">
+              📄 Download PDF
+            </button>
+            <button class="btn-secondary" onclick="downloadRecExport(${rec.id}, 'txt')" style="font-size:12px; padding:6px 12px;">
+              📝 Download TXT
+            </button>
+          `;
+        }
+      } else {
+        // Faculty / Dept Head
+        if (rec.status === 'requested' || rec.status === 'draft') {
+          actionButtons = `
+            <button class="primary-btn" onclick="openRecEditorModal(${rec.id})" style="font-size:12px; padding:6px 12px;">
+              ✍️ Review &amp; Draft
+            </button>
+          `;
+        } else if (rec.status === 'finalized') {
+          actionButtons = `
+            <button class="btn-secondary" onclick="openRecEditorModal(${rec.id})" style="font-size:12px; padding:6px 12px;">
+              👁️ View Letter
+            </button>
+            <button class="primary-btn" onclick="downloadRecExport(${rec.id}, 'pdf')" style="font-size:12px; padding:6px 12px;">
+              📄 PDF
+            </button>
+            <button class="btn-secondary" onclick="downloadRecExport(${rec.id}, 'txt')" style="font-size:12px; padding:6px 12px;">
+              TXT
+            </button>
+          `;
+        } else {
+          actionButtons = `
+            <button class="btn-secondary" onclick="openRecEditorModal(${rec.id})" style="font-size:12px; padding:6px 12px;">
+              👁️ View Details
+            </button>
+          `;
+        }
+      }
+
+      return `
+        <div class="rec-letter-card" id="rec-letter-${rec.id}">
+          <div class="rec-letter-card-left">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+              <span class="rec-letter-title">
+                ${isStudent ? escapeHtml(rec.target_institution || 'Institution') : escapeHtml((rec.student_name || 'Student') + (rec.student_code ? ' (' + rec.student_code + ')' : ''))}
+              </span>
+              ${recStatusBadge(rec.status)}
+              ${rec.verification_code ? `<span class="rec-verify-code">🔑 ${escapeHtml(rec.verification_code)}</span>` : ''}
+            </div>
+            <div class="rec-letter-meta">
+              <strong>Purpose:</strong> ${purposeName} ·
+              <strong>Target:</strong> ${escapeHtml(rec.target_institution || 'N/A')} ·
+              <strong>${isStudent ? 'Faculty' : 'Student'}:</strong> ${escapeHtml(isStudent ? (rec.faculty_name || 'Faculty') : (rec.student_name || 'Student'))} ·
+              <strong>Course:</strong> ${escapeHtml(rec.course_code ? rec.course_code + ' - ' + rec.course_name : 'General Academic')}
+            </div>
+            ${rec.student_achievements ? `
+              <div style="font-size:12px; color:#475569; background:#f8fafc; padding:6px 10px; border-radius:6px; margin-top:6px;">
+                <strong>Achievements noted:</strong> ${escapeHtml(rec.student_achievements)}
+              </div>
+            ` : ''}
+            ${rec.faculty_remarks ? `
+              <div style="font-size:12px; color:#991b1b; background:#fef2f2; padding:6px 10px; border-radius:6px; margin-top:6px;">
+                <strong>Faculty Remarks:</strong> ${escapeHtml(rec.faculty_remarks)}
+              </div>
+            ` : ''}
+            <div style="font-size:11px; color:#94a3b8; margin-top:6px;">
+              Requested: ${createdDate} ${finalizedDate ? `· Finalized: ${finalizedDate}` : ''}
+            </div>
+          </div>
+          <div class="rec-letter-card-right">
+            ${actionButtons}
+          </div>
+        </div>
+      `;
+    }
+
+    async function openWriteRecModal() {
+      const modal = document.getElementById('modal-write-rec');
+      if (!modal) return;
+
+      const studentSelect = document.getElementById('write-rec-student');
+      if (studentSelect) {
+        let students = [];
+        if (typeof currentGridData !== 'undefined' && currentGridData && currentGridData.students) {
+          students = currentGridData.students.map(s => ({ id: s.id || s.student_id, name: s.name, code: s.student_code }));
+        }
+        if (students.length === 0) {
+          const cSelect = document.getElementById("course");
+          const cid = cSelect && cSelect.value;
+          if (cid) {
+            try {
+              const res = await fetch(`/api/courses/${cid}/marks/grid`, { headers: authHeaders() });
+              if (res.ok) {
+                const d = await res.json();
+                if (d && d.students) {
+                  students = d.students.map(s => ({ id: s.id || s.student_id, name: s.name, code: s.student_code }));
+                }
+              }
+            } catch (e) {}
+          }
+        }
+        if (students.length === 0) {
+          students = [{ id: 3, name: "Tanvir Rahman", code: "20268800" }];
+        }
+        studentSelect.innerHTML = `<option value="">-- Choose Student --</option>` +
+          students.map(s => `<option value="${s.id}">${escapeHtml(s.name)}${s.code ? ' (' + s.code + ')' : ''}</option>`).join('');
+      }
+
+      const courseSelect = document.getElementById('write-rec-course');
+      if (courseSelect) {
+        const mainCourse = document.getElementById('course');
+        let opts = `<option value="">-- No specific course / All courses --</option>`;
+        if (mainCourse) {
+          Array.from(mainCourse.options).forEach(o => {
+            if (o.value) opts += `<option value="${o.value}">${escapeHtml(o.text)}</option>`;
+          });
+        }
+        courseSelect.innerHTML = opts;
+      }
+
+      modal.style.display = 'flex';
+    }
+
+    function closeWriteRecModal() {
+      const modal = document.getElementById('modal-write-rec');
+      if (modal) modal.style.display = 'none';
+    }
+
+    async function submitWriteRec(e) {
+      e.preventDefault();
+      const studentId = parseInt(document.getElementById('write-rec-student')?.value);
+      const courseIdVal = document.getElementById('write-rec-course')?.value;
+      const courseId = courseIdVal ? parseInt(courseIdVal) : null;
+      const purpose = document.getElementById('write-rec-purpose')?.value;
+      const targetInstitution = document.getElementById('write-rec-target')?.value.trim();
+      const achievements = document.getElementById('write-rec-achievements')?.value.trim() || null;
+
+      if (!studentId || !targetInstitution) {
+        showToast("Please fill in all required fields", "error");
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-write-rec');
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/recommendations/direct', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            student_id: studentId,
+            course_id: courseId,
+            purpose: purpose,
+            target_institution: targetInstitution,
+            student_achievements: achievements
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to create recommendation draft", "error");
+          return;
+        }
+        const created = await res.json();
+        showToast("Recommendation drafted successfully!", "success");
+        closeWriteRecModal();
+        await loadRecommendationsList();
+        openRecEditorModal(created.id);
+      } catch (err) {
+        console.error("Submit direct rec error:", err);
+        showToast("Failed to create recommendation", "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function openRequestRecModal() {
+      const modal = document.getElementById('modal-request-rec');
+      if (!modal) return;
+
+      const facSelect = document.getElementById('request-rec-faculty');
+      if (facSelect) {
+        const facultyList = [
+          { id: 1, name: "Dr. Kamrul Hasan (Software Engineering)" },
+          { id: 2, name: "Dr. Sadia Sultana (Software Engineering)" }
+        ];
+        facSelect.innerHTML = `<option value="">-- Choose Faculty Member --</option>` +
+          facultyList.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+      }
+
+      const courseSelect = document.getElementById('request-rec-course');
+      if (courseSelect) {
+        const mainCourse = document.getElementById('course');
+        let opts = `<option value="">-- No specific course / All courses --</option>`;
+        if (mainCourse) {
+          Array.from(mainCourse.options).forEach(o => {
+            if (o.value) opts += `<option value="${o.value}">${escapeHtml(o.text)}</option>`;
+          });
+        }
+        courseSelect.innerHTML = opts;
+      }
+
+      modal.style.display = 'flex';
+    }
+
+    function closeRequestRecModal() {
+      const modal = document.getElementById('modal-request-rec');
+      if (modal) modal.style.display = 'none';
+    }
+
+    async function submitRequestRec(e) {
+      e.preventDefault();
+      const facultyId = parseInt(document.getElementById('request-rec-faculty')?.value);
+      const courseIdVal = document.getElementById('request-rec-course')?.value;
+      const courseId = courseIdVal ? parseInt(courseIdVal) : null;
+      const purpose = document.getElementById('request-rec-purpose')?.value;
+      const targetInstitution = document.getElementById('request-rec-target')?.value.trim();
+      const achievements = document.getElementById('request-rec-achievements')?.value.trim() || null;
+
+      if (!facultyId || !targetInstitution) {
+        showToast("Please fill in all required fields", "error");
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-request-rec');
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/recommendations/request', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            faculty_id: facultyId,
+            course_id: courseId,
+            purpose: purpose,
+            target_institution: targetInstitution,
+            student_achievements: achievements
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to submit request", "error");
+          return;
+        }
+        showToast("Recommendation request submitted to faculty!", "success");
+        closeRequestRecModal();
+        await loadRecommendationsList();
+      } catch (err) {
+        console.error("Submit request rec error:", err);
+        showToast("Failed to submit request", "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function openRecEditorModal(recId) {
+      recEditorCurrentId = recId;
+      const modal = document.getElementById('modal-rec-editor');
+      if (!modal) return;
+
+      try {
+        const res = await fetch(`/api/recommendations/${recId}`, { headers: authHeaders() });
+        if (!res.ok) throw new Error("Failed to load recommendation letter");
+        const rec = await res.json();
+
+        document.getElementById('rec-editor-student-title').innerHTML = `<span>📜</span> Recommendation Letter — ${escapeHtml(rec.student_name || 'Student')}`;
+        document.getElementById('rec-editor-student-name').textContent = (rec.student_name || 'Student') + (rec.student_code ? ' (' + rec.student_code + ')' : '');
+        document.getElementById('rec-editor-purpose').textContent = recPurposeDisplay(rec.purpose);
+        document.getElementById('rec-editor-target').textContent = rec.target_institution || 'Target Institution';
+        document.getElementById('rec-editor-status-badge').innerHTML = recStatusBadge(rec.status);
+
+        const achBox = document.getElementById('rec-editor-achievements-box');
+        const achText = document.getElementById('rec-editor-achievements-text');
+        if (rec.student_achievements) {
+          achBox.style.display = 'block';
+          achText.textContent = rec.student_achievements;
+        } else {
+          achBox.style.display = 'none';
+        }
+
+        const contentArea = document.getElementById('rec-editor-content');
+        contentArea.value = rec.letter_content || '';
+
+        const remarksInput = document.getElementById('rec-editor-remarks');
+        remarksInput.value = rec.faculty_remarks || '';
+
+        const isFinalized = (rec.status === 'finalized');
+        const isRejected = (rec.status === 'rejected');
+        const btnAi = document.getElementById('btn-rec-ai-generate');
+        const btnSave = document.getElementById('btn-rec-save');
+        const btnFin = document.getElementById('btn-rec-finalize');
+        const btnRej = document.getElementById('btn-rec-reject');
+
+        if (activeUserRole === 'student' || isFinalized || isRejected) {
+          contentArea.readOnly = isFinalized || isRejected || activeUserRole === 'student';
+          remarksInput.readOnly = isFinalized || isRejected || activeUserRole === 'student';
+          if (btnAi) btnAi.style.display = 'none';
+          if (btnSave) btnSave.style.display = 'none';
+          if (btnFin) btnFin.style.display = 'none';
+          if (btnRej) btnRej.style.display = 'none';
+        } else {
+          contentArea.readOnly = false;
+          remarksInput.readOnly = false;
+          if (btnAi) btnAi.style.display = 'inline-block';
+          if (btnSave) btnSave.style.display = 'inline-block';
+          if (btnFin) btnFin.style.display = 'inline-block';
+          if (btnRej) btnRej.style.display = 'inline-block';
+        }
+
+        modal.style.display = 'flex';
+      } catch (e) {
+        console.error("Open rec editor error:", e);
+        showToast("Error loading letter details", "error");
+      }
+    }
+
+    function closeRecEditorModal() {
+      const modal = document.getElementById('modal-rec-editor');
+      if (modal) modal.style.display = 'none';
+      recEditorCurrentId = null;
+    }
+
+    async function generateRecDraft() {
+      if (!recEditorCurrentId) return;
+      const btn = document.getElementById('btn-rec-ai-generate');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "✨ Synthesizing Letter...";
+      }
+
+      try {
+        const res = await fetch(`/api/recommendations/${recEditorCurrentId}/draft`, {
+          method: 'POST',
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "AI synthesis failed", "error");
+          return;
+        }
+        const updated = await res.json();
+        document.getElementById('rec-editor-content').value = updated.letter_content || '';
+        document.getElementById('rec-editor-status-badge').innerHTML = recStatusBadge(updated.status);
+        showToast("AI drafted formal recommendation letter!", "success");
+        await loadRecommendationsList();
+      } catch (e) {
+        console.error("AI draft error:", e);
+        showToast("AI draft failed", "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "✨ Generate / Regenerate AI Draft";
+        }
+      }
+    }
+
+    async function saveRecDraft() {
+      if (!recEditorCurrentId) return;
+      const content = document.getElementById('rec-editor-content').value;
+      const remarks = document.getElementById('rec-editor-remarks').value;
+
+      try {
+        const res = await fetch(`/api/recommendations/${recEditorCurrentId}`, {
+          method: 'PATCH',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            letter_content: content,
+            faculty_remarks: remarks,
+            status: 'draft'
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to save draft", "error");
+          return;
+        }
+        const updated = await res.json();
+        document.getElementById('rec-editor-status-badge').innerHTML = recStatusBadge(updated.status);
+        showToast("Draft saved successfully", "success");
+        await loadRecommendationsList();
+      } catch (e) {
+        console.error("Save draft error:", e);
+        showToast("Failed to save draft", "error");
+      }
+    }
+
+    async function rejectRec() {
+      if (!recEditorCurrentId) return;
+      const remarks = document.getElementById('rec-editor-remarks').value.trim();
+      if (!confirm("Are you sure you want to reject this recommendation letter request?")) return;
+
+      try {
+        const res = await fetch(`/api/recommendations/${recEditorCurrentId}`, {
+          method: 'PATCH',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            faculty_remarks: remarks || "Request declined by faculty member.",
+            status: 'rejected'
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to reject request", "error");
+          return;
+        }
+        showToast("Recommendation request rejected", "info");
+        closeRecEditorModal();
+        await loadRecommendationsList();
+      } catch (e) {
+        console.error("Reject rec error:", e);
+        showToast("Failed to reject request", "error");
+      }
+    }
+
+    async function finalizeRec() {
+      if (!recEditorCurrentId) return;
+      const content = document.getElementById('rec-editor-content').value.trim();
+      if (!content) {
+        showToast("Cannot finalize an empty recommendation letter. Please draft or generate content first.", "error");
+        return;
+      }
+
+      const remarks = document.getElementById('rec-editor-remarks').value.trim();
+      await fetch(`/api/recommendations/${recEditorCurrentId}`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          letter_content: content,
+          faculty_remarks: remarks || null
+        })
+      });
+
+      const btn = document.getElementById('btn-rec-finalize');
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch(`/api/recommendations/${recEditorCurrentId}/finalize`, {
+          method: 'POST',
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to finalize recommendation", "error");
+          return;
+        }
+        const finalized = await res.json();
+        showToast(`Recommendation finalized! Verification code: ${finalized.verification_code}`, "success");
+        closeRecEditorModal();
+        await loadRecommendationsList();
+      } catch (e) {
+        console.error("Finalize error:", e);
+        showToast("Failed to finalize recommendation", "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function downloadRecExport(recId, format) {
+      try {
+        showToast(`Generating ${format.toUpperCase()} export...`, 'info');
+        const res = await fetch(`/api/recommendations/${recId}/export?format=${format}`, {
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || `Export failed (${res.status})`, 'error');
+          return;
+        }
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Recommendation_${recId}.${format === 'pdf' ? 'pdf' : 'txt'}`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        a.remove();
+        showToast(`Recommendation downloaded (${format.toUpperCase()})`, 'success');
+      } catch (e) {
+        console.error("Export download error:", e);
+        showToast("Download failed. Please try again.", "error");
       }
     }
 

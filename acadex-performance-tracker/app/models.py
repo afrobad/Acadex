@@ -279,6 +279,27 @@ class GeneratedTemplate(Base):
     faculty = relationship("User", back_populates="generated_templates", foreign_keys=[faculty_id])
     course = relationship("Course", back_populates="generated_templates")
 
+class RecommendationLetter(Base):
+    __tablename__ = "recommendation_letters"
+    id = Column(Integer, primary_key=True)
+    verification_code = Column(String, unique=True, index=True, nullable=True)
+    student_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=True, index=True)
+    purpose = Column(String, nullable=False)  # graduate_admission, scholarship, internship, job_application
+    target_institution = Column(String, nullable=False)
+    student_achievements = Column(Text, nullable=True)
+    status = Column(String, default="requested", nullable=False)  # requested, draft, finalized, rejected
+    letter_content = Column(Text, nullable=True)
+    faculty_remarks = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    finalized_at = Column(DateTime, nullable=True)
+
+    student = relationship("User", foreign_keys=[student_id])
+    faculty = relationship("User", foreign_keys=[faculty_id])
+    course = relationship("Course", foreign_keys=[course_id])
+
+
 
 
 

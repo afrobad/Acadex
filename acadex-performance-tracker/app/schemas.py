@@ -799,5 +799,115 @@ class GeneratedTemplateOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+# ============================================================================
+# FR-08: RECOMMENDATION LETTERS & VERIFICATION SCHEMAS
+# ============================================================================
+
+class RecommendationRequestCreate(BaseModel):
+    faculty_id: int = Field(..., description="Target faculty member ID")
+    course_id: Optional[int] = Field(default=None, description="Optional related course ID")
+    purpose: str = Field(..., description="graduate_admission, scholarship, internship, job_application")
+    target_institution: str = Field(..., min_length=2, description="Target university, firm, or scholarship body")
+    student_achievements: Optional[str] = Field(default=None, description="Student awards, papers, or extracurricular highlights")
+
+    @field_validator("purpose")
+    @classmethod
+    def validate_purpose(cls, v: str) -> str:
+        allowed = {"graduate_admission", "scholarship", "internship", "job_application"}
+        cleaned = v.strip().lower()
+        if cleaned not in allowed:
+            raise ValueError(f"Purpose must be one of: {', '.join(sorted(allowed))}")
+        return cleaned
+
+    @field_validator("target_institution")
+    @classmethod
+    def validate_target_institution(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Target institution cannot be empty.")
+        return cleaned
+
+
+class RecommendationDirectCreate(BaseModel):
+    student_id: int = Field(..., description="Target student user ID")
+    course_id: Optional[int] = Field(default=None, description="Optional related course ID")
+    purpose: str = Field(..., description="graduate_admission, scholarship, internship, job_application")
+    target_institution: str = Field(..., min_length=2, description="Target university, firm, or scholarship body")
+    student_achievements: Optional[str] = Field(default=None, description="Student awards, papers, or extracurricular highlights")
+    letter_content: Optional[str] = Field(default=None, description="Initial letter content or draft")
+    faculty_remarks: Optional[str] = Field(default=None, description="Internal or faculty remarks")
+
+    @field_validator("purpose")
+    @classmethod
+    def validate_purpose(cls, v: str) -> str:
+        allowed = {"graduate_admission", "scholarship", "internship", "job_application"}
+        cleaned = v.strip().lower()
+        if cleaned not in allowed:
+            raise ValueError(f"Purpose must be one of: {', '.join(sorted(allowed))}")
+        return cleaned
+
+    @field_validator("target_institution")
+    @classmethod
+    def validate_target_institution(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Target institution cannot be empty.")
+        return cleaned
+
+
+class RecommendationUpdate(BaseModel):
+    letter_content: Optional[str] = Field(default=None, description="Updated recommendation letter markdown/text")
+    faculty_remarks: Optional[str] = Field(default=None, description="Faculty remarks or feedback")
+    status: Optional[str] = Field(default=None, description="draft, rejected")
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        allowed = {"requested", "draft", "finalized", "rejected"}
+        cleaned = v.strip().lower()
+        if cleaned not in allowed:
+            raise ValueError(f"Status must be one of: {', '.join(sorted(allowed))}")
+        return cleaned
+
+
+class RecommendationOut(BaseModel):
+    id: int
+    verification_code: Optional[str] = None
+    student_id: int
+    student_name: str
+    student_email: Optional[str] = None
+    student_code: Optional[str] = None
+    faculty_id: int
+    faculty_name: str
+    faculty_email: Optional[str] = None
+    course_id: Optional[int] = None
+    course_code: Optional[str] = None
+    course_name: Optional[str] = None
+    purpose: str
+    target_institution: str
+    student_achievements: Optional[str] = None
+    status: str
+    letter_content: Optional[str] = None
+    faculty_remarks: Optional[str] = None
+    created_at: datetime.datetime
+    finalized_at: Optional[datetime.datetime] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RecommendationVerifyOut(BaseModel):
+    valid: bool = True
+    verification_code: str
+    student_name: str
+    faculty_name: str
+    course_name: Optional[str] = None
+    purpose: str
+    target_institution: str
+    finalized_at: Optional[datetime.datetime] = None
+    status: str = "finalized"
+
+
 
 

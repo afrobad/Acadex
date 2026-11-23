@@ -490,6 +490,89 @@ def seed_database(verbose=True):
     ]
     db.add_all(sample_templates)
 
+    # 15. Create Demo Recommendation Letters (FR-08)
+    sample_recommendations = [
+        m.RecommendationLetter(
+            verification_code="REC-DIU-20268800",
+            student_id=demo_student_user.id,
+            faculty_id=demo_faculty.id,
+            course_id=course_se331.id,
+            purpose="graduate_admission",
+            target_institution="Stanford University",
+            student_achievements="1st Runner-Up in National Hackathon 2025, Published research paper on Automated Static Code Analysis, ACM ICPC Regionalist.",
+            status="requested",
+            letter_content=None,
+            faculty_remarks=None,
+            created_at=datetime.datetime.utcnow() - datetime.timedelta(days=2),
+            finalized_at=None
+        ),
+        m.RecommendationLetter(
+            verification_code="REC-DIU-20268801",
+            student_id=demo_student_user.id,
+            faculty_id=demo_faculty.id,
+            course_id=course_se331.id,
+            purpose="scholarship",
+            target_institution="DAAD German Academic Exchange Service",
+            student_achievements="Dean's Honor List for 4 consecutive terms, Co-author of IEEE conference paper on Machine Learning in Academic Risk Detection.",
+            status="finalized",
+            faculty_remarks="Exceptional candidate with outstanding academic rigor and research discipline.",
+            created_at=datetime.datetime.utcnow() - datetime.timedelta(days=5),
+            finalized_at=datetime.datetime.utcnow() - datetime.timedelta(days=1),
+            letter_content=(
+                "# DAFFODIL INTERNATIONAL UNIVERSITY\n"
+                "**Faculty of Science & Information Technology | Department of Computer Science & Engineering**  \n"
+                "Daffodil Smart City, Birulia, Savar, Dhaka-1216, Bangladesh | Web: www.daffodilvarsity.edu.bd  \n\n"
+                "---\n\n"
+                "**OFFICIAL LETTER OF RECOMMENDATION**  \n"
+                "**Official Verification Code:** `REC-DIU-20268801`  \n"
+                f"**Date of Issuance:** {(datetime.date.today() - datetime.timedelta(days=1)).strftime('%B %d, %Y')}  \n\n"
+                "**To:**  \n"
+                "The Admissions & Selection Committee / Evaluation Panel  \n"
+                "**DAAD German Academic Exchange Service**  \n\n"
+                "**Subject: Official Letter of Recommendation for Tanvir Rahman for Academic Scholarship / Fellowship Award**  \n\n"
+                "Dear Selection Committee Members,\n\n"
+                "It is with immense pleasure and without hesitation that I write this letter of recommendation for **Tanvir Rahman**, "
+                "who is applying for the **Academic Scholarship / Fellowship Award** at **DAAD German Academic Exchange Service**. "
+                "As Associate Professor in the Department of Computer Science & Engineering at Daffodil International University (DIU), "
+                "I have instructed Tanvir throughout multiple core undergraduate engineering courses and closely monitored his technical growth.\n\n"
+                "### 1. Academic Record & Technical Acumen\n"
+                "Throughout our academic engagement, Tanvir demonstrated rigorous problem-solving capacity and exceptional diligence in coursework:\n\n"
+                "- **SE 331: Software Engineering Design** — Earned Grade / Score: **88.5%** *(Status: Safe / High Standing)*\n\n"
+                "Tanvir consistently ranked among the highest performers in software architecture assessments, continuous algorithmic design quizzes, "
+                "and hands-on laboratory implementations.\n\n"
+                "### 2. Practical Projects & Co-Curricular Achievements\n"
+                "In addition to exemplary course grades, Tanvir has demonstrated remarkable initiative:\n\n"
+                "> Dean's Honor List for 4 consecutive terms, Co-author of IEEE conference paper on Machine Learning in Academic Risk Detection.\n\n"
+                "### 3. Personal Character & Professional Attributes\n"
+                "Tanvir possesses the highest standards of academic integrity, intellectual curiosity, and communicative maturity. "
+                "He collaborates effortlessly in project groups and approaches complex engineering challenges with composure and tenacity.\n\n"
+                "### 4. Unreserved Recommendation & Endorsement\n"
+                "I give Tanvir Rahman my highest and unreserved recommendation for the DAAD Scholarship. I am confident he will make significant "
+                "scholarly contributions. Please contact me at `faculty@diu.edu.bd` for any additional inquiries.\n\n"
+                "Respectfully submitted,  \n\n"
+                "**Dr. Kamrul Hasan**  \n"
+                "Associate Professor  \n"
+                "Department of Computer Science & Engineering  \n"
+                "Daffodil International University (DIU)  \n"
+                "Email: faculty@diu.edu.bd  \n\n"
+                "---\n"
+                "*Verification Notice: This institutional document was generated and officially authenticated via the DIU Acadex Platform. "
+                "Its authenticity can be verified at the Acadex Public Verification Portal using Verification Code: **REC-DIU-20268801**.*"
+            )
+        )
+    ]
+    db.add_all(sample_recommendations)
+
+    # Finalized recommendation notification for demo student
+    rec_notif = m.Notification(
+        user_id=demo_student_user.id,
+        title="Recommendation Letter Finalized",
+        message="Your recommendation letter for DAAD German Academic Exchange Service has been finalized by Dr. Kamrul Hasan. Verification code: REC-DIU-20268801.",
+        link="#recommendations",
+        is_read=False
+    )
+    db.add(rec_notif)
+
     db.commit()
     if verbose:
         print("Seeding completed successfully.")
