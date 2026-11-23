@@ -31,3 +31,32 @@
   - [x] Mark Change Request flow on locked cells and Dept Head Pending Approvals review panel
   - [x] Export marks buttons (.xlsx and .csv)
   - [x] All 42 automated tests verified passing
+
+### FR-05: Academic Request, Ticket & Counselling Appointment Management
+- [x] Step 1 Planning approved
+- [x] Database models (`app/models.py`):
+  - `AcademicRequest` (`academic_requests`): student_id, course_id, faculty_id, category, subject, description, status, faculty_remark, timestamps
+  - `CounsellingSlot` (`counselling_slots`): faculty_id, day_of_week, start_time, end_time, room_or_link, is_active
+  - `CounsellingAppointment` (`counselling_appointments`): slot_id, student_id, faculty_id, appointment_date, topic, status, meeting_notes
+- [x] Schemas and validation (`app/schemas.py`)
+- [x] Academic Request APIs (`app/main.py`):
+  - `GET /api/requests` (scoped list & filter by status, category, course)
+  - `POST /api/requests` (student submission, faculty notification, audit logging)
+  - `PATCH /api/requests/{id}` (faculty review, status update, faculty remark, student notification, audit logging)
+- [x] Counselling Slot APIs (`app/main.py`):
+  - `GET /api/counselling/slots`
+  - `POST /api/counselling/slots`
+  - `DELETE /api/counselling/slots/{id}` (with faculty ownership RBAC isolation)
+  - `GET /api/counselling/available-slots` (day matching and appointment reservation check)
+- [x] Counselling Appointment APIs (`app/main.py`):
+  - `POST /api/counselling/book` (double-booking conflict prevention with HTTP 409, weekday validation, faculty notification, audit logging)
+  - `GET /api/counselling/appointments` (scoped by role with status/date filters)
+  - `PATCH /api/counselling/appointments/{id}` (faculty complete/cancel with meeting notes, student cancellation, cross-role RBAC enforcement)
+- [x] Demo seed data in `seed.py` (2 academic requests, 2 counselling slots, 1 booked appointment)
+- [x] Pytest suite (`test_requests_counselling_fr05.py` - 10/10 passed, 52/52 total tests passing)
+- [x] Step 2: Frontend wiring in `static/index.html` (Academic Requests & Counselling Appointments tabs)
+  - [x] Academic Requests & Tickets Panel (role-aware views, counters, status/category filters, Review & Remark modal)
+  - [x] Counselling Slots & Appointments Manager (weekly recurring slot management, slot discovery by date, booking with conflict rejection, completion & cancellation)
+  - [x] Student Detail Modal Quick Action ("Schedule Counselling" button)
+  - [x] Full regression verification (52/52 tests passing)
+

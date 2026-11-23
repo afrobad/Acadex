@@ -326,6 +326,70 @@ def seed_database(verbose=True):
     ]
     db.add_all(sample_audit_logs)
 
+    # 8. FR-05: Seed Sample Academic Requests & Counselling Slots
+    sample_requests = [
+        m.AcademicRequest(
+            student_id=demo_student_user.id,
+            course_id=course_se331.id,
+            faculty_id=demo_faculty.id,
+            category="grade_review",
+            subject="Quiz 2 score review request",
+            description="I believe question 3 was marked incorrectly according to the answer key.",
+            status="pending",
+            created_at=now - datetime.timedelta(days=1),
+            updated_at=now - datetime.timedelta(days=1)
+        ),
+        m.AcademicRequest(
+            student_id=demo_student_user.id,
+            course_id=course_se331.id,
+            faculty_id=demo_faculty.id,
+            category="attendance_issue",
+            subject="Attendance discrepancy on Nov 10",
+            description="I was present in class on Nov 10 but marked absent on the portal. Medical slip attached.",
+            status="in_review",
+            faculty_remark="Checking the physical attendance sheet.",
+            created_at=now - datetime.timedelta(days=2),
+            updated_at=now - datetime.timedelta(hours=4)
+        )
+    ]
+    db.add_all(sample_requests)
+    db.flush()
+
+    # Counselling Slots for Demo Faculty
+    slot_mon = m.CounsellingSlot(
+        faculty_id=demo_faculty.id,
+        day_of_week="Monday",
+        start_time="10:00 AM",
+        end_time="11:30 AM",
+        room_or_link="Room 402, AB-4",
+        is_active=True
+    )
+    slot_wed = m.CounsellingSlot(
+        faculty_id=demo_faculty.id,
+        day_of_week="Wednesday",
+        start_time="02:00 PM",
+        end_time="03:30 PM",
+        room_or_link="https://meet.google.com/acadex-counsel",
+        is_active=True
+    )
+    db.add_all([slot_mon, slot_wed])
+    db.flush()
+
+    # 1 Sample Booked Appointment on next Monday
+    days_ahead = (0 - now.weekday() + 7) % 7
+    if days_ahead == 0:
+        days_ahead = 7
+    appt_date = (now + datetime.timedelta(days=days_ahead)).date()
+    sample_appt = m.CounsellingAppointment(
+        slot_id=slot_mon.id,
+        student_id=demo_student_user.id,
+        faculty_id=demo_faculty.id,
+        appointment_date=appt_date,
+        topic="Discuss project proposal and mid-term marks",
+        status="booked"
+    )
+    db.add(sample_appt)
+
     db.commit()
     if verbose:
         print("Seeding completed successfully.")

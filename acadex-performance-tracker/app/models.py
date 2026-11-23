@@ -160,4 +160,53 @@ class MarkChangeRequest(Base):
     reviewer = relationship("User", foreign_keys=[reviewer_id])
     student = relationship("Student")
 
+class AcademicRequest(Base):
+    __tablename__ = "academic_requests"
+    id = Column(Integer, primary_key=True)
+    student_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=True, index=True)
+    faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    category = Column(String, nullable=False)  # grade_review, makeup_exam, attendance_issue, general
+    subject = Column(String, nullable=False)
+    description = Column(Text, nullable=False)
+    status = Column(String, default="pending", nullable=False)  # pending, in_review, resolved, rejected
+    faculty_remark = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow, nullable=False)
+
+    student = relationship("User", foreign_keys=[student_id])
+    faculty = relationship("User", foreign_keys=[faculty_id])
+    course = relationship("Course")
+
+class CounsellingSlot(Base):
+    __tablename__ = "counselling_slots"
+    id = Column(Integer, primary_key=True)
+    faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    day_of_week = Column(String, nullable=False)
+    start_time = Column(String, nullable=False)
+    end_time = Column(String, nullable=False)
+    room_or_link = Column(String, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    faculty = relationship("User", foreign_keys=[faculty_id])
+    appointments = relationship("CounsellingAppointment", back_populates="slot", cascade="all, delete-orphan")
+
+class CounsellingAppointment(Base):
+    __tablename__ = "counselling_appointments"
+    id = Column(Integer, primary_key=True)
+    slot_id = Column(Integer, ForeignKey("counselling_slots.id"), nullable=False, index=True)
+    student_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    appointment_date = Column(Date, nullable=False)
+    topic = Column(String, nullable=False)
+    status = Column(String, default="booked", nullable=False)  # booked, completed, cancelled
+    meeting_notes = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    slot = relationship("CounsellingSlot", back_populates="appointments")
+    student = relationship("User", foreign_keys=[student_id])
+    faculty = relationship("User", foreign_keys=[faculty_id])
+
+
 

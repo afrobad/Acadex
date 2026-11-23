@@ -441,4 +441,152 @@ class UploadPreviewResponse(BaseModel):
     unmatched_students: int
     rows: list[UploadPreviewRow]
 
+# ============================================================================
+# FR-05: Academic Requests, Counselling Slots & Appointments Schemas
+# ============================================================================
+
+class AcademicRequestCreate(BaseModel):
+    faculty_id: int
+    course_id: Optional[int] = None
+    category: str = Field(..., description="grade_review, makeup_exam, attendance_issue, or general")
+    subject: str = Field(..., min_length=2, max_length=200)
+    description: str = Field(..., min_length=5)
+
+    @field_validator("category")
+    @classmethod
+    def validate_category(cls, v: str) -> str:
+        allowed = {"grade_review", "makeup_exam", "attendance_issue", "general"}
+        cleaned = v.strip().lower()
+        if cleaned not in allowed:
+            raise ValueError(f"Category must be one of: {', '.join(sorted(allowed))}")
+        return cleaned
+
+    @field_validator("subject", "description")
+    @classmethod
+    def strip_text(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be blank.")
+        return cleaned
+
+class AcademicRequestUpdate(BaseModel):
+    status: Optional[str] = None
+    faculty_remark: Optional[str] = None
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            allowed = {"pending", "in_review", "resolved", "rejected"}
+            cleaned = v.strip().lower()
+            if cleaned not in allowed:
+                raise ValueError(f"Status must be one of: {', '.join(sorted(allowed))}")
+            return cleaned
+        return v
+
+class AcademicRequestOut(BaseModel):
+    id: int
+    student_id: int
+    student_name: Optional[str] = None
+    student_email: Optional[str] = None
+    course_id: Optional[int] = None
+    course_code: Optional[str] = None
+    course_name: Optional[str] = None
+    faculty_id: int
+    faculty_name: Optional[str] = None
+    faculty_email: Optional[str] = None
+    category: str
+    subject: str
+    description: str
+    status: str
+    faculty_remark: Optional[str] = None
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class CounsellingSlotCreate(BaseModel):
+    day_of_week: str = Field(..., description="e.g. Monday, Tuesday, etc.")
+    start_time: str = Field(..., min_length=1, description="e.g. 10:00 AM")
+    end_time: str = Field(..., min_length=1, description="e.g. 11:30 AM")
+    room_or_link: str = Field(..., min_length=1, description="Room number or meeting link")
+    is_active: bool = True
+
+    @field_validator("day_of_week")
+    @classmethod
+    def validate_day_of_week(cls, v: str) -> str:
+        weekdays = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
+        cleaned = v.strip().title()
+        if cleaned not in weekdays:
+            raise ValueError(f"Day of week must be a valid day (e.g. Monday, Tuesday). Got: {v}")
+        return cleaned
+
+class CounsellingSlotOut(BaseModel):
+    id: int
+    faculty_id: int
+    faculty_name: Optional[str] = None
+    day_of_week: str
+    start_time: str
+    end_time: str
+    room_or_link: str
+    is_active: bool
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class AvailableSlotOut(BaseModel):
+    slot: CounsellingSlotOut
+    date: Optional[datetime.date] = None
+    is_available: bool = True
+
+class CounsellingBookRequest(BaseModel):
+    slot_id: int
+    appointment_date: datetime.date
+    topic: str = Field(..., min_length=2, max_length=255)
+
+    @field_validator("topic")
+    @classmethod
+    def validate_topic(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Topic must be at least 2 characters.")
+        return cleaned
+
+class CounsellingAppointmentUpdate(BaseModel):
+    status: Optional[str] = None
+    meeting_notes: Optional[str] = None
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            allowed = {"booked", "completed", "cancelled"}
+            cleaned = v.strip().lower()
+            if cleaned not in allowed:
+                raise ValueError(f"Status must be one of: {', '.join(sorted(allowed))}")
+            return cleaned
+        return v
+
+class CounsellingAppointmentOut(BaseModel):
+    id: int
+    slot_id: int
+    student_id: int
+    student_name: Optional[str] = None
+    student_email: Optional[str] = None
+    faculty_id: int
+    faculty_name: Optional[str] = None
+    faculty_email: Optional[str] = None
+    appointment_date: datetime.date
+    day_of_week: Optional[str] = None
+    start_time: Optional[str] = None
+    end_time: Optional[str] = None
+    room_or_link: Optional[str] = None
+    topic: str
+    status: str
+    meeting_notes: Optional[str] = None
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 

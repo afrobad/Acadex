@@ -1610,6 +1610,505 @@ def get_audit_logs(
     logs = query.order_by(m.AuditLog.created_at.desc()).limit(limit).all()
     return logs
 
+
+# ============================================================================
+# FR-05: Academic Requests, Counselling Slots & Appointments
+# ============================================================================
+
+def format_academic_request(req: m.AcademicRequest) -> dict:
+    return {
+        "id": req.id,
+        "student_id": req.student_id,
+        "student_name": req.student.name if req.student else None,
+        "student_email": req.student.email if req.student else None,
+        "course_id": req.course_id,
+        "course_code": req.course.code if req.course else None,
+        "course_name": req.course.name if req.course else None,
+        "faculty_id": req.faculty_id,
+        "faculty_name": req.faculty.name if req.faculty else None,
+        "faculty_email": req.faculty.email if req.faculty else None,
+        "category": req.category,
+        "subject": req.subject,
+        "description": req.description,
+        "status": req.status,
+        "faculty_remark": req.faculty_remark,
+        "created_at": req.created_at,
+        "updated_at": req.updated_at,
+    }
+
+def format_counselling_slot(slot: m.CounsellingSlot) -> dict:
+    return {
+        "id": slot.id,
+        "faculty_id": slot.faculty_id,
+        "faculty_name": slot.faculty.name if slot.faculty else None,
+        "day_of_week": slot.day_of_week,
+        "start_time": slot.start_time,
+        "end_time": slot.end_time,
+        "room_or_link": slot.room_or_link,
+        "is_active": slot.is_active,
+        "created_at": slot.created_at,
+    }
+
+def format_counselling_appointment(appt: m.CounsellingAppointment) -> dict:
+    return {
+        "id": appt.id,
+        "slot_id": appt.slot_id,
+        "student_id": appt.student_id,
+        "student_name": appt.student.name if appt.student else None,
+        "student_email": appt.student.email if appt.student else None,
+        "faculty_id": appt.faculty_id,
+        "faculty_name": appt.faculty.name if appt.faculty else None,
+        "faculty_email": appt.faculty.email if appt.faculty else None,
+        "appointment_date": appt.appointment_date,
+        "day_of_week": appt.slot.day_of_week if appt.slot else None,
+        "start_time": appt.slot.start_time if appt.slot else None,
+        "end_time": appt.slot.end_time if appt.slot else None,
+        "room_or_link": appt.slot.room_or_link if appt.slot else None,
+        "topic": appt.topic,
+        "status": appt.status,
+        "meeting_notes": appt.meeting_notes,
+        "created_at": appt.created_at,
+    }
+
+@app.get("/api/requests", response_model=List[s.AcademicRequestOut])
+def list_academic_requests(
+    status: Optional[str] = None,
+    category: Optional[str] = None,
+    course_id: Optional[int] = None,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.AcademicRequest)
+
+    if current_user.role == "student":
+        query = query.filter(m.AcademicRequest.student_id == current_user.id)
+    elif current_user.role == "faculty":
+        query = query.filter(m.AcademicRequest.faculty_id == current_user.id)
+    # dept_head sees all requests
+
+    if status:
+        query = query.filter(m.AcademicRequest.status == status.strip().lower())
+    if category:
+        query = query.filter(m.AcademicRequest.category == category.strip().lower())
+    if course_id:
+        query = query.filter(m.AcademicRequest.course_id == course_id)
+
+    requests = query.order_by(m.AcademicRequest.created_at.desc()).all()
+    return [format_academic_request(r) for r in requests]
+
+@app.post("/api/requests", response_model=s.AcademicRequestOut, status_code=status.HTTP_201_CREATED)
+def create_academic_request(
+    payload: s.AcademicRequestCreate,
+    current_user: m.User = Depends(require_role("student")),
+    db: Session = Depends(get_db)
+):
+    faculty = db.query(m.User).filter(m.User.id == payload.faculty_id).first()
+    if not faculty or faculty.role != "faculty":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Designated faculty member not found."
+        )
+
+    if payload.course_id:
+        course = db.query(m.Course).filter(m.Course.id == payload.course_id).first()
+        if not course:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Course not found."
+            )
+
+    req = m.AcademicRequest(
+        student_id=current_user.id,
+        course_id=payload.course_id,
+        faculty_id=payload.faculty_id,
+        category=payload.category,
+        subject=payload.subject,
+        description=payload.description,
+        status="pending"
+    )
+    db.add(req)
+    db.commit()
+    db.refresh(req)
+
+    # Trigger notification to faculty
+    notif = m.Notification(
+        user_id=faculty.id,
+        title="New Academic Request",
+        message=f"New {req.category.replace('_', ' ')} ticket from {current_user.name}: {req.subject}",
+        link="#requests",
+        is_read=False
+    )
+    db.add(notif)
+
+    # Log audit
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="CREATE_ACADEMIC_REQUEST",
+        entity_type="academic_request",
+        entity_id=str(req.id),
+        details=f'{{"subject": "{req.subject}", "category": "{req.category}", "faculty_id": {req.faculty_id}}}'
+    )
+    db.commit()
+    db.refresh(req)
+    return format_academic_request(req)
+
+@app.patch("/api/requests/{id}", response_model=s.AcademicRequestOut)
+def update_academic_request(
+    id: int,
+    payload: s.AcademicRequestUpdate,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    req = db.query(m.AcademicRequest).filter(m.AcademicRequest.id == id).first()
+    if not req:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Academic request not found."
+        )
+
+    # Faculty can only update their own requests
+    if current_user.role == "faculty" and req.faculty_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access forbidden: You can only update requests assigned to you."
+        )
+
+    if payload.status is not None:
+        req.status = payload.status
+    if payload.faculty_remark is not None:
+        req.faculty_remark = payload.faculty_remark
+    req.updated_at = datetime.datetime.utcnow()
+
+    # Trigger notification to student
+    status_label = req.status.replace("_", " ").title()
+    remark_info = f" Faculty remark: {req.faculty_remark}" if req.faculty_remark else ""
+    notif = m.Notification(
+        user_id=req.student_id,
+        title=f"Academic Request {status_label}",
+        message=f"Your ticket '{req.subject}' status was updated to '{req.status}'.{remark_info}",
+        link="#requests",
+        is_read=False
+    )
+    db.add(notif)
+
+    # Log audit
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="UPDATE_ACADEMIC_REQUEST",
+        entity_type="academic_request",
+        entity_id=str(req.id),
+        details=f'{{"status": "{req.status}", "has_remark": {str(bool(req.faculty_remark)).lower()}}}'
+    )
+    db.commit()
+    db.refresh(req)
+    return format_academic_request(req)
+
+# --- Counselling Slots Endpoints ---
+
+@app.get("/api/counselling/slots", response_model=List[s.CounsellingSlotOut])
+def get_counselling_slots(
+    faculty_id: Optional[int] = None,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.CounsellingSlot)
+    if faculty_id is not None:
+        query = query.filter(m.CounsellingSlot.faculty_id == faculty_id)
+    elif current_user.role == "faculty":
+        query = query.filter(m.CounsellingSlot.faculty_id == current_user.id)
+
+    slots = query.order_by(m.CounsellingSlot.day_of_week, m.CounsellingSlot.start_time).all()
+    return [format_counselling_slot(slot) for slot in slots]
+
+@app.post("/api/counselling/slots", response_model=s.CounsellingSlotOut, status_code=status.HTTP_201_CREATED)
+def create_counselling_slot(
+    payload: s.CounsellingSlotCreate,
+    current_user: m.User = Depends(require_role("faculty")),
+    db: Session = Depends(get_db)
+):
+    slot = m.CounsellingSlot(
+        faculty_id=current_user.id,
+        day_of_week=payload.day_of_week,
+        start_time=payload.start_time.strip(),
+        end_time=payload.end_time.strip(),
+        room_or_link=payload.room_or_link.strip(),
+        is_active=payload.is_active
+    )
+    db.add(slot)
+    db.commit()
+    db.refresh(slot)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="CREATE_COUNSELLING_SLOT",
+        entity_type="counselling_slot",
+        entity_id=str(slot.id),
+        details=f'{{"day_of_week": "{slot.day_of_week}", "start_time": "{slot.start_time}", "end_time": "{slot.end_time}"}}'
+    )
+    db.commit()
+    db.refresh(slot)
+    return format_counselling_slot(slot)
+
+@app.delete("/api/counselling/slots/{id}")
+def delete_counselling_slot(
+    id: int,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    slot = db.query(m.CounsellingSlot).filter(m.CounsellingSlot.id == id).first()
+    if not slot:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Counselling slot not found."
+        )
+
+    if current_user.role == "faculty" and slot.faculty_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access forbidden: You cannot delete another faculty's counselling slot."
+        )
+
+    db.delete(slot)
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="DELETE_COUNSELLING_SLOT",
+        entity_type="counselling_slot",
+        entity_id=str(id),
+        details=f'{{"slot_id": {id}}}'
+    )
+    db.commit()
+    return {"message": "Counselling slot deleted successfully"}
+
+@app.get("/api/counselling/available-slots", response_model=List[s.AvailableSlotOut])
+def get_available_counselling_slots(
+    faculty_id: Optional[int] = None,
+    date: Optional[datetime.date] = None,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.CounsellingSlot).filter(m.CounsellingSlot.is_active == True)
+    if faculty_id is not None:
+        query = query.filter(m.CounsellingSlot.faculty_id == faculty_id)
+
+    if date is not None:
+        day_name = date.strftime("%A")
+        query = query.filter(m.CounsellingSlot.day_of_week.ilike(day_name))
+
+    slots = query.order_by(m.CounsellingSlot.day_of_week, m.CounsellingSlot.start_time).all()
+
+    results = []
+    for slot in slots:
+        is_booked = False
+        if date is not None:
+            existing = db.query(m.CounsellingAppointment).filter(
+                m.CounsellingAppointment.slot_id == slot.id,
+                m.CounsellingAppointment.appointment_date == date,
+                m.CounsellingAppointment.status == "booked"
+            ).first()
+            is_booked = existing is not None
+
+        results.append({
+            "slot": format_counselling_slot(slot),
+            "date": date,
+            "is_available": not is_booked
+        })
+    return results
+
+# --- Counselling Appointments Endpoints ---
+
+@app.post("/api/counselling/book", response_model=s.CounsellingAppointmentOut, status_code=status.HTTP_201_CREATED)
+def book_counselling_appointment(
+    payload: s.CounsellingBookRequest,
+    current_user: m.User = Depends(require_role("student")),
+    db: Session = Depends(get_db)
+):
+    slot = db.query(m.CounsellingSlot).filter(m.CounsellingSlot.id == payload.slot_id).first()
+    if not slot:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Counselling slot not found."
+        )
+    if not slot.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This counselling slot is inactive."
+        )
+
+    # Check date matches slot's day of week
+    expected_day = payload.appointment_date.strftime("%A")
+    if expected_day.lower() != slot.day_of_week.lower():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Selected date {payload.appointment_date} is a {expected_day}, but slot is scheduled for {slot.day_of_week}."
+        )
+
+    # Double-booking conflict check: slot already booked for that date
+    existing_booking = db.query(m.CounsellingAppointment).filter(
+        m.CounsellingAppointment.slot_id == slot.id,
+        m.CounsellingAppointment.appointment_date == payload.appointment_date,
+        m.CounsellingAppointment.status == "booked"
+    ).first()
+    if existing_booking:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This counselling slot is already booked for the selected date."
+        )
+
+    # Conflict check: student already has an active booking for this slot and date
+    student_booking = db.query(m.CounsellingAppointment).filter(
+        m.CounsellingAppointment.student_id == current_user.id,
+        m.CounsellingAppointment.slot_id == slot.id,
+        m.CounsellingAppointment.appointment_date == payload.appointment_date,
+        m.CounsellingAppointment.status == "booked"
+    ).first()
+    if student_booking:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You already have an appointment booked for this slot and date."
+        )
+
+    appt = m.CounsellingAppointment(
+        slot_id=slot.id,
+        student_id=current_user.id,
+        faculty_id=slot.faculty_id,
+        appointment_date=payload.appointment_date,
+        topic=payload.topic,
+        status="booked"
+    )
+    db.add(appt)
+    db.commit()
+    db.refresh(appt)
+
+    # Notification to faculty
+    notif = m.Notification(
+        user_id=slot.faculty_id,
+        title="New Counselling Appointment",
+        message=f"{current_user.name} booked a counselling session on {payload.appointment_date} ({slot.start_time} - {slot.end_time}): '{payload.topic}'.",
+        link="#counselling",
+        is_read=False
+    )
+    db.add(notif)
+
+    # Log audit
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="BOOK_COUNSELLING_APPOINTMENT",
+        entity_type="counselling_appointment",
+        entity_id=str(appt.id),
+        details=f'{{"slot_id": {slot.id}, "date": "{payload.appointment_date}", "faculty_id": {slot.faculty_id}}}'
+    )
+    db.commit()
+    db.refresh(appt)
+    return format_counselling_appointment(appt)
+
+@app.get("/api/counselling/appointments", response_model=List[s.CounsellingAppointmentOut])
+def list_counselling_appointments(
+    status: Optional[str] = None,
+    date: Optional[datetime.date] = None,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.CounsellingAppointment)
+
+    if current_user.role == "faculty":
+        query = query.filter(m.CounsellingAppointment.faculty_id == current_user.id)
+    elif current_user.role == "student":
+        query = query.filter(m.CounsellingAppointment.student_id == current_user.id)
+    # dept_head sees all appointments
+
+    if status:
+        query = query.filter(m.CounsellingAppointment.status == status.strip().lower())
+    if date:
+        query = query.filter(m.CounsellingAppointment.appointment_date == date)
+
+    appts = query.order_by(m.CounsellingAppointment.appointment_date.desc(), m.CounsellingAppointment.created_at.desc()).all()
+    return [format_counselling_appointment(a) for a in appts]
+
+@app.patch("/api/counselling/appointments/{id}", response_model=s.CounsellingAppointmentOut)
+def update_counselling_appointment(
+    id: int,
+    payload: s.CounsellingAppointmentUpdate,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    appt = db.query(m.CounsellingAppointment).filter(m.CounsellingAppointment.id == id).first()
+    if not appt:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Counselling appointment not found."
+        )
+
+    # RBAC and permissions check:
+    # Student can only cancel their own appointment
+    if current_user.role == "student":
+        if appt.student_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access forbidden: You cannot modify appointments for other students."
+            )
+        if payload.status is not None and payload.status != "cancelled":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Students can only cancel their booked appointments."
+            )
+        if payload.meeting_notes is not None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Students cannot modify meeting notes."
+            )
+    elif current_user.role == "faculty":
+        if appt.faculty_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access forbidden: You cannot modify appointments assigned to other faculty."
+            )
+
+    old_status = appt.status
+    if payload.status is not None:
+        appt.status = payload.status
+    if payload.meeting_notes is not None:
+        appt.meeting_notes = payload.meeting_notes
+
+    # Notification dispatch
+    if current_user.role == "student" and appt.status == "cancelled":
+        notif = m.Notification(
+            user_id=appt.faculty_id,
+            title="Counselling Appointment Cancelled",
+            message=f"Student {current_user.name} cancelled the counselling appointment on {appt.appointment_date}.",
+            link="#counselling",
+            is_read=False
+        )
+        db.add(notif)
+    elif current_user.role in ("faculty", "dept_head") and appt.status != old_status:
+        status_disp = appt.status.capitalize()
+        notes_disp = f" Notes: {appt.meeting_notes}" if appt.meeting_notes else ""
+        notif = m.Notification(
+            user_id=appt.student_id,
+            title=f"Counselling Appointment {status_disp}",
+            message=f"Your counselling appointment on {appt.appointment_date} was marked as {appt.status}.{notes_disp}",
+            link="#counselling",
+            is_read=False
+        )
+        db.add(notif)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="UPDATE_COUNSELLING_APPOINTMENT",
+        entity_type="counselling_appointment",
+        entity_id=str(appt.id),
+        details=f'{{"status": "{appt.status}", "updated_by_role": "{current_user.role}"}}'
+    )
+    db.commit()
+    db.refresh(appt)
+    return format_counselling_appointment(appt)
+
+
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/")

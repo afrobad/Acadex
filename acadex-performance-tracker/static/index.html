@@ -1118,6 +1118,108 @@
       margin-bottom: 20px;
       box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.1);
     }
+
+    /* FR-05: Requests & Counselling Styles */
+    .subtab-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .subtab-btn:hover {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .subtab-btn.active {
+      background: #1d3a8a;
+      color: #ffffff;
+      border-color: #1d3a8a;
+    }
+    .req-filter-select {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+      color: #1e293b;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .status-badge.pending {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+    .status-badge.in_review {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .status-badge.resolved {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .status-badge.rejected {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .status-badge.booked {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .status-badge.completed {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .status-badge.cancelled {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+    }
+    .category-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .cat-grade_review { background: #f3e8ff; color: #7e22ce; }
+    .cat-makeup_exam { background: #dbeafe; color: #1e40af; }
+    .cat-attendance_issue { background: #fef3c7; color: #92400e; }
+    .cat-general { background: #f1f5f9; color: #334155; }
+    .slot-item-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+    .slot-item-card:hover {
+      border-color: #94a3b8;
+    }
+
   </style>
 </head>
 <body>
@@ -1818,31 +1920,251 @@
     <!-- TAB 6: REQUESTS & COUNSELLING  (FR-05)     -->
     <!-- ========================================== -->
     <div class="tab-pane" id="tab-requests">
-      <div class="module-hero-card">
+      <!-- Hero / Header Card -->
+      <div class="module-hero-card" style="margin-bottom: 20px;">
         <div class="module-hero-header">
-          <h2 class="module-hero-title"><span>💬</span> Requests &amp; Counselling</h2>
-          <span class="module-tag purple">FR-05 · In Development</span>
+          <h2 class="module-hero-title"><span>💬</span> Academic Requests &amp; Counselling Hub</h2>
+          <span class="module-tag purple">FR-05 Active Module</span>
         </div>
         <p class="module-hero-desc">
-          Students submit academic support requests and counselling appointments; faculty review, respond, and track resolution status in a structured, auditable inbox.
+          Manage academic support tickets, grade reviews, makeup exam inquiries, and weekly counselling appointments in a centralized, auditable workspace.
         </p>
       </div>
-      <div class="module-grid">
-        <div class="module-feature-box">
-          <h4>📨 Request Inbox</h4>
-          <p>Paginated, filterable list of incoming counselling requests from enrolled students.</p>
+
+      <!-- Navigation Subtabs & Quick Action Bar -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px; background:#fff; padding:12px 18px; border-radius:10px; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="req-subtab-btn-tickets" class="subtab-btn active" onclick="switchRequestsSubTab('tickets')">
+            <span>📨</span> Support Tickets &amp; Requests (<span id="req-count-tickets-badge">0</span>)
+          </button>
+          <button id="req-subtab-btn-counselling" class="subtab-btn" onclick="switchRequestsSubTab('counselling')">
+            <span>📆</span> Counselling &amp; Appointments (<span id="req-count-counselling-badge">0</span>)
+          </button>
         </div>
-        <div class="module-feature-box">
-          <h4>🗒️ Case Notes</h4>
-          <p>Write private faculty notes and attach recommended action plans per request.</p>
+        <div id="req-top-actions">
+          <!-- Populated dynamically: "+ Submit Request" for students, "+ New Slot" for faculty -->
         </div>
-        <div class="module-feature-box">
-          <h4>📆 Appointment Scheduler</h4>
-          <p>Propose and confirm meeting slots; integrated with the Tasks &amp; Schedule module.</p>
+      </div>
+
+      <!-- ============================================== -->
+      <!-- SUBTAB 1: ACADEMIC TICKETS & REQUESTS          -->
+      <!-- ============================================== -->
+      <div id="req-subtab-tickets-content">
+        <!-- Faculty / Dept Head Summary Stats Bar -->
+        <div id="req-faculty-stats" class="stats-row" style="margin-bottom:18px;">
+          <div class="stat-card">
+            <div class="stat-title">Pending Tickets</div>
+            <div class="stat-value" id="req-stat-pending" style="color:#f59e0b;">0</div>
+            <div class="stat-desc">Awaiting your response</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">In Review</div>
+            <div class="stat-value" id="req-stat-review" style="color:#0284c7;">0</div>
+            <div class="stat-desc">Under evaluation</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Resolved Tickets</div>
+            <div class="stat-value" id="req-stat-resolved" style="color:#10b981;">0</div>
+            <div class="stat-desc">Completed inquiries</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Total Inquiries</div>
+            <div class="stat-value" id="req-stat-total" style="color:#475569;">0</div>
+            <div class="stat-desc">All historical requests</div>
+          </div>
         </div>
-        <div class="module-feature-box">
-          <h4>🔔 Auto-Notifications</h4>
-          <p>Students get instant bell notifications when their request status changes.</p>
+
+        <!-- Filters & Search Toolbar -->
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px 18px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; display:block; margin-bottom:3px;">Status</label>
+              <select id="req-filter-status" class="req-filter-select" onchange="loadRequestsList()">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="in_review">In Review</option>
+                <option value="resolved">Resolved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; display:block; margin-bottom:3px;">Category</label>
+              <select id="req-filter-category" class="req-filter-select" onchange="loadRequestsList()">
+                <option value="">All Categories</option>
+                <option value="grade_review">Grade Review</option>
+                <option value="makeup_exam">Makeup Exam</option>
+                <option value="attendance_issue">Attendance Issue</option>
+                <option value="general">General Support</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; display:block; margin-bottom:3px;">Search</label>
+              <input type="text" id="req-filter-search" placeholder="Search subject or student..." class="req-filter-select" style="min-width:180px;" oninput="renderFilteredRequestsTable()">
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" onclick="loadRequestsList()" style="display:inline-flex; align-items:center; gap:6px;">
+              <span>🔄</span> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Student New Ticket Form -->
+        <div id="student-new-ticket-panel" style="display:none; background:#fff; border:1.5px solid #8b5cf6; border-radius:10px; padding:18px 20px; margin-bottom:20px; box-shadow:0 4px 6px -1px rgba(139, 92, 246, 0.1);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="margin:0; font-size:16px; color:#6d28d9;"><span>✍️</span> Submit Academic Request / Support Ticket</h3>
+            <button type="button" class="btn-secondary" style="font-size:12px; padding:4px 8px;" onclick="toggleStudentTicketPanel(false)">✕ Close</button>
+          </div>
+          <form id="form-submit-academic-request" onsubmit="handleStudentSubmitTicket(event)">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:14px;">
+              <div>
+                <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Target Faculty *</label>
+                <select id="req-input-faculty" required style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></select>
+              </div>
+              <div>
+                <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Related Course (Optional)</label>
+                <select id="req-input-course" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></select>
+              </div>
+              <div>
+                <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Category *</label>
+                <select id="req-input-category" required style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+                  <option value="grade_review">Grade Review</option>
+                  <option value="makeup_exam">Makeup Exam</option>
+                  <option value="attendance_issue">Attendance Issue</option>
+                  <option value="general">General Support</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Subject *</label>
+              <input type="text" id="req-input-subject" required minlength="2" maxlength="200" placeholder="e.g. Quiz 2 score discrepancy" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            </div>
+            <div style="margin-bottom:16px;">
+              <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Detailed Description *</label>
+              <textarea id="req-input-desc" required minlength="5" rows="4" placeholder="Explain your inquiry clearly, including relevant assessment names, dates, or reasons..." style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn-secondary" onclick="toggleStudentTicketPanel(false)">Cancel</button>
+              <button type="submit" id="btn-submit-ticket" class="primary-btn" style="background:#7c3aed;">
+                Submit Ticket
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Requests Table Container -->
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+          <div style="overflow-x:auto;">
+            <table class="grid-table" style="width:100%; margin:0; border:none;">
+              <thead>
+                <tr>
+                  <th style="width:60px;">ID</th>
+                  <th>Date</th>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Category</th>
+                  <th>Subject &amp; Inquiry</th>
+                  <th>Status</th>
+                  <th>Faculty Remark</th>
+                  <th style="width:130px; text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="req-tickets-tbody">
+                <tr>
+                  <td colspan="9" style="text-align:center; padding:32px; color:#94a3b8;">
+                    Loading requests and tickets...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================== -->
+      <!-- SUBTAB 2: COUNSELLING & APPOINTMENTS           -->
+      <!-- ============================================== -->
+      <div id="req-subtab-counselling-content" style="display:none;">
+        
+        <!-- Faculty Recurring Slots Panel -->
+        <div id="counselling-faculty-slots-section" style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:18px 20px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3 style="margin:0 0 4px 0; font-size:16px; color:#1e293b;"><span>🕒</span> Weekly Recurring Counselling Slots</h3>
+              <p style="margin:0; font-size:13px; color:#64748b;">Configure regular office hours when students can book 1-on-1 consultations.</p>
+            </div>
+            <button id="btn-open-add-slot-modal" class="primary-btn" onclick="openAddSlotModal()" style="display:inline-flex; align-items:center; gap:6px;">
+              <span>➕</span> Add Recurring Slot
+            </button>
+          </div>
+          <div id="counselling-slots-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px;">
+            <div style="grid-column:1/-1; text-align:center; padding:24px; color:#94a3b8;">Loading slots...</div>
+          </div>
+        </div>
+
+        <!-- Student Slot Booking Discovery Section -->
+        <div id="counselling-student-booking-section" style="display:none; background:#fff; border:1.5px solid #3b82f6; border-radius:10px; padding:18px 20px; margin-bottom:20px; box-shadow:0 4px 6px -1px rgba(59, 130, 246, 0.1);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3 style="margin:0 0 4px 0; font-size:16px; color:#1d4ed8;"><span>📅</span> Book a Counselling Appointment</h3>
+              <p style="margin:0; font-size:13px; color:#64748b;">Select a date to check available weekly slots with faculty.</p>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:16px;">
+            <div>
+              <label style="display:block; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:3px;">Select Faculty</label>
+              <select id="book-select-faculty" class="req-filter-select" onchange="loadAvailableSlotsForBooking()"></select>
+            </div>
+            <div>
+              <label style="display:block; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:3px;">Select Date</label>
+              <input type="date" id="book-select-date" class="req-filter-select" onchange="loadAvailableSlotsForBooking()">
+            </div>
+            <button class="btn-secondary" onclick="loadAvailableSlotsForBooking()">
+              <span>🔍</span> Check Available Slots
+            </button>
+          </div>
+          <div id="student-available-slots-results" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px;">
+            <div style="grid-column:1/-1; text-align:center; padding:20px; color:#94a3b8;">Select a date above to view availability.</div>
+          </div>
+        </div>
+
+        <!-- Appointments List -->
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+          <div style="padding:14px 18px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3 id="counselling-appts-heading" style="margin:0; font-size:15px; color:#1e293b;"><span>📋</span> Booked Counselling Appointments</h3>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="filter-appt-status" class="req-filter-select" onchange="loadCounsellingAppointments()">
+                <option value="">All Statuses</option>
+                <option value="booked">Booked</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button class="btn-secondary" onclick="loadCounsellingAppointments()">🔄 Refresh</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="grid-table" style="width:100%; margin:0; border:none;">
+              <thead>
+                <tr>
+                  <th style="width:60px;">ID</th>
+                  <th>Date &amp; Time</th>
+                  <th>With</th>
+                  <th>Room / Link</th>
+                  <th>Topic</th>
+                  <th>Status</th>
+                  <th>Meeting Notes</th>
+                  <th style="width:150px; text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="counselling-appts-tbody">
+                <tr>
+                  <td colspan="8" style="text-align:center; padding:32px; color:#94a3b8;">Loading appointments...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -2024,6 +2346,16 @@
         </thead>
         <tbody id="det-assessments"></tbody>
       </table>
+
+      <!-- FR-05 Quick Action: Schedule Counselling -->
+      <div style="margin-top:18px; padding:12px 16px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span style="font-size:13px; color:#475569;">
+          <span>💬</span> Need academic guidance or a 1-on-1 consultation session?
+        </span>
+        <button type="button" id="btn-modal-schedule-counselling" class="primary-btn" style="background:#7c3aed; padding:7px 16px; font-size:13px; display:inline-flex; align-items:center; gap:6px;" onclick="scheduleCounsellingForCurrentStudent()">
+          <span>📆</span> Schedule Counselling
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2196,6 +2528,160 @@
       </div>
     </div>
   </div>
+
+  <!-- ============================================================ -->
+  <!-- FR-05: Review Academic Request Modal                         -->
+  <!-- ============================================================ -->
+  <div id="modal-review-request" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeReviewRequestModal()">
+    <div class="modal-card" style="max-width: 580px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>📨</span> Review Academic Request</h3>
+          <span id="review-modal-subtitle" style="font-size:13px; color:#64748b;">Evaluate student request and update ticket status</span>
+        </div>
+        <button class="modal-close" onclick="closeReviewRequestModal()">&times;</button>
+      </div>
+      <div id="review-ticket-details" style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; margin-bottom:14px;">
+        <!-- Dynamically populated -->
+      </div>
+      <form id="form-review-academic-request" onsubmit="submitReviewRequest(event)">
+        <input type="hidden" id="review-ticket-id">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Update Status *</label>
+          <select id="review-ticket-status" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="pending">Pending</option>
+            <option value="in_review">In Review</option>
+            <option value="resolved">Resolved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Faculty Remark / Action Taken</label>
+          <textarea id="review-ticket-remark" rows="3" placeholder="Provide feedback or explain resolution for the student..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeReviewRequestModal()">Cancel</button>
+          <button type="submit" id="btn-submit-review" class="primary-btn">Save &amp; Notify Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FR-05: Add Recurring Counselling Slot Modal                  -->
+  <!-- ============================================================ -->
+  <div id="modal-add-counselling-slot" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeAddSlotModal()">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>🕒</span> Add Recurring Counselling Slot</h3>
+          <span style="font-size:13px; color:#64748b;">Set your weekly office hours availability</span>
+        </div>
+        <button class="modal-close" onclick="closeAddSlotModal()">&times;</button>
+      </div>
+      <form id="form-add-counselling-slot" onsubmit="submitAddSlot(event)">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Day of Week *</label>
+          <select id="slot-input-day" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday">Sunday</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Start Time *</label>
+            <input type="text" id="slot-input-start" required placeholder="e.g. 10:00 AM" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">End Time *</label>
+            <input type="text" id="slot-input-end" required placeholder="e.g. 11:30 AM" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Room or Meeting Link *</label>
+          <input type="text" id="slot-input-room" required placeholder="e.g. Room 402, AB-4 or https://meet.google.com/..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeAddSlotModal()">Cancel</button>
+          <button type="submit" id="btn-save-slot" class="primary-btn">Save Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FR-05: Book Counselling Slot Modal                           -->
+  <!-- ============================================================ -->
+  <div id="modal-book-counselling" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeBookModal()">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>📅</span> Confirm Counselling Booking</h3>
+          <span style="font-size:13px; color:#64748b;">Schedule a 1-on-1 consultation with faculty</span>
+        </div>
+        <button class="modal-close" onclick="closeBookModal()">&times;</button>
+      </div>
+      <div id="book-modal-slot-summary" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; margin-bottom:14px;">
+        <!-- Populated dynamically -->
+      </div>
+      <form id="form-confirm-booking" onsubmit="submitBooking(event)">
+        <input type="hidden" id="book-slot-id">
+        <input type="hidden" id="book-appointment-date">
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Discussion Topic / Purpose *</label>
+          <input type="text" id="book-input-topic" required minlength="2" placeholder="e.g. Midterm exam review and preparation guidance" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <div id="book-conflict-error" style="display:none; margin-bottom:12px; padding:8px 12px; background:#fee2e2; border-left:4px solid #b91c1c; border-radius:4px; font-size:12px; color:#b91c1c;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeBookModal()">Cancel</button>
+          <button type="submit" id="btn-confirm-book" class="primary-btn" style="background:#2563eb;">Confirm Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FR-05: Update Counselling Appointment Modal                 -->
+  <!-- ============================================================ -->
+  <div id="modal-update-appointment" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeUpdateApptModal()">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="update-appt-title" style="margin:0 0 4px 0; color:#1d3a8a;"><span>📋</span> Update Appointment</h3>
+          <span id="update-appt-subtitle" style="font-size:13px; color:#64748b;">Manage session status and record meeting notes</span>
+        </div>
+        <button class="modal-close" onclick="closeUpdateApptModal()">&times;</button>
+      </div>
+      <div id="update-appt-details" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; margin-bottom:14px;">
+        <!-- Populated dynamically -->
+      </div>
+      <form id="form-update-appointment" onsubmit="submitUpdateAppointment(event)">
+        <input type="hidden" id="update-appt-id">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Status *</label>
+          <select id="update-appt-status" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="booked">Booked</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Meeting Notes / Outcomes</label>
+          <textarea id="update-appt-notes" rows="3" placeholder="Key outcomes, assigned tasks, or advice discussed during counselling..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeUpdateApptModal()">Cancel</button>
+          <button type="submit" id="btn-save-appt-update" class="primary-btn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 
   <script>
     // Chart.js instance tracking
@@ -2609,6 +3095,9 @@
       if (tabId === 'assessments') {
         loadAssessmentsTab();
       }
+      if (tabId === 'requests') {
+        loadRequestsTab();
+      }
     }
 
     // ================================================================
@@ -2809,6 +3298,7 @@
           throw new Error(`Profile fetch failed (${userRes.status})`);
         }
         const user = await userRes.json();
+        currentUserProfile = user;
         activeUserRole = user.role || "faculty";
         const roleLabel = { faculty: 'Faculty', dept_head: 'Dept Head', student: 'Student' }[user.role] || user.role;
         document.getElementById("user-display").textContent = `${user.name} · ${roleLabel}`;
@@ -5243,7 +5733,803 @@
       }
     }
 
+    // ================================================================
+    // FR-05: ACADEMIC REQUESTS & COUNSELLING APPOINTMENTS MANAGEMENT
+    // ================================================================
+    let currentRequestsSubTab = 'tickets';
+    let currentAcademicRequestsList = [];
+    let currentCounsellingSlotsList = [];
+    let currentCounsellingApptsList = [];
+
+    function switchRequestsSubTab(subTab) {
+      currentRequestsSubTab = subTab;
+      const btnTickets = document.getElementById('req-subtab-btn-tickets');
+      const btnCounselling = document.getElementById('req-subtab-btn-counselling');
+      const contentTickets = document.getElementById('req-subtab-tickets-content');
+      const contentCounselling = document.getElementById('req-subtab-counselling-content');
+
+      if (btnTickets) btnTickets.classList.toggle('active', subTab === 'tickets');
+      if (btnCounselling) btnCounselling.classList.toggle('active', subTab === 'counselling');
+      if (contentTickets) contentTickets.style.display = (subTab === 'tickets') ? 'block' : 'none';
+      if (contentCounselling) contentCounselling.style.display = (subTab === 'counselling') ? 'block' : 'none';
+
+      updateRequestsTopActionBar();
+
+      if (subTab === 'tickets') {
+        loadRequestsList();
+      } else {
+        loadCounsellingSection();
+      }
+    }
+
+    function updateRequestsTopActionBar() {
+      const topActions = document.getElementById('req-top-actions');
+      if (!topActions) return;
+
+      if (activeUserRole === 'student') {
+        if (currentRequestsSubTab === 'tickets') {
+          topActions.innerHTML = `
+            <button class="primary-btn" style="background:#7c3aed; display:inline-flex; align-items:center; gap:6px;" onclick="toggleStudentTicketPanel(true)">
+              <span>✍️</span> Submit Academic Request
+            </button>
+          `;
+        } else {
+          topActions.innerHTML = `
+            <button class="primary-btn" style="background:#2563eb; display:inline-flex; align-items:center; gap:6px;" onclick="scrollToBookingSection()">
+              <span>📅</span> Book Counselling Slot
+            </button>
+          `;
+        }
+      } else {
+        if (currentRequestsSubTab === 'counselling') {
+          topActions.innerHTML = `
+            <button class="primary-btn" style="display:inline-flex; align-items:center; gap:6px;" onclick="openAddSlotModal()">
+              <span>➕</span> Add Recurring Slot
+            </button>
+          `;
+        } else {
+          topActions.innerHTML = `
+            <button class="btn-secondary" style="display:inline-flex; align-items:center; gap:6px;" onclick="loadRequestsList()">
+              <span>🔄</span> Refresh Tickets
+            </button>
+          `;
+        }
+      }
+    }
+
+    function scrollToBookingSection() {
+      const el = document.getElementById('counselling-student-booking-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadRequestsTab() {
+      updateRequestsTopActionBar();
+      await fetchFacultyAndCoursesForDropdowns();
+
+      const statsBar = document.getElementById('req-faculty-stats');
+      if (statsBar) {
+        statsBar.style.display = (activeUserRole === 'student') ? 'none' : 'grid';
+      }
+
+      const facultySlotsSec = document.getElementById('counselling-faculty-slots-section');
+      const studentBookingSec = document.getElementById('counselling-student-booking-section');
+      if (activeUserRole === 'student') {
+        if (facultySlotsSec) facultySlotsSec.style.display = 'none';
+        if (studentBookingSec) studentBookingSec.style.display = 'block';
+      } else {
+        if (facultySlotsSec) facultySlotsSec.style.display = 'block';
+        if (studentBookingSec) studentBookingSec.style.display = 'none';
+      }
+
+      if (currentRequestsSubTab === 'tickets') {
+        await loadRequestsList();
+      } else {
+        await loadCounsellingSection();
+      }
+    }
+
+    async function fetchFacultyAndCoursesForDropdowns() {
+      const courseSelect = document.getElementById('course');
+      const reqCourseInput = document.getElementById('req-input-course');
+      if (reqCourseInput && courseSelect) {
+        let opts = `<option value="">-- None / General Support --</option>`;
+        Array.from(courseSelect.options).forEach(o => {
+          if (o.value) {
+            opts += `<option value="${o.value}">${escapeHtml(o.text)}</option>`;
+          }
+        });
+        reqCourseInput.innerHTML = opts;
+      }
+
+      const facultyInput = document.getElementById('req-input-faculty');
+      const bookFacultyInput = document.getElementById('book-select-faculty');
+      
+      const facultyList = [
+        { id: 1, name: "Dr. Kamrul Hasan (Software Engineering)" },
+        { id: 2, name: "Dr. Sadia Sultana (Software Engineering)" }
+      ];
+
+      if (facultyInput && facultyInput.options.length === 0) {
+        facultyInput.innerHTML = facultyList.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+      }
+      if (bookFacultyInput && bookFacultyInput.options.length === 0) {
+        bookFacultyInput.innerHTML = facultyList.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+      }
+    }
+
+    function toggleStudentTicketPanel(show) {
+      const panel = document.getElementById('student-new-ticket-panel');
+      if (panel) {
+        panel.style.display = show ? 'block' : 'none';
+        if (show) panel.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // --- Academic Requests List & Rendering ---
+    async function loadRequestsList() {
+      const statusFilter = document.getElementById('req-filter-status')?.value || '';
+      const catFilter = document.getElementById('req-filter-category')?.value || '';
+
+      let url = '/api/requests?';
+      if (statusFilter) url += `status=${encodeURIComponent(statusFilter)}&`;
+      if (catFilter) url += `category=${encodeURIComponent(catFilter)}&`;
+
+      try {
+        const res = await fetch(url, { headers: authHeaders() });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error("Failed to load academic requests");
+
+        currentAcademicRequestsList = await res.json();
+        updateTicketStats(currentAcademicRequestsList);
+        renderFilteredRequestsTable();
+      } catch (e) {
+        console.error("Error loading requests:", e);
+        const tbody = document.getElementById('req-tickets-tbody');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:#b91c1c;">Error loading requests. Please retry.</td></tr>`;
+        }
+      }
+    }
+
+    function updateTicketStats(items) {
+      const pendingCount = items.filter(r => r.status === 'pending').length;
+      const reviewCount = items.filter(r => r.status === 'in_review').length;
+      const resolvedCount = items.filter(r => r.status === 'resolved').length;
+      const totalCount = items.length;
+
+      const pEl = document.getElementById('req-stat-pending');
+      const rEl = document.getElementById('req-stat-review');
+      const resEl = document.getElementById('req-stat-resolved');
+      const tEl = document.getElementById('req-stat-total');
+      const bEl = document.getElementById('req-count-tickets-badge');
+
+      if (pEl) pEl.textContent = pendingCount;
+      if (rEl) rEl.textContent = reviewCount;
+      if (resEl) resEl.textContent = resolvedCount;
+      if (tEl) tEl.textContent = totalCount;
+      if (bEl) bEl.textContent = pendingCount + reviewCount;
+    }
+
+    function renderFilteredRequestsTable() {
+      const tbody = document.getElementById('req-tickets-tbody');
+      if (!tbody) return;
+
+      const q = (document.getElementById('req-filter-search')?.value || '').toLowerCase().trim();
+
+      let filtered = currentAcademicRequestsList;
+      if (q) {
+        filtered = filtered.filter(r => 
+          (r.subject && r.subject.toLowerCase().includes(q)) ||
+          (r.student_name && r.student_name.toLowerCase().includes(q)) ||
+          (r.description && r.description.toLowerCase().includes(q)) ||
+          (r.course_code && r.course_code.toLowerCase().includes(q))
+        );
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:#94a3b8; font-size:13px;">No academic requests match the current filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const catClass = `cat-${r.category || 'general'}`;
+        const catLabel = (r.category || 'general').replace('_', ' ');
+        const statusClass = r.status || 'pending';
+        const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString() : '—';
+        const courseDisplay = r.course_code ? `<strong>${escapeHtml(r.course_code)}</strong>` : `<span style="color:#94a3b8;">General</span>`;
+        const remarkDisplay = r.faculty_remark 
+          ? `<div style="font-size:12px; color:#1e293b; background:#f8fafc; padding:4px 8px; border-radius:4px; border:1px solid #e2e8f0; max-width:220px; word-break:break-word;">${escapeHtml(r.faculty_remark)}</div>`
+          : `<span style="color:#94a3b8; font-size:12px;">No remark</span>`;
+
+        let actionBtn = '';
+        if (activeUserRole === 'faculty' || activeUserRole === 'dept_head') {
+          actionBtn = `
+            <button class="btn-secondary" style="font-size:11px; padding:4px 10px; display:inline-flex; align-items:center; gap:4px;" onclick="openReviewRequestModal(${r.id})">
+              <span>✍️</span> Review / Respond
+            </button>
+          `;
+        } else {
+          actionBtn = `
+            <span style="font-size:11px; color:#64748b; font-weight:600;">Tracked</span>
+          `;
+        }
+
+        return `
+          <tr>
+            <td style="font-weight:700; color:#64748b;">#${r.id}</td>
+            <td style="font-size:12px; white-space:nowrap; color:#475569;">${dateStr}</td>
+            <td>
+              <strong>${escapeHtml(r.student_name || 'Student')}</strong>
+              <div style="font-size:11px; color:#64748b;">${escapeHtml(r.student_email || '')}</div>
+            </td>
+            <td>${courseDisplay}</td>
+            <td><span class="category-badge ${catClass}">${catLabel}</span></td>
+            <td>
+              <div style="font-weight:600; color:#1e293b; margin-bottom:2px;">${escapeHtml(r.subject)}</div>
+              <div style="font-size:12px; color:#64748b; max-width:280px; word-break:break-word;">${escapeHtml(r.description)}</div>
+            </td>
+            <td><span class="status-badge ${statusClass}">${statusClass.replace('_', ' ')}</span></td>
+            <td>${remarkDisplay}</td>
+            <td style="text-align:center;">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Student Submit Ticket Handler ---
+    async function handleStudentSubmitTicket(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-ticket');
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      const facultyId = parseInt(document.getElementById('req-input-faculty').value);
+      const courseIdVal = document.getElementById('req-input-course').value;
+      const category = document.getElementById('req-input-category').value;
+      const subject = document.getElementById('req-input-subject').value.trim();
+      const description = document.getElementById('req-input-desc').value.trim();
+
+      const payload = {
+        faculty_id: facultyId,
+        course_id: courseIdVal ? parseInt(courseIdVal) : null,
+        category: category,
+        subject: subject,
+        description: description
+      };
+
+      try {
+        const res = await fetch('/api/requests', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Failed to submit request.");
+          btn.disabled = false;
+          btn.textContent = "Submit Ticket";
+          return;
+        }
+
+        alert("Academic request submitted successfully!");
+        document.getElementById('form-submit-academic-request').reset();
+        toggleStudentTicketPanel(false);
+        await loadRequestsList();
+      } catch (err) {
+        alert("Connection error while submitting request.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Ticket";
+      }
+    }
+
+    // --- Faculty Review Ticket Modal Handlers ---
+    function openReviewRequestModal(reqId) {
+      const req = currentAcademicRequestsList.find(r => r.id === reqId);
+      if (!req) return;
+
+      document.getElementById('review-ticket-id').value = req.id;
+      document.getElementById('review-ticket-status').value = req.status || 'pending';
+      document.getElementById('review-ticket-remark').value = req.faculty_remark || '';
+
+      const detailsEl = document.getElementById('review-ticket-details');
+      if (detailsEl) {
+        detailsEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span><strong>Student:</strong> ${escapeHtml(req.student_name || 'Student')} (${escapeHtml(req.student_email || '')})</span>
+            <span class="category-badge cat-${req.category || 'general'}">${(req.category || 'general').replace('_', ' ')}</span>
+          </div>
+          <div style="margin-bottom:6px;"><strong>Course:</strong> ${escapeHtml(req.course_code || 'General Support')} - ${escapeHtml(req.course_name || '')}</div>
+          <div style="margin-bottom:6px;"><strong>Subject:</strong> ${escapeHtml(req.subject)}</div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:8px 10px; color:#334155;">
+            ${escapeHtml(req.description)}
+          </div>
+        `;
+      }
+
+      document.getElementById('modal-review-request').style.display = 'flex';
+    }
+
+    function closeReviewRequestModal() {
+      document.getElementById('modal-review-request').style.display = 'none';
+    }
+
+    async function submitReviewRequest(e) {
+      e.preventDefault();
+      const reqId = document.getElementById('review-ticket-id').value;
+      const statusVal = document.getElementById('review-ticket-status').value;
+      const remarkVal = document.getElementById('review-ticket-remark').value.trim();
+      const btn = document.getElementById('btn-submit-review');
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const res = await fetch(`/api/requests/${reqId}`, {
+          method: 'PATCH',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            status: statusVal,
+            faculty_remark: remarkVal || null
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Failed to update request.");
+          btn.disabled = false;
+          btn.textContent = "Save & Notify Student";
+          return;
+        }
+
+        alert("Request status updated and student notified!");
+        closeReviewRequestModal();
+        await loadRequestsList();
+      } catch (err) {
+        alert("Connection error while updating request.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save & Notify Student";
+      }
+    }
+
+    // --- Counselling Slots & Appointments ---
+    async function loadCounsellingSection() {
+      if (activeUserRole === 'student') {
+        const dateInput = document.getElementById('book-select-date');
+        if (dateInput && !dateInput.value) {
+          const d = new Date();
+          d.setDate(d.getDate() + 1);
+          dateInput.value = d.toISOString().split('T')[0];
+        }
+        await loadAvailableSlotsForBooking();
+      } else {
+        await loadFacultyCounsellingSlots();
+      }
+      await loadCounsellingAppointments();
+    }
+
+    async function loadFacultyCounsellingSlots() {
+      const grid = document.getElementById('counselling-slots-grid');
+      if (!grid) return;
+
+      try {
+        const res = await fetch('/api/counselling/slots', { headers: authHeaders() });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error("Failed to load counselling slots");
+
+        currentCounsellingSlotsList = await res.json();
+        if (currentCounsellingSlotsList.length === 0) {
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#94a3b8; font-size:13px;">No weekly counselling slots configured yet. Click "Add Recurring Slot" to schedule office hours.</div>`;
+          return;
+        }
+
+        grid.innerHTML = currentCounsellingSlotsList.map(s => `
+          <div class="slot-item-card">
+            <div>
+              <div style="font-weight:700; color:#1d3a8a; font-size:14px; margin-bottom:2px;">
+                <span>🕒</span> ${escapeHtml(s.day_of_week)}
+              </div>
+              <div style="font-size:13px; font-weight:600; color:#334155; margin-bottom:4px;">
+                ${escapeHtml(s.start_time)} – ${escapeHtml(s.end_time)}
+              </div>
+              <div style="font-size:12px; color:#64748b;">
+                <span>📍</span> ${escapeHtml(s.room_or_link)}
+              </div>
+            </div>
+            <button class="btn-secondary" style="color:#b91c1c; border-color:#fecaca; padding:4px 8px; font-size:12px;" onclick="deleteCounsellingSlot(${s.id})" title="Delete slot">
+              🗑️
+            </button>
+          </div>
+        `).join('');
+      } catch (err) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#b91c1c;">Failed to load counselling slots.</div>`;
+      }
+    }
+
+    function openAddSlotModal() {
+      document.getElementById('form-add-counselling-slot').reset();
+      document.getElementById('modal-add-counselling-slot').style.display = 'flex';
+    }
+
+    function closeAddSlotModal() {
+      document.getElementById('modal-add-counselling-slot').style.display = 'none';
+    }
+
+    async function submitAddSlot(e) {
+      e.preventDefault();
+      const day = document.getElementById('slot-input-day').value;
+      const start = document.getElementById('slot-input-start').value.trim();
+      const end = document.getElementById('slot-input-end').value.trim();
+      const room = document.getElementById('slot-input-room').value.trim();
+      const btn = document.getElementById('btn-save-slot');
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const res = await fetch('/api/counselling/slots', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            day_of_week: day,
+            start_time: start,
+            end_time: end,
+            room_or_link: room,
+            is_active: true
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Failed to create slot.");
+          btn.disabled = false;
+          btn.textContent = "Save Slot";
+          return;
+        }
+
+        closeAddSlotModal();
+        await loadFacultyCounsellingSlots();
+      } catch (err) {
+        alert("Connection error while creating slot.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Slot";
+      }
+    }
+
+    async function deleteCounsellingSlot(slotId) {
+      if (!confirm("Are you sure you want to delete this counselling slot?")) return;
+
+      try {
+        const res = await fetch(`/api/counselling/slots/${slotId}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Failed to delete slot.");
+          return;
+        }
+
+        await loadFacultyCounsellingSlots();
+      } catch (err) {
+        alert("Connection error while deleting slot.");
+      }
+    }
+
+    // --- Student Available Slot Booking ---
+    async function loadAvailableSlotsForBooking() {
+      const container = document.getElementById('student-available-slots-results');
+      if (!container) return;
+
+      const facultyId = document.getElementById('book-select-faculty')?.value;
+      const dateVal = document.getElementById('book-select-date')?.value;
+
+      if (!dateVal) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:#94a3b8;">Please select a date to view available slots.</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:#64748b;">Checking availability for ${dateVal}...</div>`;
+
+      let url = `/api/counselling/available-slots?date=${encodeURIComponent(dateVal)}`;
+      if (facultyId) url += `&faculty_id=${encodeURIComponent(facultyId)}`;
+
+      try {
+        const res = await fetch(url, { headers: authHeaders() });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error("Failed to load available slots");
+
+        const slots = await res.json();
+        if (slots.length === 0) {
+          const dObj = new Date(dateVal + 'T00:00:00');
+          const dayName = dObj.toLocaleDateString('en-US', { weekday: 'long' });
+          container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:#64748b;">No counselling slots scheduled on ${dayName}s for this faculty member. Try selecting another date.</div>`;
+          return;
+        }
+
+        container.innerHTML = slots.map(item => {
+          const s = item.slot;
+          const isAvail = item.is_available;
+          const btn = isAvail
+            ? `<button class="primary-btn" style="background:#2563eb; font-size:12px; padding:6px 12px;" onclick="openBookModal(${s.id}, '${dateVal}', '${escapeHtml(s.day_of_week)} ${escapeHtml(s.start_time)} - ${escapeHtml(s.end_time)}', '${escapeHtml(s.room_or_link)}', '${escapeHtml(s.faculty_name || 'Faculty')}')">Book Slot</button>`
+            : `<span style="font-size:11px; font-weight:700; color:#b91c1c; background:#fee2e2; padding:4px 8px; border-radius:4px;">Already Booked</span>`;
+
+          return `
+            <div style="background:#f8fafc; border:1px solid ${isAvail ? '#bfdbfe' : '#e2e8f0'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-weight:700; color:#1e293b; font-size:13px; margin-bottom:2px;">
+                  ${escapeHtml(s.day_of_week)} · ${escapeHtml(s.start_time)} – ${escapeHtml(s.end_time)}
+                </div>
+                <div style="font-size:12px; color:#64748b; margin-bottom:2px;">
+                  <span>📍</span> ${escapeHtml(s.room_or_link)}
+                </div>
+                <div style="font-size:11px; color:#1d4ed8;">Faculty: ${escapeHtml(s.faculty_name || 'Assigned Faculty')}</div>
+              </div>
+              <div>${btn}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:#b91c1c;">Failed to load available slots.</div>`;
+      }
+    }
+
+    function openBookModal(slotId, dateVal, timingStr, roomStr, facultyName) {
+      document.getElementById('book-slot-id').value = slotId;
+      document.getElementById('book-appointment-date').value = dateVal;
+      document.getElementById('book-input-topic').value = '';
+      
+      const errEl = document.getElementById('book-conflict-error');
+      if (errEl) errEl.style.display = 'none';
+
+      const summary = document.getElementById('book-modal-slot-summary');
+      if (summary) {
+        summary.innerHTML = `
+          <div style="margin-bottom:4px;"><strong>Faculty:</strong> ${escapeHtml(facultyName)}</div>
+          <div style="margin-bottom:4px;"><strong>Date &amp; Time:</strong> ${escapeHtml(dateVal)} (${escapeHtml(timingStr)})</div>
+          <div><strong>Location / Meet:</strong> ${escapeHtml(roomStr)}</div>
+        `;
+      }
+
+      document.getElementById('modal-book-counselling').style.display = 'flex';
+    }
+
+    function closeBookModal() {
+      document.getElementById('modal-book-counselling').style.display = 'none';
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const slotId = parseInt(document.getElementById('book-slot-id').value);
+      const apptDate = document.getElementById('book-appointment-date').value;
+      const topic = document.getElementById('book-input-topic').value.trim();
+      const btn = document.getElementById('btn-confirm-book');
+      const errEl = document.getElementById('book-conflict-error');
+
+      btn.disabled = true;
+      btn.textContent = "Booking...";
+      if (errEl) errEl.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/counselling/book', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            slot_id: slotId,
+            appointment_date: apptDate,
+            topic: topic
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          const errMsg = err.detail || "Booking conflict or error occurred.";
+          if (errEl) {
+            errEl.textContent = errMsg;
+            errEl.style.display = 'block';
+          } else {
+            alert(errMsg);
+          }
+          btn.disabled = false;
+          btn.textContent = "Confirm Appointment";
+          return;
+        }
+
+        alert("Counselling session successfully booked!");
+        closeBookModal();
+        await loadAvailableSlotsForBooking();
+        await loadCounsellingAppointments();
+      } catch (err) {
+        alert("Connection error while booking appointment.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm Appointment";
+      }
+    }
+
+    // --- Booked Appointments List & Actions ---
+    async function loadCounsellingAppointments() {
+      const tbody = document.getElementById('counselling-appts-tbody');
+      if (!tbody) return;
+
+      const statusFilter = document.getElementById('filter-appt-status')?.value || '';
+      let url = '/api/counselling/appointments';
+      if (statusFilter) url += `?status=${encodeURIComponent(statusFilter)}`;
+
+      try {
+        const res = await fetch(url, { headers: authHeaders() });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error("Failed to load appointments");
+
+        currentCounsellingApptsList = await res.json();
+        const countBadge = document.getElementById('req-count-counselling-badge');
+        if (countBadge) {
+          const activeCount = currentCounsellingApptsList.filter(a => a.status === 'booked').length;
+          countBadge.textContent = activeCount;
+        }
+
+        if (currentCounsellingApptsList.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:#94a3b8; font-size:13px;">No counselling appointments recorded.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = currentCounsellingApptsList.map(a => {
+          const otherParty = (activeUserRole === 'student') 
+            ? `<strong>${escapeHtml(a.faculty_name || 'Faculty')}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(a.faculty_email || '')}</div>`
+            : `<strong>${escapeHtml(a.student_name || 'Student')}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(a.student_email || '')}</div>`;
+
+          const timing = `${escapeHtml(a.appointment_date)}<br><small style="color:#64748b;">${escapeHtml(a.start_time || '')} – ${escapeHtml(a.end_time || '')}</small>`;
+          const statusClass = a.status || 'booked';
+          const notesDisplay = a.meeting_notes 
+            ? `<div style="font-size:12px; color:#1e293b; background:#f8fafc; padding:4px 8px; border-radius:4px; border:1px solid #e2e8f0; max-width:200px; word-break:break-word;">${escapeHtml(a.meeting_notes)}</div>`
+            : `<span style="color:#94a3b8; font-size:12px;">—</span>`;
+
+          let actionBtn = '';
+          if (activeUserRole === 'faculty' || activeUserRole === 'dept_head') {
+            actionBtn = `
+              <button class="btn-secondary" style="font-size:11px; padding:4px 8px;" onclick="openUpdateApptModal(${a.id})">
+                ✍️ Update / Notes
+              </button>
+            `;
+          } else {
+            if (a.status === 'booked') {
+              actionBtn = `
+                <button class="btn-secondary" style="font-size:11px; padding:4px 8px; color:#b91c1c; border-color:#fecaca;" onclick="cancelStudentBooking(${a.id})">
+                  ✕ Cancel
+                </button>
+              `;
+            } else {
+              actionBtn = `<span style="font-size:11px; color:#94a3b8;">${a.status}</span>`;
+            }
+          }
+
+          return `
+            <tr>
+              <td style="font-weight:700; color:#64748b;">#${a.id}</td>
+              <td style="font-size:12px; white-space:nowrap;">${timing}</td>
+              <td>${otherParty}</td>
+              <td style="font-size:12px; color:#475569;">${escapeHtml(a.room_or_link || '—')}</td>
+              <td>
+                <div style="font-weight:600; color:#1e293b;">${escapeHtml(a.topic)}</div>
+              </td>
+              <td><span class="status-badge ${statusClass}">${statusClass}</span></td>
+              <td>${notesDisplay}</td>
+              <td style="text-align:center;">${actionBtn}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:#b91c1c;">Failed to load appointments.</td></tr>`;
+      }
+    }
+
+    function openUpdateApptModal(apptId) {
+      const appt = currentCounsellingApptsList.find(a => a.id === apptId);
+      if (!appt) return;
+
+      document.getElementById('update-appt-id').value = appt.id;
+      document.getElementById('update-appt-status').value = appt.status || 'booked';
+      document.getElementById('update-appt-notes').value = appt.meeting_notes || '';
+
+      const detailsEl = document.getElementById('update-appt-details');
+      if (detailsEl) {
+        detailsEl.innerHTML = `
+          <div><strong>Student:</strong> ${escapeHtml(appt.student_name || 'Student')} (${escapeHtml(appt.student_email || '')})</div>
+          <div><strong>Date:</strong> ${escapeHtml(appt.appointment_date)} (${escapeHtml(appt.start_time || '')} – ${escapeHtml(appt.end_time || '')})</div>
+          <div><strong>Topic:</strong> ${escapeHtml(appt.topic)}</div>
+        `;
+      }
+
+      document.getElementById('modal-update-appointment').style.display = 'flex';
+    }
+
+    function closeUpdateApptModal() {
+      document.getElementById('modal-update-appointment').style.display = 'none';
+    }
+
+    async function submitUpdateAppointment(e) {
+      e.preventDefault();
+      const apptId = document.getElementById('update-appt-id').value;
+      const statusVal = document.getElementById('update-appt-status').value;
+      const notesVal = document.getElementById('update-appt-notes').value.trim();
+      const btn = document.getElementById('btn-save-appt-update');
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const res = await fetch(`/api/counselling/appointments/${apptId}`, {
+          method: 'PATCH',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            status: statusVal,
+            meeting_notes: notesVal || null
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Failed to update appointment.");
+          btn.disabled = false;
+          btn.textContent = "Save Changes";
+          return;
+        }
+
+        alert("Appointment updated successfully!");
+        closeUpdateApptModal();
+        await loadCounsellingAppointments();
+      } catch (err) {
+        alert("Connection error while updating appointment.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      }
+    }
+
+    async function cancelStudentBooking(apptId) {
+      if (!confirm("Are you sure you want to cancel this counselling appointment?")) return;
+
+      try {
+        const res = await fetch(`/api/counselling/appointments/${apptId}`, {
+          method: 'PATCH',
+          headers: authHeaders(),
+          body: JSON.stringify({ status: 'cancelled' })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Failed to cancel appointment.");
+          return;
+        }
+
+        alert("Appointment successfully cancelled.");
+        await loadCounsellingAppointments();
+      } catch (err) {
+        alert("Connection error while cancelling appointment.");
+      }
+    }
+
+    // --- Student Detail Modal Quick Action ---
+    function scheduleCounsellingForCurrentStudent() {
+      const studentName = document.getElementById('det-name')?.textContent || '';
+      const studentCode = document.getElementById('det-code')?.textContent || '';
+      
+      closeDetail();
+      switchTab('requests');
+      switchRequestsSubTab('counselling');
+
+      const topicInput = document.getElementById('book-input-topic');
+      if (topicInput && studentCode) {
+        topicInput.value = `Academic consultation regarding course performance (${studentCode})`;
+      }
+    }
+
     init();
+
   </script>
 </body>
 </html>
