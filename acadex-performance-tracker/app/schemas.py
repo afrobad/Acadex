@@ -588,5 +588,128 @@ class CounsellingAppointmentOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+# --- FR-06: Faculty Tasks & Schedules ---
+
+class FacultyTaskCreate(BaseModel):
+    course_id: Optional[int] = None
+    title: str = Field(..., min_length=2, max_length=255)
+    description: Optional[str] = None
+    priority: str = Field(default="medium")
+    due_date: Optional[datetime.date] = None
+    status: str = Field(default="todo")
+
+    @field_validator("priority")
+    @classmethod
+    def validate_priority(cls, v: str) -> str:
+        allowed = {"low", "medium", "high", "urgent"}
+        cleaned = (v or "medium").strip().lower()
+        if cleaned not in allowed:
+            raise ValueError(f"Priority must be one of: {', '.join(sorted(allowed))}")
+        return cleaned
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        allowed = {"todo", "in_progress", "done"}
+        cleaned = (v or "todo").strip().lower()
+        if cleaned not in allowed:
+            raise ValueError(f"Status must be one of: {', '.join(sorted(allowed))}")
+        return cleaned
+
+class FacultyTaskUpdate(BaseModel):
+    course_id: Optional[int] = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    priority: Optional[str] = None
+    due_date: Optional[datetime.date] = None
+    status: Optional[str] = None
+
+    @field_validator("priority")
+    @classmethod
+    def validate_priority(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            allowed = {"low", "medium", "high", "urgent"}
+            cleaned = v.strip().lower()
+            if cleaned not in allowed:
+                raise ValueError(f"Priority must be one of: {', '.join(sorted(allowed))}")
+            return cleaned
+        return v
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            allowed = {"todo", "in_progress", "done"}
+            cleaned = v.strip().lower()
+            if cleaned not in allowed:
+                raise ValueError(f"Status must be one of: {', '.join(sorted(allowed))}")
+            return cleaned
+        return v
+
+class FacultyTaskOut(BaseModel):
+    id: int
+    faculty_id: int
+    course_id: Optional[int] = None
+    course_code: Optional[str] = None
+    course_name: Optional[str] = None
+    title: str
+    description: Optional[str] = None
+    priority: str
+    due_date: Optional[datetime.date] = None
+    status: str
+    is_auto_generated: bool
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class AutoSuggestResponse(BaseModel):
+    tasks_created: int
+    tasks: list[FacultyTaskOut]
+    summary: str
+
+class ClassScheduleCreate(BaseModel):
+    course_id: int
+    day_of_week: str
+    start_time: str = Field(..., min_length=1)
+    end_time: str = Field(..., min_length=1)
+    room: str = Field(..., min_length=1, max_length=100)
+    class_type: str = Field(default="lecture")
+
+    @field_validator("day_of_week")
+    @classmethod
+    def validate_day_of_week(cls, v: str) -> str:
+        weekdays = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"}
+        cleaned = (v or "").strip().title()
+        if cleaned not in weekdays:
+            raise ValueError(f"Day of week must be one of: {', '.join(sorted(weekdays))}")
+        return cleaned
+
+    @field_validator("class_type")
+    @classmethod
+    def validate_class_type(cls, v: str) -> str:
+        allowed = {"lecture", "lab", "counselling"}
+        cleaned = (v or "lecture").strip().lower()
+        if cleaned not in allowed:
+            raise ValueError(f"Class type must be one of: {', '.join(sorted(allowed))}")
+        return cleaned
+
+class ClassScheduleOut(BaseModel):
+    id: int
+    faculty_id: int
+    faculty_name: Optional[str] = None
+    course_id: int
+    course_code: Optional[str] = None
+    course_name: Optional[str] = None
+    day_of_week: str
+    start_time: str
+    end_time: str
+    room: str
+    class_type: str
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 
 

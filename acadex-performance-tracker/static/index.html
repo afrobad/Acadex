@@ -1220,6 +1220,302 @@
       border-color: #94a3b8;
     }
 
+    /* ============================================================ */
+    /* FR-06: FACULTY TASKS & SCHEDULE STYLES                       */
+    /* ============================================================ */
+    .tasks-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .tasks-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tasks-stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .task-stat-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      text-align: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .task-stat-card b {
+      font-size: 24px;
+      display: block;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .task-stat-card span {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Kanban Board Layout */
+    .task-kanban-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 900px) {
+      .task-kanban-board {
+        grid-template-columns: 1fr;
+      }
+    }
+    .kanban-col {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 380px;
+    }
+    .kanban-col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .kanban-col-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kanban-col-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .kanban-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* Task Card */
+    .task-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .task-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
+    }
+    .task-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .task-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .task-prio-urgent { background: #fee2e2; color: #991b1b; }
+    .task-prio-high { background: #ffedd5; color: #c2410c; }
+    .task-prio-medium { background: #e0f2fe; color: #0369a1; }
+    .task-prio-low { background: #f1f5f9; color: #475569; }
+    .task-course-badge { background: #e2e8f0; color: #1e293b; font-weight: 600; text-transform: none; }
+    .task-auto-badge {
+      background: #f3e8ff;
+      color: #7e22ce;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .task-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .task-card-desc {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+      margin: 0;
+    }
+    .task-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed #f1f5f9;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-task-action {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      color: #334155;
+      transition: background 0.15s;
+    }
+    .btn-task-action:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .btn-task-action.btn-task-done {
+      color: #15803d;
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+    .btn-task-action.btn-task-done:hover {
+      background: #dcfce7;
+    }
+    .btn-task-action.btn-task-del {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+    .btn-task-action.btn-task-del:hover {
+      background: #fee2e2;
+    }
+
+    /* Weekly Class Routine Grid */
+    .schedule-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .schedule-days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .schedule-day-column {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .schedule-day-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .schedule-day-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .schedule-slot-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s;
+    }
+    .schedule-slot-item:hover {
+      border-color: #94a3b8;
+    }
+    .slot-type-lecture { background: #dbeafe; color: #1e40af; }
+    .slot-type-lab { background: #d1fae5; color: #065f46; }
+    .slot-type-counselling { background: #ede9fe; color: #6b21a8; }
+
+    /* Toast Notification Container */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .acadex-toast {
+      pointer-events: auto;
+      padding: 12px 18px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      animation: toastSlideIn 0.3s ease forwards;
+      min-width: 260px;
+      max-width: 420px;
+    }
+    .acadex-toast.toast-success { background: #065f46; border-left: 5px solid #34d399; }
+    .acadex-toast.toast-error { background: #991b1b; border-left: 5px solid #f87171; }
+    .acadex-toast.toast-info { background: #1e293b; border-left: 5px solid #38bdf8; }
+    @keyframes toastSlideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
   </style>
 </head>
 <body>
@@ -2175,30 +2471,124 @@
     <div class="tab-pane" id="tab-tasks">
       <div class="module-hero-card">
         <div class="module-hero-header">
-          <h2 class="module-hero-title"><span>📅</span> Tasks &amp; Schedule</h2>
-          <span class="module-tag amber">FR-06 · In Development</span>
+          <h2 class="module-hero-title"><span>📅</span> Faculty Tasks &amp; Academic Routine</h2>
+          <span class="module-tag green">FR-06 · Active</span>
         </div>
         <p class="module-hero-desc">
-          Personal task board and academic calendar for faculty — manage grading deadlines, office hours, counselling sessions, and department commitments in one place.
+          Integrated task management and weekly class routine timetable. Track critical student interventions, pending academic requests, missing marks, and class routines in one unified faculty cockpit.
         </p>
       </div>
-      <div class="module-grid">
-        <div class="module-feature-box">
-          <h4>✅ Task Board</h4>
-          <p>Kanban-style to-do board with priority levels and course-linked task tagging.</p>
+
+      <!-- Top Action & Filter Bar -->
+      <div class="tasks-action-bar">
+        <div class="tasks-filter-group">
+          <label style="font-size:12px; font-weight:700; color:#475569;">Course:</label>
+          <select id="tasks-filter-course" onchange="filterAndRenderTasks()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="">All Courses</option>
+          </select>
+          <label style="font-size:12px; font-weight:700; color:#475569; margin-left:8px;">Priority:</label>
+          <select id="tasks-filter-priority" onchange="filterAndRenderTasks()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="">All Priorities</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
         </div>
-        <div class="module-feature-box">
-          <h4>🗓️ Academic Calendar</h4>
-          <p>Month/week calendar view showing exam dates, submission deadlines, and counselling blocks.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="btn-auto-suggest-tasks" class="btn-secondary" style="background:linear-gradient(135deg, #f3e8ff, #ede9fe); border-color:#c084fc; color:#6b21a8; font-weight:700;" onclick="triggerAutoSuggestTasks()">
+            <span>✨</span> Smart Auto-Suggest Tasks
+          </button>
+          <button class="primary-btn" onclick="openCreateTaskModal()">
+            <span>+</span> New Task
+          </button>
+          <button class="btn-secondary" onclick="openAddScheduleModal()">
+            <span>🕒</span> + Add Class Slot
+          </button>
         </div>
-        <div class="module-feature-box">
-          <h4>⏰ Deadline Reminders</h4>
-          <p>Automatic bell notifications 48 h and 24 h before each grading deadline.</p>
+      </div>
+
+      <!-- Quick Counters -->
+      <div class="tasks-stats-row">
+        <div class="task-stat-card">
+          <b id="stat-total-tasks">0</b>
+          <span>Total Tasks</span>
         </div>
-        <div class="module-feature-box">
-          <h4>🔗 Course-Linked Events</h4>
-          <p>Events created for a course propagate to all enrolled students' dashboards.</p>
+        <div class="task-stat-card">
+          <b id="stat-todo-tasks" style="color:#0284c7;">0</b>
+          <span>To Do</span>
         </div>
+        <div class="task-stat-card">
+          <b id="stat-inprogress-tasks" style="color:#d97706;">0</b>
+          <span>In Progress</span>
+        </div>
+        <div class="task-stat-card">
+          <b id="stat-done-tasks" style="color:#16a34a;">0</b>
+          <span>Done</span>
+        </div>
+      </div>
+
+      <!-- Kanban 3-Column Board -->
+      <div class="task-kanban-board">
+        <!-- Column 1: To Do -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="kanban-col-title"><span>📝</span> To Do</span>
+            <span id="col-count-todo" class="kanban-col-badge">0</span>
+          </div>
+          <div id="tasks-col-todo" class="kanban-cards-list">
+            <div style="text-align:center; padding:20px; color:#94a3b8; font-size:12px;">No tasks</div>
+          </div>
+        </div>
+
+        <!-- Column 2: In Progress -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="kanban-col-title"><span>⏳</span> In Progress</span>
+            <span id="col-count-inprogress" class="kanban-col-badge">0</span>
+          </div>
+          <div id="tasks-col-inprogress" class="kanban-cards-list">
+            <div style="text-align:center; padding:20px; color:#94a3b8; font-size:12px;">No tasks in progress</div>
+          </div>
+        </div>
+
+        <!-- Column 3: Done -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="kanban-col-title"><span>✅</span> Done</span>
+            <span id="col-count-done" class="kanban-col-badge">0</span>
+          </div>
+          <div id="tasks-col-done" class="kanban-cards-list">
+            <div style="text-align:center; padding:20px; color:#94a3b8; font-size:12px;">No completed tasks</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Class Routine Section -->
+      <div class="schedule-section-header">
+        <div>
+          <h3 style="margin:0; font-size:18px; color:#1e293b; display:flex; align-items:center; gap:8px;">
+            <span>🗓️</span> Weekly Class Routine &amp; Timetable
+          </h3>
+          <span style="font-size:12px; color:#64748b;">Scheduled lectures, labs, and counselling sessions across the week.</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <label style="font-size:12px; font-weight:700; color:#475569;">Day:</label>
+          <select id="schedule-filter-day" onchange="renderScheduleTimetable()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="">All Days (Sun - Sat)</option>
+            <option value="Sunday">Sunday</option>
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="schedule-days-grid" class="schedule-days-grid">
+        <!-- Rendered dynamically for each day of the week -->
       </div>
     </div>
 
@@ -2682,6 +3072,135 @@
     </div>
   </div>
 
+  <!-- ============================================================ -->
+  <!-- FR-06: Create Faculty Task Modal                             -->
+  <!-- ============================================================ -->
+  <div id="modal-create-task" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeCreateTaskModal()">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>📋</span> Create New Task</h3>
+          <span style="font-size:13px; color:#64748b;">Add an actionable academic or grading task</span>
+        </div>
+        <button class="modal-close" onclick="closeCreateTaskModal()">&times;</button>
+      </div>
+      <form id="form-create-task" onsubmit="submitCreateTask(event)">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Task Title *</label>
+          <input type="text" id="task-input-title" required placeholder="e.g. Prepare Midterm Exam Question Set" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Linked Course (Optional)</label>
+          <select id="task-input-course" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="">-- General / Department Task --</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Priority *</label>
+            <select id="task-input-priority" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+              <option value="urgent">🔴 Urgent</option>
+              <option value="high">🟠 High</option>
+              <option value="medium" selected>🔵 Medium</option>
+              <option value="low">⚪ Low</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Initial Status *</label>
+            <select id="task-input-status" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+              <option value="todo" selected>To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Due Date</label>
+          <input type="date" id="task-input-due-date" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Description / Notes</label>
+          <textarea id="task-input-desc" rows="3" placeholder="Provide extra instructions, requirements, or links..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeCreateTaskModal()">Cancel</button>
+          <button type="submit" id="btn-submit-task" class="primary-btn">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FR-06: Add Weekly Class Schedule Slot Modal                  -->
+  <!-- ============================================================ -->
+  <div id="modal-add-schedule-slot" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeAddScheduleModal()">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a;"><span>🗓️</span> Add Weekly Class Schedule Slot</h3>
+          <span style="font-size:13px; color:#64748b;">Configure class routine with conflict checking</span>
+        </div>
+        <button class="modal-close" onclick="closeAddScheduleModal()">&times;</button>
+      </div>
+
+      <!-- Overlap conflict alert container -->
+      <div id="schedule-conflict-alert" style="display:none; background:#fee2e2; border:1px solid #f87171; color:#991b1b; padding:10px 14px; border-radius:6px; font-size:13px; margin-bottom:14px; font-weight:600;">
+      </div>
+
+      <form id="form-add-schedule-slot" onsubmit="submitAddSchedule(event)">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Course *</label>
+          <select id="schedule-input-course" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Day of Week *</label>
+            <select id="schedule-input-day" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+              <option value="Sunday">Sunday</option>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Class Type *</label>
+            <select id="schedule-input-type" required style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+              <option value="lecture" selected>Lecture</option>
+              <option value="lab">Lab</option>
+              <option value="counselling">Counselling</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Start Time *</label>
+            <input type="text" id="schedule-input-start" required placeholder="e.g. 08:30 AM" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">End Time *</label>
+            <input type="text" id="schedule-input-end" required placeholder="e.g. 10:00 AM" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#475569;">Room / Hall / Lab *</label>
+          <input type="text" id="schedule-input-room" required placeholder="e.g. Room 602, AB-4" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeAddScheduleModal()">Cancel</button>
+          <button type="submit" id="btn-save-schedule" class="primary-btn">Save Routine Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+
 
   <script>
     // Chart.js instance tracking
@@ -3097,6 +3616,9 @@
       }
       if (tabId === 'requests') {
         loadRequestsTab();
+      }
+      if (tabId === 'tasks') {
+        loadTasksTab();
       }
     }
 
@@ -6525,6 +7047,517 @@
       const topicInput = document.getElementById('book-input-topic');
       if (topicInput && studentCode) {
         topicInput.value = `Academic consultation regarding course performance (${studentCode})`;
+      }
+    }
+
+    // ================================================================
+    // TOAST NOTIFICATION UTILITY
+    // ================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `acadex-toast toast-${type}`;
+      let icon = 'ℹ️';
+      if (type === 'success') icon = '✅';
+      if (type === 'error') icon = '⚠️';
+      toast.innerHTML = `<span>${icon}</span><span style="flex:1;">${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // ================================================================
+    // FR-06: FACULTY TASKS & SCHEDULE JAVASCRIPT LOGIC
+    // ================================================================
+    let allFacultyTasks = [];
+    let allFacultySchedules = [];
+
+    async function loadTasksTab() {
+      await populateTasksCourseDropdowns();
+      
+      if (activeUserRole === 'student') {
+        const board = document.querySelector('.task-kanban-board');
+        const taskBar = document.querySelector('.tasks-action-bar');
+        const taskStats = document.querySelector('.tasks-stats-row');
+        if (board) board.style.display = 'none';
+        if (taskBar) taskBar.style.display = 'none';
+        if (taskStats) taskStats.style.display = 'none';
+      } else {
+        const board = document.querySelector('.task-kanban-board');
+        const taskBar = document.querySelector('.tasks-action-bar');
+        const taskStats = document.querySelector('.tasks-stats-row');
+        if (board) board.style.display = 'grid';
+        if (taskBar) taskBar.style.display = 'flex';
+        if (taskStats) taskStats.style.display = 'grid';
+        await fetchTasksList();
+      }
+      
+      await fetchSchedulesList();
+    }
+
+    async function populateTasksCourseDropdowns() {
+      const courseSelect = document.getElementById('course');
+      const taskCourseSelect = document.getElementById('tasks-filter-course');
+      const modalTaskCourse = document.getElementById('task-input-course');
+      const modalSchedCourse = document.getElementById('schedule-input-course');
+
+      let courseOptions = [];
+      if (courseSelect && courseSelect.options.length > 0) {
+        Array.from(courseSelect.options).forEach(opt => {
+          if (opt.value) {
+            courseOptions.push({ id: opt.value, name: opt.text });
+          }
+        });
+      } else {
+        try {
+          const res = await fetch('/api/courses', { headers: authHeaders() });
+          if (res.ok) {
+            const courses = await res.json();
+            courseOptions = courses.map(c => ({ id: c.id, name: `${c.code} - ${c.name}` }));
+          }
+        } catch (e) {
+          console.error("Error loading courses for tasks dropdown:", e);
+        }
+      }
+
+      if (taskCourseSelect) {
+        const currVal = taskCourseSelect.value;
+        let html = '<option value="">All Courses</option>';
+        courseOptions.forEach(c => {
+          html += `<option value="${c.id}">${escapeHtml(c.name)}</option>`;
+        });
+        taskCourseSelect.innerHTML = html;
+        taskCourseSelect.value = currVal;
+      }
+
+      if (modalTaskCourse) {
+        let html = '<option value="">-- General / Department Task --</option>';
+        courseOptions.forEach(c => {
+          html += `<option value="${c.id}">${escapeHtml(c.name)}</option>`;
+        });
+        modalTaskCourse.innerHTML = html;
+      }
+
+      if (modalSchedCourse) {
+        let html = '';
+        courseOptions.forEach(c => {
+          html += `<option value="${c.id}">${escapeHtml(c.name)}</option>`;
+        });
+        modalSchedCourse.innerHTML = html;
+      }
+    }
+
+    async function fetchTasksList() {
+      try {
+        const res = await fetch('/api/tasks', { headers: authHeaders() });
+        if (!res.ok) {
+          console.error("Failed to fetch tasks:", res.status);
+          return;
+        }
+        allFacultyTasks = await res.json();
+        filterAndRenderTasks();
+      } catch (err) {
+        console.error("Error loading tasks:", err);
+      }
+    }
+
+    function filterAndRenderTasks() {
+      const courseFilter = document.getElementById('tasks-filter-course')?.value || '';
+      const priorityFilter = document.getElementById('tasks-filter-priority')?.value || '';
+
+      let filtered = allFacultyTasks;
+      if (courseFilter) {
+        filtered = filtered.filter(t => String(t.course_id) === String(courseFilter));
+      }
+      if (priorityFilter) {
+        filtered = filtered.filter(t => t.priority.toLowerCase() === priorityFilter.toLowerCase());
+      }
+
+      // Update counters
+      const totalCount = filtered.length;
+      const todoTasks = filtered.filter(t => t.status === 'todo');
+      const inProgressTasks = filtered.filter(t => t.status === 'in_progress');
+      const doneTasks = filtered.filter(t => t.status === 'done');
+
+      const statTotal = document.getElementById('stat-total-tasks');
+      const statTodo = document.getElementById('stat-todo-tasks');
+      const statInProg = document.getElementById('stat-inprogress-tasks');
+      const statDone = document.getElementById('stat-done-tasks');
+
+      if (statTotal) statTotal.textContent = totalCount;
+      if (statTodo) statTodo.textContent = todoTasks.length;
+      if (statInProg) statInProg.textContent = inProgressTasks.length;
+      if (statDone) statDone.textContent = doneTasks.length;
+
+      const colCountTodo = document.getElementById('col-count-todo');
+      const colCountInProg = document.getElementById('col-count-inprogress');
+      const colCountDone = document.getElementById('col-count-done');
+
+      if (colCountTodo) colCountTodo.textContent = todoTasks.length;
+      if (colCountInProg) colCountInProg.textContent = inProgressTasks.length;
+      if (colCountDone) colCountDone.textContent = doneTasks.length;
+
+      // Render columns
+      renderTaskColumn('tasks-col-todo', todoTasks, 'todo');
+      renderTaskColumn('tasks-col-inprogress', inProgressTasks, 'in_progress');
+      renderTaskColumn('tasks-col-done', doneTasks, 'done');
+    }
+
+    function renderTaskColumn(containerId, tasks, status) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      if (!tasks || tasks.length === 0) {
+        const emptyLabels = {
+          'todo': 'No tasks to do',
+          'in_progress': 'No tasks in progress',
+          'done': 'No completed tasks'
+        };
+        container.innerHTML = `<div style="text-align:center; padding:24px 12px; color:#94a3b8; font-size:12px; font-style:italic;">${emptyLabels[status] || 'No tasks'}</div>`;
+        return;
+      }
+
+      let html = '';
+      tasks.forEach(task => {
+        const prioClass = `task-prio-${task.priority.toLowerCase()}`;
+        const autoBadge = task.is_auto_generated
+          ? `<span class="task-auto-badge"><span>✨</span> Auto</span>`
+          : '';
+        const courseBadge = task.course_code
+          ? `<span class="task-tag task-course-badge">${escapeHtml(task.course_code)}</span>`
+          : '';
+        const dueDateDisp = task.due_date
+          ? `📅 Due: ${task.due_date}`
+          : `📅 No deadline`;
+
+        let actionButtons = '';
+        if (task.status === 'todo') {
+          actionButtons += `<button class="btn-task-action" onclick="updateTaskStatus(${task.id}, 'in_progress')" title="Move to In Progress">▶ In Progress</button>`;
+          actionButtons += `<button class="btn-task-action btn-task-done" onclick="updateTaskStatus(${task.id}, 'done')" title="Mark as Done">✔ Done</button>`;
+        } else if (task.status === 'in_progress') {
+          actionButtons += `<button class="btn-task-action" onclick="updateTaskStatus(${task.id}, 'todo')" title="Move back to To Do">◀ To Do</button>`;
+          actionButtons += `<button class="btn-task-action btn-task-done" onclick="updateTaskStatus(${task.id}, 'done')" title="Mark as Done">✔ Done</button>`;
+        } else if (task.status === 'done') {
+          actionButtons += `<button class="btn-task-action" onclick="updateTaskStatus(${task.id}, 'todo')" title="Reopen Task">↺ Reopen</button>`;
+        }
+        actionButtons += `<button class="btn-task-action btn-task-del" onclick="deleteTask(${task.id})" title="Delete Task">🗑</button>`;
+
+        html += `
+          <div class="task-card">
+            <div class="task-card-meta">
+              <span class="task-tag ${prioClass}">${escapeHtml(task.priority)}</span>
+              ${courseBadge}
+              ${autoBadge}
+            </div>
+            <h4 class="task-card-title">${escapeHtml(task.title)}</h4>
+            ${task.description ? `<p class="task-card-desc">${escapeHtml(task.description)}</p>` : ''}
+            <div class="task-card-footer">
+              <span>${dueDateDisp}</span>
+              <div class="task-actions">
+                ${actionButtons}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    async function triggerAutoSuggestTasks() {
+      const btn = document.getElementById('btn-auto-suggest-tasks');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span>⏳</span> Generating...`;
+      }
+      try {
+        const res = await fetch('/api/tasks/auto-suggest', {
+          method: 'POST',
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to auto-suggest tasks.", "error");
+          return;
+        }
+        const data = await res.json();
+        if (data.tasks_created > 0) {
+          showToast(`✨ Generated ${data.tasks_created} new actionable task(s)!`, "success");
+        } else {
+          showToast(`✨ All tasks up to date — no new intervention tasks needed.`, "info");
+        }
+        await fetchTasksList();
+      } catch (err) {
+        console.error("Auto suggest error:", err);
+        showToast("Error generating tasks.", "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<span>✨</span> Smart Auto-Suggest Tasks`;
+        }
+      }
+    }
+
+    async function updateTaskStatus(taskId, newStatus) {
+      try {
+        const res = await fetch(`/api/tasks/${taskId}`, {
+          method: 'PATCH',
+          headers: authHeaders(),
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to update task status.", "error");
+          return;
+        }
+        const updated = await res.json();
+        const idx = allFacultyTasks.findIndex(t => t.id === taskId);
+        if (idx !== -1) {
+          allFacultyTasks[idx] = updated;
+        }
+        filterAndRenderTasks();
+        showToast(`Task moved to ${newStatus.replace('_', ' ')}`, "info");
+      } catch (err) {
+        console.error("Update task status error:", err);
+        showToast("Connection error while updating task.", "error");
+      }
+    }
+
+    async function deleteTask(taskId) {
+      if (!confirm("Are you sure you want to delete this task?")) return;
+      try {
+        const res = await fetch(`/api/tasks/${taskId}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to delete task.", "error");
+          return;
+        }
+        allFacultyTasks = allFacultyTasks.filter(t => t.id !== taskId);
+        filterAndRenderTasks();
+        showToast("Task deleted successfully", "info");
+      } catch (err) {
+        console.error("Delete task error:", err);
+        showToast("Connection error while deleting task.", "error");
+      }
+    }
+
+    function openCreateTaskModal() {
+      document.getElementById('form-create-task').reset();
+      document.getElementById('modal-create-task').style.display = 'flex';
+    }
+
+    function closeCreateTaskModal() {
+      document.getElementById('modal-create-task').style.display = 'none';
+    }
+
+    async function submitCreateTask(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-task');
+      btn.disabled = true;
+      btn.textContent = "Creating...";
+
+      const courseIdVal = document.getElementById('task-input-course').value;
+      const payload = {
+        title: document.getElementById('task-input-title').value.trim(),
+        course_id: courseIdVal ? parseInt(courseIdVal) : null,
+        priority: document.getElementById('task-input-priority').value,
+        status: document.getElementById('task-input-status').value,
+        due_date: document.getElementById('task-input-due-date').value || null,
+        description: document.getElementById('task-input-desc').value.trim() || null
+      };
+
+      try {
+        const res = await fetch('/api/tasks', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to create task.", "error");
+          return;
+        }
+        const created = await res.json();
+        allFacultyTasks.unshift(created);
+        filterAndRenderTasks();
+        closeCreateTaskModal();
+        showToast("Task created successfully!", "success");
+      } catch (err) {
+        console.error("Create task error:", err);
+        showToast("Connection error while creating task.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Task";
+      }
+    }
+
+    // Weekly Schedule Logic
+    async function fetchSchedulesList() {
+      try {
+        const res = await fetch('/api/schedules', { headers: authHeaders() });
+        if (!res.ok) {
+          console.error("Failed to fetch schedules:", res.status);
+          return;
+        }
+        allFacultySchedules = await res.json();
+        renderScheduleTimetable();
+      } catch (err) {
+        console.error("Error loading schedules:", err);
+      }
+    }
+
+    function renderScheduleTimetable() {
+      const container = document.getElementById('schedule-days-grid');
+      if (!container) return;
+
+      const dayFilter = document.getElementById('schedule-filter-day')?.value || '';
+      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const daysToRender = dayFilter ? [dayFilter] : days;
+
+      let html = '';
+      daysToRender.forEach(day => {
+        const daySlots = allFacultySchedules.filter(s => s.day_of_week.toLowerCase() === day.toLowerCase());
+
+        let slotsHtml = '';
+        if (daySlots.length === 0) {
+          slotsHtml = `<div style="text-align:center; padding:18px 10px; color:#94a3b8; font-size:12px; font-style:italic;">No classes scheduled</div>`;
+        } else {
+          daySlots.forEach(slot => {
+            const typeBadgeClass = `slot-type-${slot.class_type.toLowerCase()}`;
+            slotsHtml += `
+              <div class="schedule-slot-item">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <span style="font-weight:700; font-size:13px; color:#1e293b;">${escapeHtml(slot.course_code || 'Course')}</span>
+                    <span style="font-size:12px; color:#64748b; margin-left:4px;">${escapeHtml(slot.course_name || '')}</span>
+                  </div>
+                  <span class="task-tag ${typeBadgeClass}">${escapeHtml(slot.class_type)}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#475569; margin-top:2px;">
+                  <span>🕒 <b>${escapeHtml(slot.start_time)} - ${escapeHtml(slot.end_time)}</b></span>
+                  <span>📍 ${escapeHtml(slot.room)}</span>
+                </div>
+                <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                  <button class="btn-task-action btn-task-del" onclick="deleteSchedule(${slot.id})" title="Delete Routine Slot">Delete</button>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        html += `
+          <div class="schedule-day-column">
+            <div class="schedule-day-title">
+              <span>📅 ${day}</span>
+              <span class="schedule-day-badge">${daySlots.length} slot${daySlots.length === 1 ? '' : 's'}</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${slotsHtml}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function openAddScheduleModal() {
+      const alertBox = document.getElementById('schedule-conflict-alert');
+      if (alertBox) {
+        alertBox.style.display = 'none';
+        alertBox.textContent = '';
+      }
+      document.getElementById('form-add-schedule-slot').reset();
+      populateTasksCourseDropdowns();
+      document.getElementById('modal-add-schedule-slot').style.display = 'flex';
+    }
+
+    function closeAddScheduleModal() {
+      document.getElementById('modal-add-schedule-slot').style.display = 'none';
+    }
+
+    async function submitAddSchedule(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('schedule-conflict-alert');
+      if (alertBox) {
+        alertBox.style.display = 'none';
+        alertBox.textContent = '';
+      }
+
+      const btn = document.getElementById('btn-save-schedule');
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const payload = {
+        course_id: parseInt(document.getElementById('schedule-input-course').value),
+        day_of_week: document.getElementById('schedule-input-day').value,
+        start_time: document.getElementById('schedule-input-start').value.trim(),
+        end_time: document.getElementById('schedule-input-end').value.trim(),
+        room: document.getElementById('schedule-input-room').value.trim(),
+        class_type: document.getElementById('schedule-input-type').value
+      };
+
+      try {
+        const res = await fetch('/api/schedules', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+
+        if (res.status === 409 || res.status === 400 || !res.ok) {
+          const err = await res.json().catch(() => ({}));
+          const errMsg = err.detail || "Failed to add schedule slot.";
+          if (alertBox) {
+            alertBox.textContent = errMsg;
+            alertBox.style.display = 'block';
+          }
+          showToast(errMsg, "error");
+          return;
+        }
+
+        const created = await res.json();
+        allFacultySchedules.push(created);
+        renderScheduleTimetable();
+        closeAddScheduleModal();
+        showToast("Class schedule slot added successfully!", "success");
+      } catch (err) {
+        console.error("Add schedule error:", err);
+        if (alertBox) {
+          alertBox.textContent = "Network error connecting to server.";
+          alertBox.style.display = 'block';
+        }
+        showToast("Error connecting to server.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Routine Slot";
+      }
+    }
+
+    async function deleteSchedule(scheduleId) {
+      if (!confirm("Are you sure you want to delete this routine slot?")) return;
+      try {
+        const res = await fetch(`/api/schedules/${scheduleId}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to delete schedule slot.", "error");
+          return;
+        }
+        allFacultySchedules = allFacultySchedules.filter(s => s.id !== scheduleId);
+        renderScheduleTimetable();
+        showToast("Schedule slot removed.", "info");
+      } catch (err) {
+        console.error("Delete schedule error:", err);
+        showToast("Connection error while deleting schedule slot.", "error");
       }
     }
 

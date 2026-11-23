@@ -390,6 +390,63 @@ def seed_database(verbose=True):
     )
     db.add(sample_appt)
 
+    # 10. Sample Tasks for Demo Faculty (FR-06)
+    sample_tasks = [
+        m.FacultyTask(
+            faculty_id=demo_faculty.id,
+            course_id=course_se331.id,
+            title="Prepare Midterm Question Paper for SE 331",
+            description="Draft and finalize 30-mark midterm question paper covering design patterns and architectural styles.",
+            priority="urgent",
+            due_date=now.date() + datetime.timedelta(days=2),
+            status="todo",
+            is_auto_generated=False
+        ),
+        m.FacultyTask(
+            faculty_id=demo_faculty.id,
+            course_id=course_cse221.id,
+            title="Review Lab 4 Submissions for CSE 221",
+            description="Evaluate binary search tree laboratory codes submitted on the online portal.",
+            priority="medium",
+            due_date=now.date() + datetime.timedelta(days=5),
+            status="in_progress",
+            is_auto_generated=False
+        )
+    ]
+    db.add_all(sample_tasks)
+
+    # 11. Sample Weekly Class Schedule Slots for Demo Faculty (FR-06)
+    sample_schedules = [
+        m.ClassSchedule(
+            faculty_id=demo_faculty.id,
+            course_id=course_se331.id,
+            day_of_week="Sunday",
+            start_time="08:30 AM",
+            end_time="10:00 AM",
+            room="Room 602, AB-4",
+            class_type="lecture"
+        ),
+        m.ClassSchedule(
+            faculty_id=demo_faculty.id,
+            course_id=course_se311.id,
+            day_of_week="Tuesday",
+            start_time="10:00 AM",
+            end_time="11:30 AM",
+            room="Room 604, AB-4",
+            class_type="lecture"
+        ),
+        m.ClassSchedule(
+            faculty_id=demo_faculty.id,
+            course_id=course_cse221.id,
+            day_of_week="Thursday",
+            start_time="01:30 PM",
+            end_time="03:30 PM",
+            room="Lab 3, AB-4",
+            class_type="lab"
+        )
+    ]
+    db.add_all(sample_schedules)
+
     db.commit()
     if verbose:
         print("Seeding completed successfully.")

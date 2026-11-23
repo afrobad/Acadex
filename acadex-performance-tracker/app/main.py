@@ -1,3 +1,4 @@
+import re
 import io
 import csv
 import datetime
@@ -2107,6 +2108,433 @@ def update_counselling_appointment(
     db.commit()
     db.refresh(appt)
     return format_counselling_appointment(appt)
+
+# ============================================================================
+# FR-06: Integrated Faculty Task & Schedule Management
+# ============================================================================
+
+def format_faculty_task(t: m.FacultyTask) -> dict:
+    return {
+        "id": t.id,
+        "faculty_id": t.faculty_id,
+        "course_id": t.course_id,
+        "course_code": t.course.code if t.course else None,
+        "course_name": t.course.name if t.course else None,
+        "title": t.title,
+        "description": t.description,
+        "priority": t.priority,
+        "due_date": t.due_date,
+        "status": t.status,
+        "is_auto_generated": t.is_auto_generated,
+        "created_at": t.created_at,
+        "updated_at": t.updated_at,
+    }
+
+def format_class_schedule(cs: m.ClassSchedule) -> dict:
+    return {
+        "id": cs.id,
+        "faculty_id": cs.faculty_id,
+        "faculty_name": cs.faculty.name if cs.faculty else None,
+        "course_id": cs.course_id,
+        "course_code": cs.course.code if cs.course else None,
+        "course_name": cs.course.name if cs.course else None,
+        "day_of_week": cs.day_of_week,
+        "start_time": cs.start_time,
+        "end_time": cs.end_time,
+        "room": cs.room,
+        "class_type": cs.class_type,
+        "created_at": cs.created_at,
+    }
+
+def parse_time_to_minutes(time_str: str) -> int:
+    """Parse time strings like '08:30 AM', '8:30 AM', '10:00', '14:30', '10:00AM' into minutes from midnight (0..1439)."""
+    ts = time_str.strip().upper()
+    formats = ["%I:%M %p", "%I:%M%p", "%H:%M", "%I %p", "%I%p"]
+    for fmt in formats:
+        try:
+            t = datetime.datetime.strptime(ts, fmt)
+            return t.hour * 60 + t.minute
+        except ValueError:
+            pass
+    match = re.match(r"^(\d{1,2}):(\d{2})\s*(AM|PM)?$", ts, re.IGNORECASE)
+    if match:
+        h, mn, am_pm = int(match.group(1)), int(match.group(2)), match.group(3)
+        if am_pm:
+            am_pm = am_pm.upper()
+            if am_pm == "PM" and h < 12:
+                h += 12
+            elif am_pm == "AM" and h == 12:
+                h = 0
+        return h * 60 + mn
+    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid time format: '{time_str}'. Expected format like '08:30 AM' or '14:30'.")
+
+# --- Faculty Tasks Endpoints ---
+
+@app.get("/api/tasks", response_model=List[s.FacultyTaskOut])
+def get_faculty_tasks(
+    status: Optional[str] = None,
+    priority: Optional[str] = None,
+    course_id: Optional[int] = None,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.FacultyTask).filter(m.FacultyTask.faculty_id == current_user.id)
+    if status:
+        query = query.filter(m.FacultyTask.status == status.strip().lower())
+    if priority:
+        query = query.filter(m.FacultyTask.priority == priority.strip().lower())
+    if course_id:
+        query = query.filter(m.FacultyTask.course_id == course_id)
+
+    tasks = query.order_by(m.FacultyTask.created_at.desc()).all()
+    return [format_faculty_task(t) for t in tasks]
+
+@app.post("/api/tasks", response_model=s.FacultyTaskOut, status_code=status.HTTP_201_CREATED)
+def create_faculty_task(
+    payload: s.FacultyTaskCreate,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    if payload.course_id is not None:
+        course = db.get(m.Course, payload.course_id)
+        if not course:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found.")
+        if course.faculty_id != current_user.id and current_user.role != "dept_head":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You do not own this course.")
+
+    task = m.FacultyTask(
+        faculty_id=current_user.id,
+        course_id=payload.course_id,
+        title=payload.title.strip(),
+        description=payload.description.strip() if payload.description else None,
+        priority=payload.priority,
+        due_date=payload.due_date,
+        status=payload.status,
+        is_auto_generated=False
+    )
+    db.add(task)
+    db.commit()
+    db.refresh(task)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="CREATE_FACULTY_TASK",
+        entity_type="faculty_task",
+        entity_id=str(task.id),
+        details=f'{{"title": "{task.title}", "priority": "{task.priority}", "status": "{task.status}"}}'
+    )
+    db.commit()
+    db.refresh(task)
+    return format_faculty_task(task)
+
+@app.patch("/api/tasks/{id}", response_model=s.FacultyTaskOut)
+def update_faculty_task(
+    id: int,
+    payload: s.FacultyTaskUpdate,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    task = db.get(m.FacultyTask, id)
+    if not task:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found.")
+    if task.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot modify other faculty's tasks.")
+
+    if payload.course_id is not None:
+        if payload.course_id == 0:
+            task.course_id = None
+        else:
+            course = db.get(m.Course, payload.course_id)
+            if not course:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found.")
+            if course.faculty_id != current_user.id and current_user.role != "dept_head":
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You do not own this course.")
+            task.course_id = payload.course_id
+
+    if payload.title is not None:
+        task.title = payload.title.strip()
+    if payload.description is not None:
+        task.description = payload.description.strip() if payload.description else None
+    if payload.priority is not None:
+        task.priority = payload.priority
+    if payload.due_date is not None:
+        task.due_date = payload.due_date
+    if payload.status is not None:
+        task.status = payload.status
+
+    task.updated_at = datetime.datetime.utcnow()
+    db.commit()
+    db.refresh(task)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="UPDATE_FACULTY_TASK",
+        entity_type="faculty_task",
+        entity_id=str(task.id),
+        details=f'{{"status": "{task.status}", "priority": "{task.priority}"}}'
+    )
+    db.commit()
+    db.refresh(task)
+    return format_faculty_task(task)
+
+@app.delete("/api/tasks/{id}")
+def delete_faculty_task(
+    id: int,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    task = db.get(m.FacultyTask, id)
+    if not task:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found.")
+    if task.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot delete other faculty's tasks.")
+
+    task_title = task.title
+    db.delete(task)
+    db.commit()
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="DELETE_FACULTY_TASK",
+        entity_type="faculty_task",
+        entity_id=str(id),
+        details=f'{{"title": "{task_title}"}}'
+    )
+    db.commit()
+    return {"message": "Task deleted successfully.", "id": id}
+
+@app.post("/api/tasks/auto-suggest", response_model=s.AutoSuggestResponse)
+def auto_suggest_tasks(
+    current_user: m.User = Depends(require_role("faculty")),
+    db: Session = Depends(get_db)
+):
+    # Retrieve active tasks for current faculty to deduplicate
+    active_tasks = db.query(m.FacultyTask).filter(
+        m.FacultyTask.faculty_id == current_user.id,
+        m.FacultyTask.status.in_(["todo", "in_progress"])
+    ).all()
+    existing_titles = {t.title.strip().lower() for t in active_tasks}
+
+    # Retrieve all courses owned by current faculty
+    courses = db.query(m.Course).filter(m.Course.faculty_id == current_user.id).all()
+
+    new_tasks = []
+    today = datetime.date.today()
+
+    for course in courses:
+        # (a) Critical danger-zone students
+        warnings = compute_warnings(db, course.id)
+        critical_students = [w for w in warnings if w.get("level") == "critical"]
+        if critical_students:
+            title = f"Intervene: {len(critical_students)} Critical Student(s) in {course.code}"
+            if title.lower() not in existing_titles:
+                names = ", ".join([f"{cs['name']} ({cs['student_code']})" for cs in critical_students[:3]])
+                if len(critical_students) > 3:
+                    names += f" and {len(critical_students) - 3} more"
+                task = m.FacultyTask(
+                    faculty_id=current_user.id,
+                    course_id=course.id,
+                    title=title,
+                    description=f"{len(critical_students)} student(s) in {course.code} ({course.name}) are in Critical danger zone ({names}). Schedule counselling and initiate remedial intervention.",
+                    priority="urgent",
+                    due_date=today + datetime.timedelta(days=3),
+                    status="todo",
+                    is_auto_generated=True
+                )
+                db.add(task)
+                existing_titles.add(title.lower())
+                new_tasks.append(task)
+
+        # (b) Pending academic requests
+        pending_requests = db.query(m.AcademicRequest).filter(
+            m.AcademicRequest.course_id == course.id,
+            m.AcademicRequest.status == "pending"
+        ).all()
+        if pending_requests:
+            title = f"Review {len(pending_requests)} Pending Request(s) for {course.code}"
+            if title.lower() not in existing_titles:
+                task = m.FacultyTask(
+                    faculty_id=current_user.id,
+                    course_id=course.id,
+                    title=title,
+                    description=f"{len(pending_requests)} student academic request(s) awaiting review for {course.code} ({course.name}). Provide faculty remark and resolve tickets.",
+                    priority="high",
+                    due_date=today + datetime.timedelta(days=2),
+                    status="todo",
+                    is_auto_generated=True
+                )
+                db.add(task)
+                existing_titles.add(title.lower())
+                new_tasks.append(task)
+
+        # (c) Assessment items with unrecorded/missing student marks
+        enrolled_count = db.query(m.Enrollment).filter_by(course_id=course.id).count()
+        if enrolled_count > 0:
+            assessment_items = db.query(m.AssessmentItem).filter_by(course_id=course.id).all()
+            for item in assessment_items:
+                recorded_marks = db.query(m.Mark).filter(
+                    m.Mark.course_id == course.id,
+                    m.Mark.assessment == item.name
+                ).count()
+                if recorded_marks < enrolled_count:
+                    missing_count = enrolled_count - recorded_marks
+                    title = f"Record Marks: {item.name} for {course.code}"
+                    if title.lower() not in existing_titles:
+                        due_date = item.due_date if item.due_date else (today + datetime.timedelta(days=5))
+                        task = m.FacultyTask(
+                            faculty_id=current_user.id,
+                            course_id=course.id,
+                            title=title,
+                            description=f"{missing_count} student(s) have unrecorded marks for '{item.name}' ({item.category.capitalize()}) in {course.code}. Update assessment sheet.",
+                            priority="medium",
+                            due_date=due_date,
+                            status="todo",
+                            is_auto_generated=True
+                        )
+                        db.add(task)
+                        existing_titles.add(title.lower())
+                        new_tasks.append(task)
+
+    if new_tasks:
+        db.commit()
+        for t in new_tasks:
+            db.refresh(t)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="AUTO_GENERATE_TASKS",
+        entity_type="faculty_task",
+        entity_id=str(current_user.id),
+        details=f'{{"tasks_created": {len(new_tasks)}}}'
+    )
+    db.commit()
+
+    return s.AutoSuggestResponse(
+        tasks_created=len(new_tasks),
+        tasks=[format_faculty_task(t) for t in new_tasks],
+        summary=f"Successfully generated {len(new_tasks)} actionable task(s)."
+    )
+
+# --- Class Schedules Endpoints ---
+
+@app.get("/api/schedules", response_model=List[s.ClassScheduleOut])
+def get_class_schedules(
+    day_of_week: Optional[str] = None,
+    course_id: Optional[int] = None,
+    faculty_id: Optional[int] = None,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.ClassSchedule)
+    if faculty_id is not None:
+        query = query.filter(m.ClassSchedule.faculty_id == faculty_id)
+    elif current_user.role == "faculty":
+        query = query.filter(m.ClassSchedule.faculty_id == current_user.id)
+
+    if day_of_week:
+        query = query.filter(m.ClassSchedule.day_of_week.ilike(day_of_week.strip()))
+    if course_id:
+        query = query.filter(m.ClassSchedule.course_id == course_id)
+
+    schedules = query.order_by(m.ClassSchedule.day_of_week, m.ClassSchedule.start_time).all()
+    return [format_class_schedule(cs) for cs in schedules]
+
+@app.post("/api/schedules", response_model=s.ClassScheduleOut, status_code=status.HTTP_201_CREATED)
+def create_class_schedule(
+    payload: s.ClassScheduleCreate,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    course = db.get(m.Course, payload.course_id)
+    if not course:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found.")
+    if course.faculty_id != current_user.id and current_user.role != "dept_head":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You do not own this course.")
+
+    # Time validation
+    new_start = parse_time_to_minutes(payload.start_time)
+    new_end = parse_time_to_minutes(payload.end_time)
+    if new_start >= new_end:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid schedule times: Start time ({payload.start_time}) must be earlier than end time ({payload.end_time})."
+        )
+
+    # Conflict detection: check overlapping schedule for same faculty on same day_of_week
+    existing_schedules = db.query(m.ClassSchedule).filter(
+        m.ClassSchedule.faculty_id == current_user.id,
+        m.ClassSchedule.day_of_week == payload.day_of_week
+    ).all()
+
+    for ex in existing_schedules:
+        try:
+            ex_start = parse_time_to_minutes(ex.start_time)
+            ex_end = parse_time_to_minutes(ex.end_time)
+            if max(new_start, ex_start) < min(new_end, ex_end):
+                course_code = ex.course.code if ex.course else "another course"
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"Time slot conflict: {payload.start_time} - {payload.end_time} overlaps with existing schedule for {course_code} ({ex.start_time} - {ex.end_time}) in {ex.room} on {payload.day_of_week}."
+                )
+        except ValueError:
+            pass
+
+    schedule = m.ClassSchedule(
+        faculty_id=current_user.id,
+        course_id=payload.course_id,
+        day_of_week=payload.day_of_week,
+        start_time=payload.start_time.strip(),
+        end_time=payload.end_time.strip(),
+        room=payload.room.strip(),
+        class_type=payload.class_type
+    )
+    db.add(schedule)
+    db.commit()
+    db.refresh(schedule)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="CREATE_CLASS_SCHEDULE",
+        entity_type="class_schedule",
+        entity_id=str(schedule.id),
+        details=f'{{"course_id": {schedule.course_id}, "day": "{schedule.day_of_week}", "time": "{schedule.start_time} - {schedule.end_time}"}}'
+    )
+    db.commit()
+    db.refresh(schedule)
+    return format_class_schedule(schedule)
+
+@app.delete("/api/schedules/{id}")
+def delete_class_schedule(
+    id: int,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    schedule = db.get(m.ClassSchedule, id)
+    if not schedule:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Class schedule not found.")
+    if schedule.faculty_id != current_user.id and current_user.role != "dept_head":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot delete another faculty's routine.")
+
+    sched_id = schedule.id
+    db.delete(schedule)
+    db.commit()
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="DELETE_CLASS_SCHEDULE",
+        entity_type="class_schedule",
+        entity_id=str(sched_id),
+        details=f'{{"schedule_id": {sched_id}}}'
+    )
+    db.commit()
+    return {"message": "Class schedule deleted successfully.", "id": sched_id}
+
 
 
 app.mount("/static", StaticFiles(directory="static"), name="static")

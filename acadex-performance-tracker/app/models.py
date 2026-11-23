@@ -208,5 +208,38 @@ class CounsellingAppointment(Base):
     student = relationship("User", foreign_keys=[student_id])
     faculty = relationship("User", foreign_keys=[faculty_id])
 
+class FacultyTask(Base):
+    __tablename__ = "faculty_tasks"
+    id = Column(Integer, primary_key=True)
+    faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=True, index=True)
+    title = Column(String, nullable=False)
+    description = Column(Text, nullable=True)
+    priority = Column(String, default="medium", nullable=False)  # low, medium, high, urgent
+    due_date = Column(Date, nullable=True)
+    status = Column(String, default="todo", nullable=False)  # todo, in_progress, done
+    is_auto_generated = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow, nullable=False)
+
+    faculty = relationship("User", foreign_keys=[faculty_id])
+    course = relationship("Course")
+
+class ClassSchedule(Base):
+    __tablename__ = "class_schedules"
+    id = Column(Integer, primary_key=True)
+    faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False, index=True)
+    day_of_week = Column(String, nullable=False)  # Sunday, Monday, etc.
+    start_time = Column(String, nullable=False)  # e.g. "08:30 AM" or "08:30"
+    end_time = Column(String, nullable=False)    # e.g. "10:00 AM" or "10:00"
+    room = Column(String, nullable=False)
+    class_type = Column(String, default="lecture", nullable=False)  # lecture, lab, counselling
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    faculty = relationship("User", foreign_keys=[faculty_id])
+    course = relationship("Course")
+
+
 
 

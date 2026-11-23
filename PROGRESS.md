@@ -60,3 +60,43 @@
   - [x] Student Detail Modal Quick Action ("Schedule Counselling" button)
   - [x] Full regression verification (52/52 tests passing)
 
+### FR-06: Integrated Faculty Task & Schedule Management
+- [x] Step 1 Planning approved
+- [x] Database models (`app/models.py`):
+  - `FacultyTask` (`faculty_tasks`): faculty_id, course_id (nullable), title, description, priority, due_date, status, is_auto_generated, created_at, updated_at
+  - `ClassSchedule` (`class_schedules`): faculty_id, course_id, day_of_week, start_time, end_time, room, class_type, created_at
+- [x] Schemas and validation (`app/schemas.py`):
+  - `FacultyTaskCreate`, `FacultyTaskUpdate`, `FacultyTaskOut`, `AutoSuggestResponse`
+  - `ClassScheduleCreate`, `ClassScheduleOut`
+- [x] Faculty Tasks APIs (`app/main.py`):
+  - `GET /api/tasks` (scoped to faculty_id == current_user.id with status, priority, course_id filters)
+  - `POST /api/tasks` (course ownership validation, audit logging)
+  - `PATCH /api/tasks/{id}` (RBAC cross-faculty 403 enforcement, audit logging)
+  - `DELETE /api/tasks/{id}` (RBAC cross-faculty 403 enforcement, audit logging)
+- [x] Smart Deterministic Task Generator (`POST /api/tasks/auto-suggest`):
+  - Detects Critical danger-zone students via `compute_warnings`
+  - Detects pending academic requests awaiting review
+  - Detects unrecorded assessment items missing marks
+  - Deduplication prevents re-generating tasks for existing active ("todo", "in_progress") titles
+  - Audit logging (`AUTO_GENERATE_TASKS`)
+- [x] Class Routine & Schedules APIs (`app/main.py`):
+  - `GET /api/schedules` (filtered by day_of_week, course_id, faculty_id)
+  - `POST /api/schedules` (overlapping time-slot conflict rejection with HTTP 409 Conflict, time validation with HTTP 400, audit logging)
+  - `DELETE /api/schedules/{id}` (cross-faculty RBAC isolation 403, audit logging)
+- [x] Demo seed data in `seed.py` (2 sample tasks, 3 weekly class routine slots)
+- [x] Pytest suite (`test_tasks_schedule_fr06.py` - 8/8 passed, 60/60 total tests passing)
+- [x] Step 2: Frontend wiring in `static/index.html` (Tasks & Schedule tab, `#tab-tasks`)
+  - [x] Faculty Task Board (Kanban 3-column view: To Do, In Progress, Done)
+  - [x] Priority filters (all, urgent, high, medium, low) and Course filter dropdown
+  - [x] Task cards with priority badges, course tags, due dates, and "Auto-Generated" badge
+  - [x] Quick status-move buttons (`▶ In Progress`, `✔ Done`, `◀ To Do`, `↺ Reopen`, `🗑 Delete`)
+  - [x] "+ New Task" modal (`POST /api/tasks`)
+  - [x] "✨ Smart Auto-Suggest Tasks" button (`POST /api/tasks/auto-suggest`) with toast feedback
+  - [x] Weekly Class Routine & Timetable grid grouped by day of week (Sunday to Saturday) with class type badge
+  - [x] "+ Add Class Slot" modal (`POST /api/schedules`) with conflict alert container for HTTP 409
+  - [x] Slot deletion (`DELETE /api/schedules/{id}`)
+  - [x] Floating toast notification utility (`showToast`)
+  - [x] All 60 automated tests verified passing
+
+
+
