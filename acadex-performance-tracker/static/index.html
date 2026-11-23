@@ -1516,6 +1516,299 @@
       from { transform: translateX(100%); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
+
+    /* ============================================================ */
+    /* FR-07: AI ASSISTANT & ACADEMIC TEMPLATES STYLES             */
+    /* ============================================================ */
+    .ai-subnav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .ai-subnav-btn {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .ai-subnav-btn:hover {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .ai-subnav-btn.active {
+      background: #1d3a8a;
+      color: #ffffff;
+      border-color: #1d3a8a;
+      box-shadow: 0 2px 4px rgba(29,58,138,0.2);
+    }
+    .ai-chat-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      min-height: 580px;
+    }
+    @media (max-width: 900px) {
+      .ai-chat-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ai-sidebar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .ai-sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .ai-session-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ai-session-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+    .ai-session-item:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .ai-session-item.active {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .ai-session-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+    .ai-session-item-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+    .ai-session-del-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .ai-session-del-btn:hover {
+      color: #ef4444;
+      background: #fee2e2;
+    }
+    .ai-main-chat {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    .ai-chat-topbar {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .ai-chips-bar {
+      padding: 10px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ai-chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ai-chip:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    .ai-messages-window {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      max-height: 440px;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #fafafa;
+    }
+    .ai-msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+    }
+    .ai-msg.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .ai-msg.assistant {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+    .ai-bubble {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ai-msg.user .ai-bubble {
+      background: #1d3a8a;
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+    }
+    .ai-msg.assistant .ai-bubble {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 2px;
+    }
+    .ai-msg-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+    .ai-input-bar {
+      padding: 12px 16px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .ai-input-field {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      resize: none;
+      height: 42px;
+      outline: none;
+      font-family: inherit;
+    }
+    .ai-input-field:focus {
+      border-color: #1d3a8a;
+      box-shadow: 0 0 0 2px rgba(29,58,138,0.1);
+    }
+    .ai-templates-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 950px) {
+      .ai-templates-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ai-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .ai-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1d3a8a;
+      margin: 0 0 14px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-preview-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 16px;
+      max-height: 460px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+    .ai-saved-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .ai-saved-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+    .ai-saved-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
   </style>
 </head>
 <body>
@@ -2598,29 +2891,174 @@
     <div class="tab-pane" id="tab-ai">
       <div class="module-hero-card">
         <div class="module-hero-header">
-          <h2 class="module-hero-title"><span>🤖</span> AI Assistant &amp; Templates</h2>
-          <span class="module-tag">FR-07 · In Development</span>
+          <h2 class="module-hero-title"><span>🤖</span> AI Assistant &amp; Academic Templates</h2>
+          <span class="module-tag green">FR-07 · Active</span>
         </div>
         <p class="module-hero-desc">
-          AI-powered drafting tools for feedback memos, progress summaries, and standard academic correspondence — built on course data, with faculty review before sending.
+          Context-aware faculty co-pilot and automated academic document generator. Query real-time cohort risks and generate official DIU syllabi, examination notices, warning letters, and rubrics.
         </p>
       </div>
-      <div class="module-grid">
-        <div class="module-feature-box">
-          <h4>✍️ Smart Feedback Generator</h4>
-          <p>Draft personalised student feedback using marks, attendance, and danger-zone data.</p>
+
+      <!-- Sub-Tab Navigation -->
+      <div class="ai-subnav">
+        <button class="ai-subnav-btn active" id="btn-subnav-chat" onclick="switchAISubtab('chat')">
+          <span>💬</span> Context-Aware AI Assistant
+        </button>
+        <button class="ai-subnav-btn" id="btn-subnav-templates" onclick="switchAISubtab('templates')">
+          <span>📄</span> Academic Document &amp; Template Generator
+        </button>
+      </div>
+
+      <!-- SUB-PANEL 1: AI CHAT ASSISTANT -->
+      <div id="ai-subpanel-chat">
+        <div class="ai-chat-layout">
+          <!-- Session History Sidebar -->
+          <div class="ai-sidebar">
+            <div class="ai-sidebar-header">
+              <span style="font-weight:700; font-size:13px; color:#1e293b; text-transform:uppercase; letter-spacing:0.5px;">Chat History</span>
+              <button class="primary-btn" style="padding:5px 10px; font-size:12px;" onclick="startNewAIChat()">
+                <span>+</span> New Chat
+              </button>
+            </div>
+            <div class="ai-session-list" id="ai-session-list">
+              <div style="text-align:center; padding:20px; color:#94a3b8; font-size:13px;">Loading conversations...</div>
+            </div>
+          </div>
+
+          <!-- Main Chat Conversation Pane -->
+          <div class="ai-main-chat">
+            <!-- Top Controls: Course Context Selector -->
+            <div class="ai-chat-topbar">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label style="font-size:12px; font-weight:700; color:#475569;">Course Context:</label>
+                <select id="ai-chat-course-select" onchange="onAIChatCourseChange()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+                  <option value="">No course selected (General pedagogy)</option>
+                </select>
+              </div>
+              <div id="ai-course-status-badge" style="font-size:12px; color:#64748b; font-weight:600;">
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#94a3b8; margin-right:4px;"></span>
+                General Pedagogical Mode
+              </div>
+            </div>
+
+            <!-- Starter Prompt Chips -->
+            <div class="ai-chips-bar">
+              <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; align-self:center; margin-right:4px;">Quick Inquiries:</span>
+              <button class="ai-chip" onclick="useQuickPrompt('Which students are currently at risk or in critical danger zone for this course?')">⚠️ Analyze Danger-Zone Students</button>
+              <button class="ai-chip" onclick="useQuickPrompt('Can you suggest a targeted intervention and counselling plan for struggling students?')">💡 Suggest Intervention Plan</button>
+              <button class="ai-chip" onclick="useQuickPrompt('Draft a quiz question structure and rubric strategy aligned with Bloom taxonomy.')">📝 Draft Quiz &amp; Rubric Ideas</button>
+              <button class="ai-chip" onclick="useQuickPrompt('Review my active tasks and pending deadlines for this course.')">📋 Review Active Course Tasks</button>
+            </div>
+
+            <!-- Messages Window -->
+            <div class="ai-messages-window" id="ai-messages-container">
+              <div style="text-align:center; margin:auto; max-width:440px; padding:30px 20px; color:#64748b;">
+                <div style="font-size:36px; margin-bottom:10px;">🤖</div>
+                <h3 style="margin:0 0 6px 0; color:#1d3a8a;">Acadex Faculty AI Assistant</h3>
+                <p style="font-size:13px; line-height:1.5; margin:0;">
+                  Ask questions about student danger zones, Continuous Assessment weights, rubric formulations, or pedagogical interventions. Select a course above to automatically inject live continuous evaluation metrics!
+                </p>
+              </div>
+            </div>
+
+            <!-- Chat Input Bar -->
+            <div class="ai-input-bar">
+              <textarea id="ai-chat-input" class="ai-input-field" placeholder="Ask Acadex AI anything about your courses, students at risk, assessments, or routine... (Press Enter to send, Shift+Enter for new line)" rows="1" onkeydown="handleAIChatKeydown(event)"></textarea>
+              <button id="btn-send-ai-chat" class="primary-btn" style="height:42px; padding:0 20px; font-weight:700;" onclick="sendAIChatMessage()">
+                <span>Send</span>
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="module-feature-box">
-          <h4>📄 Document Templates</h4>
-          <p>Pre-built templates for progress reports, warning letters, and meeting agendas.</p>
+      </div>
+
+      <!-- SUB-PANEL 2: ACADEMIC TEMPLATES GENERATOR -->
+      <div id="ai-subpanel-templates" style="display:none;">
+        <div class="ai-templates-grid">
+          <!-- Generator Form Card -->
+          <div class="ai-card">
+            <h3 class="ai-card-title"><span>✨</span> Document Generator</h3>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:5px;">Document Type *</label>
+                <select id="tpl-type" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13.5px;">
+                  <option value="notice">Official Class Notice</option>
+                  <option value="warning_email">Academic Warning / Advisory Email</option>
+                  <option value="rubric">Assessment &amp; Project Rubric Table</option>
+                  <option value="syllabus">Complete Course Syllabus (100-Mark Plan)</option>
+                  <option value="exam_guideline">Examination Code of Conduct &amp; Rules</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:5px;">Target Course (Optional)</label>
+                <select id="tpl-course" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13.5px;">
+                  <option value="">No Course (Generic Template)</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:5px;">Tone &amp; Formulation</label>
+                <select id="tpl-tone" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13.5px;">
+                  <option value="formal">Formal &amp; Institutional</option>
+                  <option value="supportive">Supportive &amp; Encouraging</option>
+                  <option value="firm">Firm &amp; Urgent Notice</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:5px;">Specific Topic / Details / Context</label>
+                <textarea id="tpl-topic" rows="4" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; font-family:inherit; resize:vertical;" placeholder="e.g. Makeup Quiz 2 for lab batch B, or Attendance shortage warning before midterm exam..."></textarea>
+              </div>
+              <button id="btn-generate-template" class="primary-btn" style="width:100%; padding:11px; font-weight:700; justify-content:center; margin-top:4px;" onclick="handleGenerateTemplate()">
+                <span>✨</span> Generate Academic Document
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Document Preview Card -->
+          <div class="ai-card" style="display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #f1f5f9;">
+              <div>
+                <h3 id="tpl-preview-title" style="margin:0 0 4px 0; font-size:15px; color:#1d3a8a;">Document Preview</h3>
+                <span id="tpl-preview-tag" class="badge-pending" style="font-size:10.5px;">Ready to generate</span>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="copyTemplateToClipboard()">
+                  <span>📋</span> Copy Markdown
+                </button>
+                <button class="btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="downloadCurrentTemplate('md')">
+                  <span>💾</span> .md
+                </button>
+                <button class="btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="downloadCurrentTemplate('txt')">
+                  <span>📄</span> .txt
+                </button>
+              </div>
+            </div>
+            <div class="ai-preview-box" id="tpl-preview-body" style="flex:1;">Select a template type on the left and click "Generate Academic Document" to view the live preview here.</div>
+          </div>
         </div>
-        <div class="module-feature-box">
-          <h4>💡 Performance Insights</h4>
-          <p>AI-generated observations on class-wide trends and cohort risk clusters.</p>
-        </div>
-        <div class="module-feature-box">
-          <h4>🔒 Faculty Review Gate</h4>
-          <p>All AI-generated content is staged for faculty approval before it is sent or stored.</p>
+
+        <!-- Saved Templates Library Card -->
+        <div class="ai-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0 0 4px 0; color:#1d3a8a; font-size:16px;"><span>📚</span> Saved Academic Templates Library</h3>
+              <span style="font-size:12.5px; color:#64748b;">Previously generated academic documents scoped to your account</span>
+            </div>
+            <!-- Type Filters -->
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="ai-chip" onclick="filterSavedTemplates('')">All Types</button>
+              <button class="ai-chip" onclick="filterSavedTemplates('notice')">Notices</button>
+              <button class="ai-chip" onclick="filterSavedTemplates('warning_email')">Warning Emails</button>
+              <button class="ai-chip" onclick="filterSavedTemplates('rubric')">Rubrics</button>
+              <button class="ai-chip" onclick="filterSavedTemplates('syllabus')">Syllabi</button>
+              <button class="ai-chip" onclick="filterSavedTemplates('exam_guideline')">Exam Guides</button>
+            </div>
+          </div>
+
+          <div class="ai-saved-grid" id="saved-templates-grid">
+            <div style="grid-column:1/-1; text-align:center; padding:30px; color:#94a3b8; font-size:13.5px;">
+              Loading saved templates...
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3619,6 +4057,9 @@
       }
       if (tabId === 'tasks') {
         loadTasksTab();
+      }
+      if (tabId === 'ai') {
+        loadAITab();
       }
     }
 
@@ -7558,6 +7999,585 @@
       } catch (err) {
         console.error("Delete schedule error:", err);
         showToast("Connection error while deleting schedule slot.", "error");
+      }
+    }
+
+    // ================================================================
+    // FR-07: AI ASSISTANT & ACADEMIC TEMPLATES JAVASCRIPT LOGIC
+    // ================================================================
+    let currentAISessionId = null;
+    let allAISessions = [];
+    let allAITemplates = [];
+    let currentPreviewTemplate = null;
+    let activeSavedTemplateFilter = '';
+
+    function switchAISubtab(subtab) {
+      const btnChat = document.getElementById('btn-subnav-chat');
+      const btnTpl = document.getElementById('btn-subnav-templates');
+      const panelChat = document.getElementById('ai-subpanel-chat');
+      const panelTpl = document.getElementById('ai-subpanel-templates');
+
+      if (subtab === 'chat') {
+        btnChat.classList.add('active');
+        btnTpl.classList.remove('active');
+        panelChat.style.display = 'block';
+        panelTpl.style.display = 'none';
+      } else {
+        btnChat.classList.remove('active');
+        btnTpl.classList.add('active');
+        panelChat.style.display = 'none';
+        panelTpl.style.display = 'block';
+      }
+    }
+
+    async function populateAICourseDropdowns() {
+      const chatCourseSelect = document.getElementById('ai-chat-course-select');
+      const tplCourseSelect = document.getElementById('tpl-course');
+      if (!chatCourseSelect || !tplCourseSelect) return;
+
+      const currentChatVal = chatCourseSelect.value;
+      const currentTplVal = tplCourseSelect.value;
+
+      let optionsChat = '<option value="">No course selected (General pedagogy)</option>';
+      let optionsTpl = '<option value="">No Course (Generic Template)</option>';
+
+      if (Array.isArray(allCourses) && allCourses.length > 0) {
+        allCourses.forEach(c => {
+          optionsChat += `<option value="${c.id}">${c.code} - ${c.name}</option>`;
+          optionsTpl += `<option value="${c.id}">${c.code} - ${c.name}</option>`;
+        });
+      }
+
+      chatCourseSelect.innerHTML = optionsChat;
+      tplCourseSelect.innerHTML = optionsTpl;
+
+      if (currentChatVal) chatCourseSelect.value = currentChatVal;
+      else if (currentCourseId) chatCourseSelect.value = String(currentCourseId);
+
+      if (currentTplVal) tplCourseSelect.value = currentTplVal;
+      else if (currentCourseId) tplCourseSelect.value = String(currentCourseId);
+
+      onAIChatCourseChange();
+    }
+
+    function onAIChatCourseChange() {
+      const sel = document.getElementById('ai-chat-course-select');
+      const badge = document.getElementById('ai-course-status-badge');
+      if (!sel || !badge) return;
+
+      if (sel.value) {
+        const text = sel.options[sel.selectedIndex]?.text || 'Course';
+        badge.innerHTML = `<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981; margin-right:4px;"></span> <span style="color:#047857; font-weight:700;">Live Context Injected:</span> ${text.split('-')[0].trim()}`;
+      } else {
+        badge.innerHTML = `<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#94a3b8; margin-right:4px;"></span> General Pedagogical Mode`;
+      }
+    }
+
+    async function loadAITab() {
+      await populateAICourseDropdowns();
+      await loadAISessions();
+      await loadAITemplates();
+    }
+
+    async function loadAISessions() {
+      const listEl = document.getElementById('ai-session-list');
+      if (!listEl) return;
+
+      try {
+        const res = await fetch('/api/ai/sessions', { headers: authHeaders() });
+        if (!res.ok) {
+          listEl.innerHTML = '<div style="text-align:center; padding:15px; color:#ef4444; font-size:12px;">Failed to load chat history.</div>';
+          return;
+        }
+        allAISessions = await res.json();
+
+        if (allAISessions.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center; padding:20px 10px; color:#94a3b8; font-size:12.5px;">No previous conversations.<br>Click <b>+ New Chat</b> to begin.</div>';
+          return;
+        }
+
+        listEl.innerHTML = allAISessions.map(s => {
+          const isActive = s.id === currentAISessionId;
+          const courseTag = s.course_code ? `<span style="display:inline-block; font-size:10px; background:#e0e7ff; color:#3730a3; padding:1px 6px; border-radius:4px; font-weight:700; margin-right:4px;">${s.course_code}</span>` : '';
+          const timeStr = formatRelativeTime(s.created_at);
+          return `
+            <div class="ai-session-item ${isActive ? 'active' : ''}" onclick="selectAISession(${s.id})">
+              <div style="flex:1; min-width:0;">
+                <div class="ai-session-item-title" title="${escapeHtml(s.title)}">${escapeHtml(s.title)}</div>
+                <div class="ai-session-item-sub">
+                  ${courseTag}<span>${s.message_count} msgs · ${timeStr}</span>
+                </div>
+              </div>
+              <button class="ai-session-del-btn" title="Delete conversation" onclick="deleteAISession(${s.id}, event)">🗑️</button>
+            </div>
+          `;
+        }).join('');
+
+        // If no session is active, automatically load the most recent session
+        if (!currentAISessionId && allAISessions.length > 0) {
+          selectAISession(allAISessions[0].id);
+        }
+      } catch (err) {
+        console.error("Error loading AI sessions:", err);
+        listEl.innerHTML = '<div style="text-align:center; padding:15px; color:#ef4444; font-size:12px;">Error connecting to AI service.</div>';
+      }
+    }
+
+    async function selectAISession(sessionId) {
+      currentAISessionId = sessionId;
+
+      // Update sidebar active highlight
+      document.querySelectorAll('.ai-session-item').forEach(el => el.classList.remove('active'));
+      const activeEl = document.querySelector(`.ai-session-item[onclick*="selectAISession(${sessionId})"]`);
+      if (activeEl) activeEl.classList.add('active');
+
+      const matched = allAISessions.find(s => s.id === sessionId);
+      if (matched && matched.course_id) {
+        const sel = document.getElementById('ai-chat-course-select');
+        if (sel) {
+          sel.value = String(matched.course_id);
+          onAIChatCourseChange();
+        }
+      }
+
+      const container = document.getElementById('ai-messages-container');
+      if (!container) return;
+      container.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b; font-size:13px;">Loading conversation turns...</div>';
+
+      try {
+        const res = await fetch(`/api/ai/sessions/${sessionId}/messages`, { headers: authHeaders() });
+        if (!res.ok) {
+          container.innerHTML = '<div style="text-align:center; padding:20px; color:#ef4444; font-size:13px;">Failed to load messages.</div>';
+          return;
+        }
+        const messages = await res.json();
+        renderAIMessages(messages);
+      } catch (err) {
+        console.error("Error loading session messages:", err);
+        container.innerHTML = '<div style="text-align:center; padding:20px; color:#ef4444; font-size:13px;">Network error loading messages.</div>';
+      }
+    }
+
+    function renderAIMessages(messages) {
+      const container = document.getElementById('ai-messages-container');
+      if (!container) return;
+
+      if (!messages || messages.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; margin:auto; max-width:440px; padding:30px 20px; color:#64748b;">
+            <div style="font-size:36px; margin-bottom:10px;">🤖</div>
+            <h3 style="margin:0 0 6px 0; color:#1d3a8a;">New Conversation Started</h3>
+            <p style="font-size:13px; line-height:1.5; margin:0;">
+              Type a question below or click any quick inquiry chip above to begin consulting Acadex AI!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = messages.map(m => {
+        const isUser = m.role === 'user';
+        const meta = `${isUser ? 'You' : 'Acadex AI'} · ${formatRelativeTime(m.created_at)}`;
+        return `
+          <div class="ai-msg ${isUser ? 'user' : 'assistant'}">
+            <div class="ai-bubble">${escapeHtml(m.content)}</div>
+            <div class="ai-msg-meta">${meta}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function startNewAIChat() {
+      currentAISessionId = null;
+      document.querySelectorAll('.ai-session-item').forEach(el => el.classList.remove('active'));
+      const container = document.getElementById('ai-messages-container');
+      if (container) {
+        container.innerHTML = `
+          <div style="text-align:center; margin:auto; max-width:440px; padding:30px 20px; color:#64748b;">
+            <div style="font-size:36px; margin-bottom:10px;">🤖</div>
+            <h3 style="margin:0 0 6px 0; color:#1d3a8a;">Acadex Faculty AI Assistant</h3>
+            <p style="font-size:13px; line-height:1.5; margin:0;">
+              Ask questions about student danger zones, Continuous Assessment weights, rubric formulations, or pedagogical interventions. Select a course above to automatically inject live continuous evaluation metrics!
+            </p>
+          </div>
+        `;
+      }
+      const inp = document.getElementById('ai-chat-input');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    async function deleteAISession(sessionId, event) {
+      if (event) event.stopPropagation();
+      if (!confirm("Are you sure you want to delete this AI conversation history?")) return;
+
+      try {
+        const res = await fetch(`/api/ai/sessions/${sessionId}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to delete chat session.", "error");
+          return;
+        }
+
+        allAISessions = allAISessions.filter(s => s.id !== sessionId);
+        showToast("Conversation deleted.", "info");
+
+        if (currentAISessionId === sessionId) {
+          startNewAIChat();
+        }
+        await loadAISessions();
+      } catch (err) {
+        console.error("Error deleting AI session:", err);
+        showToast("Network error deleting conversation.", "error");
+      }
+    }
+
+    function useQuickPrompt(text) {
+      const inp = document.getElementById('ai-chat-input');
+      if (!inp) return;
+      inp.value = text;
+      inp.focus();
+      sendAIChatMessage();
+    }
+
+    function handleAIChatKeydown(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendAIChatMessage();
+      }
+    }
+
+    async function sendAIChatMessage() {
+      const inputEl = document.getElementById('ai-chat-input');
+      const sendBtn = document.getElementById('btn-send-ai-chat');
+      const container = document.getElementById('ai-messages-container');
+      const courseSelect = document.getElementById('ai-chat-course-select');
+
+      if (!inputEl || !sendBtn || !container) return;
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      // 1. Immediately append user bubble and temporary loading assistant bubble
+      const now = new Date().toISOString();
+      const userBubbleHtml = `
+        <div class="ai-msg user">
+          <div class="ai-bubble">${escapeHtml(text)}</div>
+          <div class="ai-msg-meta">You · just now</div>
+        </div>
+      `;
+      const loadingBubbleHtml = `
+        <div class="ai-msg assistant" id="ai-msg-loading">
+          <div class="ai-bubble" style="color:#64748b; font-style:italic;">
+            <span style="display:inline-block; animation: pulse 1.2s infinite;">🤖</span> Analyzing course evaluation metrics and formulating advice...
+          </div>
+          <div class="ai-msg-meta">Acadex AI · drafting</div>
+        </div>
+      `;
+
+      // Clear empty state if present
+      if (container.querySelector('h3')) {
+        container.innerHTML = '';
+      }
+
+      container.insertAdjacentHTML('beforeend', userBubbleHtml + loadingBubbleHtml);
+      container.scrollTop = container.scrollHeight;
+
+      inputEl.value = '';
+      inputEl.disabled = true;
+      sendBtn.disabled = true;
+
+      const courseIdVal = courseSelect && courseSelect.value ? parseInt(courseSelect.value) : null;
+      const payload = {
+        message: text,
+        session_id: currentAISessionId || null,
+        course_id: courseIdVal
+      };
+
+      try {
+        const res = await fetch('/api/ai/chat', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+
+        // Remove loading bubble
+        const loadingEl = document.getElementById('ai-msg-loading');
+        if (loadingEl) loadingEl.remove();
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          const errMsg = err.detail || "Error generating response.";
+          container.insertAdjacentHTML('beforeend', `
+            <div class="ai-msg assistant">
+              <div class="ai-bubble" style="background:#fee2e2; color:#991b1b; border-color:#fca5a5;">
+                ⚠️ ${escapeHtml(errMsg)}
+              </div>
+              <div class="ai-msg-meta">Acadex AI · error</div>
+            </div>
+          `);
+          showToast(errMsg, "error");
+          return;
+        }
+
+        const data = await res.json();
+        currentAISessionId = data.session_id;
+
+        // Append assistant response
+        const asstBubbleHtml = `
+          <div class="ai-msg assistant">
+            <div class="ai-bubble">${escapeHtml(data.assistant_message.content)}</div>
+            <div class="ai-msg-meta">Acadex AI · just now</div>
+          </div>
+        `;
+        container.insertAdjacentHTML('beforeend', asstBubbleHtml);
+        container.scrollTop = container.scrollHeight;
+
+        // Refresh sessions sidebar silently to show updated turn count and title
+        await loadAISessions();
+      } catch (err) {
+        console.error("Error sending AI chat message:", err);
+        const loadingEl = document.getElementById('ai-msg-loading');
+        if (loadingEl) loadingEl.remove();
+
+        container.insertAdjacentHTML('beforeend', `
+          <div class="ai-msg assistant">
+            <div class="ai-bubble" style="background:#fee2e2; color:#991b1b; border-color:#fca5a5;">
+              ⚠️ Network connection error while communicating with AI service.
+            </div>
+            <div class="ai-msg-meta">Acadex AI · error</div>
+          </div>
+        `);
+        showToast("Network error contacting AI service.", "error");
+      } finally {
+        inputEl.disabled = false;
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    // ================================================================
+    // ACADEMIC TEMPLATES JAVASCRIPT LOGIC
+    // ================================================================
+
+    async function handleGenerateTemplate() {
+      const typeEl = document.getElementById('tpl-type');
+      const courseEl = document.getElementById('tpl-course');
+      const toneEl = document.getElementById('tpl-tone');
+      const topicEl = document.getElementById('tpl-topic');
+      const btn = document.getElementById('btn-generate-template');
+
+      if (!typeEl || !btn) return;
+
+      const templateType = typeEl.value;
+      const courseId = courseEl && courseEl.value ? parseInt(courseEl.value) : null;
+      const tone = toneEl ? toneEl.value : 'formal';
+      const topicOrContext = topicEl ? topicEl.value.trim() : '';
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span> Generating Document...';
+
+      const payload = {
+        template_type: templateType,
+        course_id: courseId,
+        tone: tone,
+        topic_or_context: topicOrContext || null
+      };
+
+      try {
+        const res = await fetch('/api/ai/templates/generate', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to generate academic template.", "error");
+          return;
+        }
+
+        const tpl = await res.json();
+        currentPreviewTemplate = tpl;
+        updateTemplatePreview(tpl);
+
+        // Prepend to saved templates library
+        allAITemplates.unshift(tpl);
+        renderSavedTemplates();
+
+        showToast("Academic document generated successfully!", "success");
+      } catch (err) {
+        console.error("Error generating template:", err);
+        showToast("Network error connecting to template generator.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✨</span> Generate Academic Document';
+      }
+    }
+
+    function updateTemplatePreview(tpl) {
+      const titleEl = document.getElementById('tpl-preview-title');
+      const tagEl = document.getElementById('tpl-preview-tag');
+      const bodyEl = document.getElementById('tpl-preview-body');
+
+      if (!titleEl || !tagEl || !bodyEl || !tpl) return;
+
+      titleEl.textContent = tpl.title || 'Academic Document';
+      tagEl.textContent = `${(tpl.template_type || 'template').toUpperCase()} · ${tpl.course_code || 'GENERIC'}`;
+      tagEl.className = 'badge-pending';
+      tagEl.style.background = '#dbeafe';
+      tagEl.style.color = '#1e40af';
+      tagEl.style.borderColor = '#93c5fd';
+
+      bodyEl.textContent = tpl.content || '';
+    }
+
+    function copyTemplateToClipboard() {
+      if (!currentPreviewTemplate || !currentPreviewTemplate.content) {
+        showToast("No document generated yet to copy.", "info");
+        return;
+      }
+      navigator.clipboard.writeText(currentPreviewTemplate.content).then(() => {
+        showToast("Markdown document copied to clipboard!", "success");
+      }).catch(err => {
+        console.error("Clipboard copy failed:", err);
+        showToast("Failed to copy to clipboard.", "error");
+      });
+    }
+
+    function downloadCurrentTemplate(format) {
+      if (!currentPreviewTemplate || !currentPreviewTemplate.content) {
+        showToast("No document generated to download.", "info");
+        return;
+      }
+      const safeTitle = (currentPreviewTemplate.title || 'academic_document').replace(/[^a-zA-Z0-9_\-\s]/g, '').trim().replace(/\s+/g, '_');
+      const filename = `${safeTitle}.${format}`;
+      const blob = new Blob([currentPreviewTemplate.content], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`Downloaded ${filename}`, "info");
+    }
+
+    async function loadAITemplates() {
+      try {
+        const res = await fetch('/api/ai/templates', { headers: authHeaders() });
+        if (!res.ok) return;
+        allAITemplates = await res.json();
+
+        // If no template currently displayed in preview, show the first saved template
+        if (!currentPreviewTemplate && allAITemplates.length > 0) {
+          currentPreviewTemplate = allAITemplates[0];
+          updateTemplatePreview(currentPreviewTemplate);
+        }
+
+        renderSavedTemplates();
+      } catch (err) {
+        console.error("Error loading saved templates:", err);
+      }
+    }
+
+    function filterSavedTemplates(type) {
+      activeSavedTemplateFilter = type ? type.trim().toLowerCase() : '';
+      renderSavedTemplates();
+    }
+
+    function renderSavedTemplates() {
+      const grid = document.getElementById('saved-templates-grid');
+      if (!grid) return;
+
+      const filtered = activeSavedTemplateFilter
+        ? allAITemplates.filter(t => (t.template_type || '').toLowerCase() === activeSavedTemplateFilter)
+        : allAITemplates;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:#94a3b8; font-size:13.5px;">No saved templates found for this filter.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => {
+        const cCode = t.course_code ? `<span style="background:#e0e7ff; color:#3730a3; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:700;">${t.course_code}</span>` : '<span style="background:#f1f5f9; color:#64748b; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:700;">GENERIC</span>';
+        const typeBadge = `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:700;">${(t.template_type || '').toUpperCase()}</span>`;
+        const timeStr = formatRelativeTime(t.created_at);
+
+        return `
+          <div class="ai-saved-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <div style="display:flex; gap:6px;">${cCode}${typeBadge}</div>
+                <span style="font-size:11px; color:#94a3b8;">${timeStr}</span>
+              </div>
+              <h4 style="margin:0 0 8px 0; font-size:14px; font-weight:700; color:#1e293b; line-height:1.4;">${escapeHtml(t.title)}</h4>
+              <p style="margin:0; font-size:12px; color:#64748b; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                ${escapeHtml(t.content || '')}
+              </p>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px; padding-top:10px; border-top:1px solid #f1f5f9;">
+              <button class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="viewSavedTemplate(${t.id})">
+                <span>👁️</span> Preview
+              </button>
+              <button class="btn-secondary" style="padding:4px 10px; font-size:12px; color:#dc2626; border-color:#fca5a5;" onclick="deleteSavedTemplate(${t.id}, event)">
+                <span>🗑️</span> Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function viewSavedTemplate(templateId) {
+      const tpl = allAITemplates.find(t => t.id === templateId);
+      if (!tpl) return;
+      currentPreviewTemplate = tpl;
+      updateTemplatePreview(tpl);
+
+      const previewBox = document.getElementById('tpl-preview-body');
+      if (previewBox) {
+        previewBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      showToast("Loaded document into preview pane.", "info");
+    }
+
+    async function deleteSavedTemplate(templateId, event) {
+      if (event) event.stopPropagation();
+      if (!confirm("Are you sure you want to delete this saved template?")) return;
+
+      try {
+        const res = await fetch(`/api/ai/templates/${templateId}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Failed to delete template.", "error");
+          return;
+        }
+
+        allAITemplates = allAITemplates.filter(t => t.id !== templateId);
+        if (currentPreviewTemplate && currentPreviewTemplate.id === templateId) {
+          currentPreviewTemplate = allAITemplates.length > 0 ? allAITemplates[0] : null;
+          if (currentPreviewTemplate) updateTemplatePreview(currentPreviewTemplate);
+          else {
+            document.getElementById('tpl-preview-title').textContent = 'Document Preview';
+            document.getElementById('tpl-preview-tag').textContent = 'Ready to generate';
+            document.getElementById('tpl-preview-body').textContent = 'Select a template type on the left and click "Generate Academic Document" to view the live preview here.';
+          }
+        }
+        renderSavedTemplates();
+        showToast("Template deleted successfully.", "info");
+      } catch (err) {
+        console.error("Error deleting template:", err);
+        showToast("Network error deleting template.", "error");
       }
     }
 

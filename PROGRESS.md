@@ -98,5 +98,40 @@
   - [x] Floating toast notification utility (`showToast`)
   - [x] All 60 automated tests verified passing
 
+### FR-07: Context-Aware AI Assistant & Academic Template Generator
+- [x] Step 1 Planning approved
+- [x] Shared AI Service Layer (`app/ai_service.py`):
+  - Dual-mode architecture: calls Gemini/OpenAI API if keys configured; seamlessly falls back to offline deterministic academic generator with zero downtime
+  - Domain-rich prompt crafting with live course metrics (Danger Zone student counts, average scores, pending tasks)
+  - Multi-type template generation (`syllabus`, `notice`, `exam_guideline`, `warning_email`, `rubric`)
+- [x] Database models (`app/models.py`):
+  - `AIChatSession` (`ai_chat_sessions`): faculty_id, course_id (nullable), title, created_at, cascade-delete messages
+  - `AIChatMessage` (`ai_chat_messages`): session_id, role (user, assistant), content, created_at
+  - `GeneratedTemplate` (`generated_templates`): faculty_id, course_id (nullable), template_type, title, content, created_at
+- [x] Schemas and validation (`app/schemas.py`):
+  - `AIChatRequest`, `AIChatResponse`, `AIChatMessageOut`, `AIChatSessionOut`
+  - `TemplateGenerateRequest`, `GeneratedTemplateOut`
+- [x] Backend APIs (`app/main.py`):
+  - `GET /api/ai/sessions` (faculty-scoped session list with message counts)
+  - `GET /api/ai/sessions/{id}/messages` (chronological turn history, 403/404 isolation)
+  - `DELETE /api/ai/sessions/{id}` (session deletion with audit logging)
+  - `POST /api/ai/chat` (live course metric injection, multi-turn history, user/assistant message persistence, audit logging)
+  - `POST /api/ai/templates/generate` (metadata-enriched academic markdown generation, DB persistence, audit logging)
+  - `GET /api/ai/templates` (faculty-scoped template list with course_id and template_type filters)
+  - `DELETE /api/ai/templates/{id}` (scoped template deletion with audit logging)
+- [x] Demo seed data in `seed.py` (sample chat session with intervention dialogue, sample syllabus and warning email templates)
+- [x] Pytest suite (`test_ai_assistant_fr07.py` - 7/7 passed, 67/67 total tests passing)
+- [x] Step 2: Frontend wiring in `static/index.html` (AI Assistant & Templates tab, `#tab-ai`):
+  - [x] Sub-tab navigation (`Context-Aware AI Assistant` vs `Academic Document & Template Generator`)
+  - [x] AI Assistant Chat sidebar (session list, active highlights, turn count, + New Chat, delete session)
+  - [x] Course context selector with live status badge (`Live Context Injected` vs `General Pedagogical Mode`)
+  - [x] Quick inquiry prompt chips (Danger-Zone analysis, intervention plan, quiz & rubric ideas, active course tasks)
+  - [x] Real-time message streaming with user/assistant speech bubbles, formatted Markdown display, loading indicator
+  - [x] Academic Document & Template Generator form (type, linked course, tone, custom context)
+  - [x] Live Document Preview card with one-click Markdown clipboard copy and .md / .txt file download
+  - [x] Saved Templates Library with category filtering (`notice`, `warning_email`, `rubric`, `syllabus`, `exam_guideline`), Preview, and Delete
+  - [x] All 67 automated tests verified passing
+
+
 
 

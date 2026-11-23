@@ -12,6 +12,7 @@ from .database import Base, engine, get_db
 from . import models as m
 from . import schemas as s
 from .tracker import compute_warnings, compute_student_detail
+from . import ai_service
 from .auth import (
     hash_password,
     verify_password,
@@ -2534,6 +2535,291 @@ def delete_class_schedule(
     )
     db.commit()
     return {"message": "Class schedule deleted successfully.", "id": sched_id}
+
+
+# ============================================================================
+# FR-07: AI ASSISTANT & ACADEMIC TEMPLATES GENERATOR
+# ============================================================================
+
+def _build_course_ai_context(course: m.Course, faculty: m.User, db: Session) -> dict:
+    enrolled = db.query(m.Enrollment).filter_by(course_id=course.id).all()
+    warnings = compute_warnings(db, course.id)
+    critical_students = [w for w in warnings if w.get("level") == "critical"]
+    warning_students = [w for w in warnings if w.get("level") == "warning"]
+    safe_students = [w for w in warnings if w.get("level") in ("safe", "ok")]
+
+    marks_list = [w["average_marks_pct"] for w in warnings if w.get("average_marks_pct") is not None]
+    avg_marks = round(sum(marks_list) / len(marks_list), 1) if marks_list else 0.0
+
+    pending_tasks = db.query(m.FacultyTask).filter(
+        m.FacultyTask.course_id == course.id,
+        m.FacultyTask.status.in_(["todo", "in_progress"])
+    ).all()
+
+    return {
+        "course_id": course.id,
+        "code": course.code,
+        "name": course.name,
+        "faculty_name": faculty.name,
+        "total_enrolled": len(enrolled),
+        "critical_count": len(critical_students),
+        "warning_count": len(warning_students),
+        "safe_count": len(safe_students),
+        "avg_marks": avg_marks,
+        "critical_students": [{"name": s["name"], "code": s["student_code"]} for s in critical_students],
+        "warning_students": [{"name": s["name"], "code": s["student_code"]} for s in warning_students],
+        "pending_tasks": [{"title": t.title, "priority": t.priority, "status": t.status} for t in pending_tasks]
+    }
+
+
+def format_ai_session(sess: m.AIChatSession) -> dict:
+    return {
+        "id": sess.id,
+        "faculty_id": sess.faculty_id,
+        "course_id": sess.course_id,
+        "course_code": sess.course.code if sess.course else None,
+        "course_name": sess.course.name if sess.course else None,
+        "title": sess.title,
+        "created_at": sess.created_at,
+        "message_count": len(sess.messages) if sess.messages else 0
+    }
+
+
+def format_generated_template(tpl: m.GeneratedTemplate) -> dict:
+    return {
+        "id": tpl.id,
+        "faculty_id": tpl.faculty_id,
+        "course_id": tpl.course_id,
+        "course_code": tpl.course.code if tpl.course else None,
+        "course_name": tpl.course.name if tpl.course else None,
+        "template_type": tpl.template_type,
+        "title": tpl.title,
+        "content": tpl.content,
+        "created_at": tpl.created_at
+    }
+
+
+@app.get("/api/ai/sessions", response_model=List[s.AIChatSessionOut])
+def get_ai_sessions(
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    sessions = (
+        db.query(m.AIChatSession)
+        .filter(m.AIChatSession.faculty_id == current_user.id)
+        .order_by(m.AIChatSession.created_at.desc())
+        .all()
+    )
+    return [format_ai_session(sess) for sess in sessions]
+
+
+@app.get("/api/ai/sessions/{id}/messages", response_model=List[s.AIChatMessageOut])
+def get_ai_session_messages(
+    id: int,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    sess = db.get(m.AIChatSession, id)
+    if not sess:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="AI chat session not found.")
+    if sess.faculty_id != current_user.id and current_user.role != "dept_head":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot view another faculty member's chat session.")
+    return sess.messages
+
+
+@app.delete("/api/ai/sessions/{id}")
+def delete_ai_session(
+    id: int,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    sess = db.get(m.AIChatSession, id)
+    if not sess:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="AI chat session not found.")
+    if sess.faculty_id != current_user.id and current_user.role != "dept_head":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot delete another faculty member's chat session.")
+
+    sess_id = sess.id
+    db.delete(sess)
+    db.commit()
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="DELETE_AI_SESSION",
+        entity_type="ai_chat_session",
+        entity_id=str(sess_id),
+        details=f'{{"session_id": {sess_id}}}'
+    )
+    db.commit()
+    return {"message": "Chat session deleted successfully.", "id": sess_id}
+
+
+@app.post("/api/ai/chat", response_model=s.AIChatResponse)
+def post_ai_chat(
+    payload: s.AIChatRequest,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    # 1. Resolve or create chat session
+    if payload.session_id:
+        sess = db.get(m.AIChatSession, payload.session_id)
+        if not sess:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="AI chat session not found.")
+        if sess.faculty_id != current_user.id and current_user.role != "dept_head":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot access another faculty's chat session.")
+        if payload.course_id and not sess.course_id:
+            sess.course_id = payload.course_id
+            db.commit()
+    else:
+        title_snippet = payload.message.strip().split("\n")[0][:45]
+        if len(payload.message.strip().split("\n")[0]) > 45:
+            title_snippet += "..."
+        sess = m.AIChatSession(
+            faculty_id=current_user.id,
+            course_id=payload.course_id,
+            title=title_snippet or "New Conversation"
+        )
+        db.add(sess)
+        db.commit()
+        db.refresh(sess)
+
+    # 2. Build live course context if course is associated
+    course_context = None
+    target_course_id = payload.course_id or sess.course_id
+    if target_course_id:
+        course = db.get(m.Course, target_course_id)
+        if not course:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found.")
+        if course.faculty_id != current_user.id and current_user.role != "dept_head":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You are not assigned to this course.")
+        course_context = _build_course_ai_context(course, current_user, db)
+
+    # 3. Assemble message history
+    history = [{"role": msg.role, "content": msg.content} for msg in sess.messages]
+    history.append({"role": "user", "content": payload.message})
+
+    # 4. Generate AI response
+    assistant_reply = ai_service.generate_chat_response(history, course_context=course_context)
+
+    # 5. Persist user and assistant messages
+    user_msg = m.AIChatMessage(session_id=sess.id, role="user", content=payload.message)
+    asst_msg = m.AIChatMessage(session_id=sess.id, role="assistant", content=assistant_reply)
+    db.add(user_msg)
+    db.add(asst_msg)
+    db.commit()
+    db.refresh(user_msg)
+    db.refresh(asst_msg)
+
+    # 6. Audit logging
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="AI_CHAT_MESSAGE",
+        entity_type="ai_chat_session",
+        entity_id=str(sess.id),
+        details=f'{{"session_id": {sess.id}, "course_id": {target_course_id}}}'
+    )
+    db.commit()
+
+    return {
+        "session_id": sess.id,
+        "user_message": user_msg,
+        "assistant_message": asst_msg
+    }
+
+
+@app.post("/api/ai/templates/generate", response_model=s.GeneratedTemplateOut, status_code=status.HTTP_201_CREATED)
+def generate_academic_template(
+    payload: s.TemplateGenerateRequest,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    course_context = None
+    if payload.course_id:
+        course = db.get(m.Course, payload.course_id)
+        if not course:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found.")
+        if course.faculty_id != current_user.id and current_user.role != "dept_head":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You are not assigned to this course.")
+        course_context = _build_course_ai_context(course, current_user, db)
+
+    generated = ai_service.generate_template(
+        template_type=payload.template_type,
+        topic_or_context=payload.topic_or_context,
+        tone=payload.tone,
+        course_context=course_context
+    )
+
+    tpl = m.GeneratedTemplate(
+        faculty_id=current_user.id,
+        course_id=payload.course_id,
+        template_type=payload.template_type,
+        title=generated["title"],
+        content=generated["content"]
+    )
+    db.add(tpl)
+    db.commit()
+    db.refresh(tpl)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="GENERATE_TEMPLATE",
+        entity_type="generated_template",
+        entity_id=str(tpl.id),
+        details=f'{{"type": "{payload.template_type}", "course_id": {payload.course_id}}}'
+    )
+    db.commit()
+
+    return format_generated_template(tpl)
+
+
+@app.get("/api/ai/templates", response_model=List[s.GeneratedTemplateOut])
+def get_generated_templates(
+    course_id: Optional[int] = Query(None),
+    template_type: Optional[str] = Query(None),
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    query = db.query(m.GeneratedTemplate).filter(m.GeneratedTemplate.faculty_id == current_user.id)
+    if course_id is not None:
+        query = query.filter(m.GeneratedTemplate.course_id == course_id)
+    if template_type:
+        query = query.filter(m.GeneratedTemplate.template_type == template_type.strip().lower())
+
+    templates = query.order_by(m.GeneratedTemplate.created_at.desc()).all()
+    return [format_generated_template(t) for t in templates]
+
+
+@app.delete("/api/ai/templates/{id}")
+def delete_generated_template(
+    id: int,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db)
+):
+    tpl = db.get(m.GeneratedTemplate, id)
+    if not tpl:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Template not found.")
+    if tpl.faculty_id != current_user.id and current_user.role != "dept_head":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: You cannot delete another faculty's template.")
+
+    tpl_id = tpl.id
+    db.delete(tpl)
+    db.commit()
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action="DELETE_TEMPLATE",
+        entity_type="generated_template",
+        entity_id=str(tpl_id),
+        details=f'{{"template_id": {tpl_id}}}'
+    )
+    db.commit()
+
+    return {"message": "Template deleted successfully.", "id": tpl_id}
+
 
 
 

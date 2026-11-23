@@ -711,5 +711,93 @@ class ClassScheduleOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+# ============================================================================
+# FR-07: AI ASSISTANT & ACADEMIC TEMPLATES SCHEMAS
+# ============================================================================
+
+class AIChatMessageOut(BaseModel):
+    id: int
+    session_id: int
+    role: str
+    content: str
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AIChatSessionOut(BaseModel):
+    id: int
+    faculty_id: int
+    course_id: Optional[int] = None
+    course_code: Optional[str] = None
+    course_name: Optional[str] = None
+    title: str
+    created_at: datetime.datetime
+    message_count: int = 0
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AIChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, description="Faculty user prompt")
+    session_id: Optional[int] = Field(default=None, description="Existing chat session ID")
+    course_id: Optional[int] = Field(default=None, description="Optional target course ID for live context")
+
+    @field_validator("message")
+    @classmethod
+    def validate_message(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Chat message cannot be empty.")
+        return cleaned
+
+
+class AIChatResponse(BaseModel):
+    session_id: int
+    user_message: AIChatMessageOut
+    assistant_message: AIChatMessageOut
+
+
+class TemplateGenerateRequest(BaseModel):
+    template_type: str = Field(..., description="syllabus, notice, exam_guideline, warning_email, rubric")
+    course_id: Optional[int] = Field(default=None, description="Optional linked course ID")
+    topic_or_context: Optional[str] = Field(default=None, description="Specific topic, subject, or context")
+    tone: Optional[str] = Field(default="formal", description="Tone: formal, supportive, firm")
+
+    @field_validator("template_type")
+    @classmethod
+    def validate_template_type(cls, v: str) -> str:
+        allowed = {"syllabus", "notice", "exam_guideline", "warning_email", "rubric"}
+        cleaned = v.strip().lower()
+        if cleaned not in allowed:
+            raise ValueError(f"Template type must be one of: {', '.join(sorted(allowed))}")
+        return cleaned
+
+    @field_validator("tone")
+    @classmethod
+    def validate_tone(cls, v: Optional[str]) -> str:
+        if not v:
+            return "formal"
+        allowed = {"formal", "supportive", "firm"}
+        cleaned = v.strip().lower()
+        if cleaned not in allowed:
+            return "formal"
+        return cleaned
+
+
+class GeneratedTemplateOut(BaseModel):
+    id: int
+    faculty_id: int
+    course_id: Optional[int] = None
+    course_code: Optional[str] = None
+    course_name: Optional[str] = None
+    template_type: str
+    title: str
+    content: str
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 
 

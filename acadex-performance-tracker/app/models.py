@@ -14,6 +14,8 @@ class User(Base):
     courses = relationship("Course", back_populates="faculty")
     notifications = relationship("Notification", back_populates="user", cascade="all, delete-orphan")
     audit_logs = relationship("AuditLog", back_populates="user")
+    ai_chat_sessions = relationship("AIChatSession", back_populates="faculty", foreign_keys="[AIChatSession.faculty_id]", cascade="all, delete-orphan")
+    generated_templates = relationship("GeneratedTemplate", back_populates="faculty", foreign_keys="[GeneratedTemplate.faculty_id]", cascade="all, delete-orphan")
 
 class Course(Base):
     __tablename__ = "courses"
@@ -29,6 +31,8 @@ class Course(Base):
     assessment_items = relationship("AssessmentItem", back_populates="course", cascade="all, delete-orphan")
     marks_history = relationship("MarksHistory", back_populates="course", cascade="all, delete-orphan")
     change_requests = relationship("MarkChangeRequest", back_populates="course", cascade="all, delete-orphan")
+    ai_chat_sessions = relationship("AIChatSession", back_populates="course", cascade="all, delete-orphan")
+    generated_templates = relationship("GeneratedTemplate", back_populates="course", cascade="all, delete-orphan")
 
 class DangerZoneRule(Base):
     __tablename__ = "danger_zone_rules"
@@ -239,6 +243,41 @@ class ClassSchedule(Base):
 
     faculty = relationship("User", foreign_keys=[faculty_id])
     course = relationship("Course")
+
+class AIChatSession(Base):
+    __tablename__ = "ai_chat_sessions"
+    id = Column(Integer, primary_key=True)
+    faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=True, index=True)
+    title = Column(String, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    faculty = relationship("User", back_populates="ai_chat_sessions", foreign_keys=[faculty_id])
+    course = relationship("Course", back_populates="ai_chat_sessions")
+    messages = relationship("AIChatMessage", back_populates="session", cascade="all, delete-orphan", order_by="AIChatMessage.created_at")
+
+class AIChatMessage(Base):
+    __tablename__ = "ai_chat_messages"
+    id = Column(Integer, primary_key=True)
+    session_id = Column(Integer, ForeignKey("ai_chat_sessions.id"), nullable=False, index=True)
+    role = Column(String, nullable=False)  # user, assistant
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    session = relationship("AIChatSession", back_populates="messages")
+
+class GeneratedTemplate(Base):
+    __tablename__ = "generated_templates"
+    id = Column(Integer, primary_key=True)
+    faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=True, index=True)
+    template_type = Column(String, nullable=False)  # syllabus, notice, exam_guideline, warning_email, rubric
+    title = Column(String, nullable=False)
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    faculty = relationship("User", back_populates="generated_templates", foreign_keys=[faculty_id])
+    course = relationship("Course", back_populates="generated_templates")
 
 
 

@@ -446,6 +446,49 @@ def seed_database(verbose=True):
         )
     ]
     db.add_all(sample_schedules)
+    db.flush()
+
+    # 13. Create Demo AI Chat Sessions & Messages (FR-07)
+    sample_chat_session = m.AIChatSession(
+        faculty_id=demo_faculty.id,
+        course_id=course_se331.id,
+        title="SE 331 Danger Zone Student Intervention"
+    )
+    db.add(sample_chat_session)
+    db.flush()
+
+    sample_chat_messages = [
+        m.AIChatMessage(
+            session_id=sample_chat_session.id,
+            role="user",
+            content="Which students in SE 331 are currently in the Critical danger zone and need urgent counselling?"
+        ),
+        m.AIChatMessage(
+            session_id=sample_chat_session.id,
+            role="assistant",
+            content="### Academic Performance & Risk Assessment: SE 331 (Design Patterns)\n\nBased on continuous evaluation metrics, 2 students have triggered multiple risk thresholds:\n\n- **Tanvir Rahman** (`201-15-1101`): Quiz score 6.0/15, Attendance 58% (below 60% requirement).\n- **Farhan Ahmed** (`201-15-1105`): Midterm score 11.5/30, 2 missed quizzes.\n\n**Immediate Recommendations:**\n1. Schedule 1-on-1 counselling slots during your Tuesday routine.\n2. Issue a formal Academic Performance Warning email via the Templates tab.\n3. Highlight that achieving 40% aggregate in Final-Term is still reachable."
+        )
+    ]
+    db.add_all(sample_chat_messages)
+
+    # 14. Create Demo Generated Templates (FR-07)
+    sample_templates = [
+        m.GeneratedTemplate(
+            faculty_id=demo_faculty.id,
+            course_id=course_se331.id,
+            template_type="syllabus",
+            title="Course Syllabus: SE 331 - Design Patterns",
+            content="# SE 331: Design Patterns\n**Department of Software Engineering**\n**Instructor:** Dr. Kamrul Hasan\n\n---\n\n## 1. Course Overview\nThis course introduces foundational object-oriented design patterns including Creational, Structural, and Behavioral patterns.\n\n## 2. Assessment Plan\n- Quizzes (Best 3/4): 15%\n- Midterm Exam: 30%\n- Project & Presentation: 8%\n- Class Attendance: 7%\n- Final-Term Exam: 40%\n**Total: 100%**"
+        ),
+        m.GeneratedTemplate(
+            faculty_id=demo_faculty.id,
+            course_id=course_se331.id,
+            template_type="warning_email",
+            title="Academic Advisory: Performance Intervention - SE 331",
+            content="**Subject:** Academic Performance Advisory - SE 331\n**From:** Dr. Kamrul Hasan <faculty@diu.edu.bd>\n\n---\n\nDear Student,\n\nOur continuous assessment records indicate that your current quiz marks and attendance have entered the Danger Zone for SE 331.\n\nPlease schedule an appointment through Acadex Counselling hours immediately to discuss recovery steps before the Final-Term."
+        )
+    ]
+    db.add_all(sample_templates)
 
     db.commit()
     if verbose:
