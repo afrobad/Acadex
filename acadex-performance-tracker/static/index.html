@@ -4,121 +4,317 @@
   <meta charset="utf-8">
   <title>Acadex · Performance Tracker</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <!-- Chart.js loaded from cdnjs (pinned version 4.4.1) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-sidebar-start: #0f172a;
+      --bg-sidebar-end: #1e1b4b;
+      --border-subtle: #e2e8f0;
+      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      --shadow-card-hover: 0 10px 28px -4px rgba(15, 23, 42, 0.09);
+      --accent-primary: #4f46e5;
+      --accent-primary-hover: #4338ca;
+      --accent-secondary: #0d9488;
+      --accent-secondary-hover: #0f766e;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --sidebar-width: 250px;
+      --topbar-height: 64px;
+    }
+
     * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       margin: 0;
-      background: #f4f6fb;
-      color: #1c2333;
-      min-width: 900px;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Header Bar */
-    header {
-      background: #1d3a8a;
-      color: #fff;
-      padding: 14px 24px;
+    h1, h2, h3, h4, .card b, .sidebar-brand-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* ============================================================ */
+    /* APP SHELL: FIXED LEFT SIDEBAR + STICKY TOPBAR                */
+    /* ============================================================ */
+    .app-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--bg-sidebar-start) 0%, var(--bg-sidebar-end) 100%);
+      color: #f8fafc;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      flex-direction: column;
+      z-index: 200;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    header h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
-    .header-user { display: flex; align-items: center; gap: 14px; font-size: 13px; }
-    .user-pill { background: rgba(255,255,255,0.18); padding: 6px 14px; border-radius: 99px; font-weight: 500; }
-    .btn-logout { background: #fff; color: #1d3a8a; border: none; padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
-    .btn-logout:hover { background: #e0e7ff; }
 
-    /* Top Navigation Tabs & Shared Course Bar */
-    .top-nav-bar {
-      background: #fff;
-      border-bottom: 1px solid #e2e8f0;
+    .sidebar-brand {
+      padding: 20px 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .sidebar-logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+      flex-shrink: 0;
+    }
+    .sidebar-brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .sidebar-brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .sidebar-brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .sidebar-close-btn {
+      display: none;
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #cbd5e1;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 24px;
+    }
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sidebar-group-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      padding: 12px 12px 4px;
+      user-select: none;
+    }
+    .sidebar-group-label:first-child {
+      padding-top: 4px;
+    }
+
+    .nav-tab {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      border-radius: 8px;
+      text-align: left;
+    }
+    .nav-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .nav-tab.active {
+      color: #ffffff;
+      background: linear-gradient(90deg, rgba(79, 70, 229, 0.28) 0%, rgba(13, 148, 136, 0.12) 100%);
+      border-left-color: #6366f1;
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.25);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 190;
+    }
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    .app-main-shell {
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Sticky Top Header Bar */
+    header.app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-height);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
       padding: 0 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: nowrap;
       gap: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-      position: sticky;
-      top: 0;
-      z-index: 100;
     }
-    .nav-tabs {
+
+    .topbar-left {
       display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: thin;
-      white-space: nowrap;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
       flex: 1;
     }
-    .nav-tabs::-webkit-scrollbar {
-      height: 4px;
-    }
-    .nav-tabs::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-    .nav-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 3px solid transparent;
-      padding: 15px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      color: #64748b;
+
+    .mobile-menu-btn {
+      display: none;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
       cursor: pointer;
-      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: all 0.2s;
+      justify-content: center;
+      font-size: 18px;
+      padding: 0;
+      flex-shrink: 0;
     }
-    .nav-tab:hover {
-      color: #1d3a8a;
-      background: #f8fafc;
+    .mobile-menu-btn:hover {
+      background: #f1f5f9;
     }
-    .nav-tab.active {
-      color: #1d3a8a;
-      border-bottom-color: #1d3a8a;
-      background: #fff;
-    }
+
     .global-course-bar {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 0;
+      min-width: 0;
     }
     .global-course-bar label {
       margin-bottom: 0;
-      font-size: 12px;
-      color: #475569;
+      font-size: 11px;
+      color: var(--text-muted);
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
     }
     .global-course-bar select {
       font-weight: 600;
-      color: #1d3a8a;
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 7px 14px;
-      min-width: 260px;
+      color: var(--text-primary);
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 12px;
+      min-width: 210px;
+      max-width: 320px;
       font-size: 13px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
     .global-course-bar select:focus {
       outline: none;
-      border-color: #1d3a8a;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .user-pill {
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .btn-logout {
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-logout:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
     }
 
     /* Main Container for Tab Contents */
     main.tab-content-container {
+      width: 100%;
       max-width: 1440px;
-      margin: 20px auto;
-      padding: 0 24px;
+      margin: 24px auto;
+      padding: 0 28px 36px;
     }
 
     .tab-pane {
@@ -148,13 +344,40 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-    label { font-size: 12px; display: block; color: #475569; margin-bottom: 4px; font-weight: 600; }
-    input, select, button { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-family: inherit; }
-    input:focus, select:focus { outline: none; border-color: #1d3a8a; box-shadow: 0 0 0 2px rgba(29,58,138,0.1); }
-    button.primary-btn { background: #1d3a8a; color: #fff; border: none; cursor: pointer; font-weight: 600; padding: 9px 16px; border-radius: 6px; transition: background 0.15s; }
-    button.primary-btn:hover { background: #162d6b; }
-    button.secondary-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; cursor: pointer; font-weight: 600; padding: 9px 16px; border-radius: 6px; }
-    button.secondary-btn:hover { background: #e2e8f0; }
+    label { font-size: 12px; display: block; color: var(--text-secondary); margin-bottom: 5px; font-weight: 600; }
+    input, select, button { padding: 9px 12px; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 13px; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+    button.primary-btn {
+      background: var(--accent-primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25);
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    button.primary-btn:hover {
+      background: var(--accent-primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+    button.secondary-btn {
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px;
+      transition: all 0.18s ease;
+    }
+    button.secondary-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: var(--text-primary);
+    }
 
     .field-error {
       color: #b00020;
@@ -167,20 +390,20 @@
       background: #fff5f5;
     }
     .alert-success {
-      background: #dff5e3;
-      color: #176b2c;
-      border: 1px solid #c3e6cb;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
       padding: 10px 14px;
-      border-radius: 6px;
+      border-radius: 10px;
       font-size: 13px;
       margin-bottom: 14px;
     }
     .alert-error {
-      background: #fde2e2;
-      color: #b00020;
-      border: 1px solid #f9bcbc;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
       padding: 10px 14px;
-      border-radius: 6px;
+      border-radius: 10px;
       font-size: 13px;
       margin-bottom: 14px;
     }
@@ -189,7 +412,7 @@
     .overview-layout {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
     .bar {
@@ -197,37 +420,73 @@
       gap: 16px;
       flex-wrap: wrap;
       align-items: end;
-      background: #fff;
+      background: var(--bg-surface);
       padding: 16px 20px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
     }
     .search-bar {
       display: flex;
       gap: 10px;
       align-items: center;
-      background: #fff;
+      background: var(--bg-surface);
       padding: 14px 20px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
     }
     
-    .cards { display: flex; gap: 14px; }
-    .card { flex: 1; background: #fff; padding: 16px; border-radius: 10px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
-    .card b { font-size: 32px; display: block; margin-bottom: 4px; font-weight: 700; }
-    .card.crit b { color: #b00020; }
-    .card.warn b { color: #b45309; }
-    .card.ok b { color: #15803d; }
+    /* KPI Summary Cards with Subtle Gradient Top Accents */
+    .cards { display: flex; gap: 16px; flex-wrap: wrap; }
+    .card {
+      flex: 1 1 180px;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-surface);
+      padding: 20px 18px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+    }
+    .card b {
+      font-size: 34px;
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+    .card.crit::before { background: linear-gradient(90deg, #ef4444, #f43f5e); }
+    .card.crit b { color: #dc2626; }
+    .card.warn::before { background: linear-gradient(90deg, #f59e0b, #fb923c); }
+    .card.warn b { color: #d97706; }
+    .card.ok::before { background: linear-gradient(90deg, #0d9488, #10b981); }
+    .card.ok b { color: #0d9488; }
 
     /* Assessment Plan Card Styles */
     .assessment-plan-card {
-      background: #fff;
-      padding: 18px 22px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      border: 1px solid #e2e8f0;
+      background: var(--bg-surface);
+      padding: 20px 22px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
     }
     .plan-chip-grid {
       display: grid;
@@ -237,22 +496,28 @@
     }
     .plan-chip {
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
       padding: 12px 10px;
       text-align: center;
+      transition: border-color 0.15s ease;
+    }
+    .plan-chip:hover {
+      border-color: #c7d2fe;
     }
     .plan-chip-title {
       font-size: 11px;
       text-transform: uppercase;
       font-weight: 700;
-      color: #64748b;
+      color: var(--text-muted);
       margin-bottom: 4px;
+      letter-spacing: 0.04em;
     }
     .plan-chip-val {
       font-size: 20px;
       font-weight: 700;
-      color: #1d3a8a;
+      color: var(--accent-primary);
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
     .plan-chip-sub {
       font-size: 10px;
@@ -260,21 +525,22 @@
       margin-top: 2px;
     }
     .badge-pending {
-      color: #64748b;
+      color: #475569;
       background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      padding: 3px 8px;
-      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      padding: 3px 10px;
+      border-radius: 9999px;
       font-size: 11px;
       font-weight: 600;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
     }
     .cell-low {
-      color: #b00020;
+      color: #dc2626;
       font-weight: 700;
     }
     .cell-ok {
-      color: #1e293b;
+      color: var(--text-primary);
       font-weight: 600;
     }
 
@@ -282,30 +548,31 @@
     .charts-row {
       display: grid;
       grid-template-columns: 1fr 2fr;
-      gap: 16px;
+      gap: 18px;
     }
     .chart-box {
-      background: #fff;
-      padding: 18px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      border: 1px solid #e2e8f0;
+      background: var(--bg-surface);
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
     }
     .chart-title {
       font-size: 14px;
       font-weight: 700;
-      color: #1d3a8a;
+      color: var(--text-primary);
       margin: 0 0 12px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
     .chart-hint {
       font-size: 11px;
-      font-weight: normal;
-      color: #64748b;
+      font-weight: 500;
+      color: var(--text-muted);
     }
     .ranking-scroll-container {
       position: relative;
@@ -314,61 +581,84 @@
       overflow-y: auto;
       overflow-x: hidden;
       border: 1px solid #f1f5f9;
-      border-radius: 6px;
+      border-radius: 10px;
       background: #fafbfc;
     }
 
     /* Table Container */
     .table-container {
-      overflow-x: auto;
-      background: #fff;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      border: 1px solid #e2e8f0;
+      overflow: auto;
+      max-height: 620px;
+      background: var(--bg-surface);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
     }
     table {
       width: 100%;
       min-width: 980px;
-      border-collapse: collapse;
-      background: #fff;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--bg-surface);
     }
     th, td {
-      padding: 11px 14px;
+      padding: 12px 14px;
       text-align: left;
       border-bottom: 1px solid #f1f5f9;
       font-size: 13px;
     }
     th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
       background: #f8fafc;
-      font-weight: 600;
-      color: #334155;
+      font-weight: 700;
+      color: var(--text-secondary);
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-subtle);
     }
-    tbody tr.clickable-row { cursor: pointer; transition: background 0.15s; }
-    tbody tr.clickable-row:hover { background: #f0f4ff; }
+    tbody tr:nth-child(even) {
+      background: #fafbfd;
+    }
+    tbody tr:hover {
+      background: #eef2ff;
+    }
+    tbody tr.clickable-row { cursor: pointer; transition: background 0.14s ease; }
+    tbody tr.clickable-row:hover { background: #e0e7ff; }
 
-    .badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
-    .critical { background: #fde2e2; color: #b00020; }
-    .warning { background: #fff1d6; color: #8a5a00; }
-    .ok, .safe { background: #dff5e3; color: #176b2c; }
-    .badge.danger-pill { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; font-size: 11px; padding: 2px 7px; border-radius: 99px; font-weight: 700; white-space: nowrap; display: inline-block; }
-    .badge.safe-pill { background: #dcfce7; color: #15803d; border: 1px solid #86efac; font-size: 11px; padding: 2px 7px; border-radius: 99px; font-weight: 700; white-space: nowrap; display: inline-block; }
+    /* Pill-Shaped Status Badges */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid transparent;
+    }
+    .critical { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .warning { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .ok, .safe { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .badge.danger-pill { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; font-size: 11px; padding: 3px 9px; border-radius: 9999px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; }
+    .badge.safe-pill { background: #ecfdf5; color: #047857; border: 1px solid #86efac; font-size: 11px; padding: 3px 9px; border-radius: 9999px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; }
 
     /* Focus Lists */
     .two-lists-container {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 18px;
       margin-bottom: 4px;
     }
     .focus-list-card {
-      background: #fff;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-      padding: 16px 18px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      background: var(--bg-surface);
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
     }
@@ -376,8 +666,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px solid #f1f5f9;
     }
     .focus-list-items {
@@ -385,21 +675,23 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
     .focus-student-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 12px;
-      border-radius: 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
       border: 1px solid #f1f5f9;
       background: #fafbfc;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.15s ease;
     }
     .focus-student-item:hover {
-      background: #f0f4ff;
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
       border-color: #cbd5e1;
     }
     .focus-student-item.crit:hover {
@@ -617,7 +909,9 @@
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.45);
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -625,32 +919,43 @@
       z-index: 999;
     }
     .modal-card {
-      background: #fff;
-      border-radius: 12px;
+      background: var(--bg-surface);
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
       max-width: 820px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
-      padding: 24px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      padding: 24px 28px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
     }
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid #f1f5f9;
       padding-bottom: 14px;
       margin-bottom: 16px;
     }
     .modal-close {
-      background: transparent;
-      border: none;
-      font-size: 24px;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
       line-height: 1;
       cursor: pointer;
-      color: #666;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
     }
-    .modal-close:hover { color: #000; }
+    .modal-close:hover {
+      background: #f1f5f9;
+      color: var(--text-primary);
+    }
     
     .comp-grid {
       display: grid;
@@ -660,19 +965,19 @@
     }
     .comp-card {
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px 8px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 8px;
       text-align: center;
     }
     .comp-card.low {
-      background: #fff5f5;
-      border: 2px solid #b00020;
-      color: #b00020;
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      color: #b91c1c;
     }
-    .comp-card .comp-title { font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748b; margin-bottom: 4px; }
-    .comp-card.low .comp-title { color: #b00020; }
-    .comp-card .comp-val { font-size: 18px; font-weight: 700; }
+    .comp-card .comp-title { font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .comp-card.low .comp-title { color: #b91c1c; }
+    .comp-card .comp-val { font-size: 18px; font-weight: 700; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
     .comp-card .comp-tag { font-size: 11px; margin-top: 4px; font-weight: 600; }
 
     .detail-table {
@@ -682,10 +987,10 @@
       font-size: 13px;
     }
     .detail-table th, .detail-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid #eee;
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
     }
-    .detail-table th { background: #f8fafc; font-size: 12px; }
+    .detail-table th { background: #f8fafc; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
 
     /* Responsive Breakpoints */
     @media (max-width: 1080px) {
@@ -706,25 +1011,65 @@
       }
     }
 
+    @media (max-width: 1024px) {
+      .app-sidebar {
+        transform: translateX(-100%);
+      }
+      .app-sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-close-btn {
+        display: flex;
+      }
+      .app-main-shell {
+        margin-left: 0;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header.app-topbar {
+        padding: 0 14px;
+      }
+      .global-course-bar label {
+        display: none;
+      }
+      .global-course-bar select {
+        min-width: 140px;
+        max-width: 190px;
+      }
+      main.tab-content-container {
+        padding: 0 14px 28px;
+        margin: 16px auto;
+      }
+      .user-pill {
+        display: none;
+      }
+    }
+
     /* Notifications Bell & Dropdown */
     .notif-wrapper {
       position: relative;
     }
     .notif-bell-btn {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 99px;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 7px 12px;
+      border-radius: 9999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-size: 14px;
-      transition: background 0.15s;
+      transition: all 0.15s ease;
     }
     .notif-bell-btn:hover {
-      background: rgba(255, 255, 255, 0.28);
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: var(--accent-primary);
     }
     .notif-badge {
       background: #ef4444;
@@ -835,29 +1180,30 @@
 
     /* Module Hero Card Styles for Navigation Shell */
     .module-hero-card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 22px 24px;
       margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      box-shadow: var(--shadow-card);
     }
     .module-hero-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
       gap: 12px;
     }
     .module-hero-title {
       font-size: 20px;
       font-weight: 700;
-      color: #1d3a8a;
+      color: var(--text-primary);
       display: flex;
       align-items: center;
       gap: 10px;
       margin: 0;
+      letter-spacing: -0.02em;
     }
     .module-hero-desc {
       font-size: 14px;
@@ -1139,9 +1485,10 @@
       color: #1e293b;
     }
     .subtab-btn.active {
-      background: #1d3a8a;
+      background: var(--accent-primary);
       color: #ffffff;
-      border-color: #1d3a8a;
+      border-color: var(--accent-primary);
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
     }
     .req-filter-select {
       padding: 6px 10px;
@@ -1938,75 +2285,103 @@
   </style>
 </head>
 <body>
-  <!-- Header -->
-  <header>
-    <h2><span>🎓</span> Acadex · Academic Hub</h2>
-    <div class="header-user" id="header-user">
-      <!-- Notification Bell -->
-      <div class="notif-wrapper">
-        <button id="notif-btn" class="notif-bell-btn" onclick="toggleNotifications(event)" title="Notifications" aria-label="Notifications">
-          <span>🔔</span>
-          <span id="notif-badge" class="notif-badge" style="display: none;">0</span>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- Fixed Left Sidebar -->
+  <aside class="app-sidebar" id="app-sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo-mark">🎓</div>
+      <div class="sidebar-brand-text">
+        <h2 class="sidebar-brand-title">Acadex</h2>
+        <span class="sidebar-brand-sub">Academic Hub</span>
+      </div>
+      <button type="button" class="sidebar-close-btn" onclick="toggleSidebar(false)" aria-label="Close navigation">✕</button>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="nav-tabs" id="main-nav-tabs">
+        <div class="sidebar-group-label">Analytics</div>
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
+          <span>📊</span> Overview
         </button>
-        <div id="notif-dropdown" class="notif-dropdown" style="display: none;">
-          <div class="notif-dropdown-header">
-            <span style="font-weight: 700; font-size: 13px; color: #1e293b;">Notifications</span>
-            <button class="notif-action-btn" onclick="markAllRead(event)">Mark all read</button>
-          </div>
-          <div id="notif-items" class="notif-items">
-            <div class="notif-empty">Loading notifications...</div>
-          </div>
+
+        <div class="sidebar-group-label">Academics</div>
+        <button class="nav-tab" data-tab="marks" onclick="switchTab('marks')">
+          <span>📝</span> Marks Entry
+        </button>
+        <button class="nav-tab" data-tab="assessments" onclick="switchTab('assessments')">
+          <span>📈</span> Marks & Assessments
+        </button>
+        <button class="nav-tab" data-tab="setup" onclick="switchTab('setup')">
+          <span>⚙️</span> Course Setup
+        </button>
+        <button class="nav-tab" data-tab="registration" onclick="switchTab('registration')">
+          <span>🎓</span> Course Registration
+        </button>
+        <button class="nav-tab" data-tab="upload" onclick="switchTab('upload')">
+          <span>📤</span> Upload Sheet
+        </button>
+
+        <div class="sidebar-group-label">Advising & Workflow</div>
+        <button class="nav-tab" data-tab="requests" onclick="switchTab('requests')">
+          <span>💬</span> Requests & Counselling
+        </button>
+        <button class="nav-tab" data-tab="tasks" onclick="switchTab('tasks')">
+          <span>📅</span> Tasks & Schedule
+        </button>
+
+        <div class="sidebar-group-label">Intelligence & Records</div>
+        <button class="nav-tab" data-tab="ai" onclick="switchTab('ai')">
+          <span>🤖</span> AI Assistant & Templates
+        </button>
+        <button class="nav-tab" data-tab="recommendations" onclick="switchTab('recommendations')">
+          <span>📜</span> Recommendation Letters
+        </button>
+        <button class="nav-tab" data-tab="audit" onclick="switchTab('audit')">
+          <span>🛡️</span> Audit Logs
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Shell -->
+  <div class="app-main-shell">
+    <!-- Sticky Top Header Bar -->
+    <header class="app-topbar">
+      <div class="topbar-left">
+        <button type="button" id="mobile-sidebar-toggle" class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Toggle navigation">☰</button>
+        <div class="global-course-bar">
+          <label for="course">Selected Course:</label>
+          <select id="course"></select>
         </div>
       </div>
 
-      <span class="user-pill" id="user-display">Loading...</span>
-      <button class="btn-logout" onclick="logout()">Sign Out</button>
-    </div>
-  </header>
+      <div class="header-user" id="header-user">
+        <!-- Notification Bell -->
+        <div class="notif-wrapper">
+          <button id="notif-btn" class="notif-bell-btn" onclick="toggleNotifications(event)" title="Notifications" aria-label="Notifications">
+            <span>🔔</span>
+            <span id="notif-badge" class="notif-badge" style="display: none;">0</span>
+          </button>
+          <div id="notif-dropdown" class="notif-dropdown" style="display: none;">
+            <div class="notif-dropdown-header">
+              <span style="font-weight: 700; font-size: 13px; color: #0f172a;">Notifications</span>
+              <button class="notif-action-btn" onclick="markAllRead(event)">Mark all read</button>
+            </div>
+            <div id="notif-items" class="notif-items">
+              <div class="notif-empty">Loading notifications...</div>
+            </div>
+          </div>
+        </div>
 
-  <!-- Top Navigation & Shared Course Bar -->
-  <div class="top-nav-bar">
-    <div class="nav-tabs" id="main-nav-tabs">
-      <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
-        <span>📊</span> Overview
-      </button>
-      <button class="nav-tab" data-tab="marks" onclick="switchTab('marks')">
-        <span>📝</span> Marks Entry
-      </button>
-      <button class="nav-tab" data-tab="assessments" onclick="switchTab('assessments')">
-        <span>📈</span> Marks & Assessments
-      </button>
-      <button class="nav-tab" data-tab="setup" onclick="switchTab('setup')">
-        <span>⚙️</span> Course Setup
-      </button>
-      <button class="nav-tab" data-tab="upload" onclick="switchTab('upload')">
-        <span>📤</span> Upload Sheet
-      </button>
-      <button class="nav-tab" data-tab="requests" onclick="switchTab('requests')">
-        <span>💬</span> Requests & Counselling
-      </button>
-      <button class="nav-tab" data-tab="tasks" onclick="switchTab('tasks')">
-        <span>📅</span> Tasks & Schedule
-      </button>
-      <button class="nav-tab" data-tab="ai" onclick="switchTab('ai')">
-        <span>🤖</span> AI Assistant & Templates
-      </button>
-      <button class="nav-tab" data-tab="recommendations" onclick="switchTab('recommendations')">
-        <span>📜</span> Recommendation Letters
-      </button>
-      <button class="nav-tab" data-tab="audit" onclick="switchTab('audit')">
-        <span>🛡️</span> Audit Logs
-      </button>
-    </div>
+        <span class="user-pill" id="user-display">Loading...</span>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
 
-    <div class="global-course-bar">
-      <label for="course">Selected Course:</label>
-      <select id="course"></select>
-    </div>
-  </div>
-
-  <!-- Main Content Area -->
-  <main class="tab-content-container">
+    <!-- Main Content Area -->
+    <main class="tab-content-container">
     <!-- Global Error Banner -->
     <div id="init-error-banner" class="alert-error" style="display:none; margin-bottom: 16px;"></div>
 
@@ -2228,22 +2603,22 @@
           <div>
             <h3 style="margin:0 0 6px 0; color:#1d3a8a; font-size:18px;">📤 Bulk Grade Sheet Upload</h3>
             <p style="margin:0; font-size:13px; color:#64748b;">
-              Upload spreadsheet files (.csv, .xlsx) to import student marks and attendance records in bulk.
+              Upload spreadsheet files (.csv, .xlsx) to import student marks and attendance records in bulk with in-memory validation preview.
             </p>
           </div>
-          <span style="background:#fef3c7; color:#92400e; font-weight:700; padding:5px 12px; border-radius:99px; font-size:12px;">
-            Feature In Progress · File Parser
+          <span style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; font-weight:700; padding:5px 12px; border-radius:99px; font-size:12px;">
+            Active · In-Memory Preview
           </span>
         </div>
 
         <!-- Drag & Drop Zone -->
-        <div class="upload-dropzone" onclick="alert('File upload parser will be configured next.')">
+        <div class="upload-dropzone" onclick="triggerTabUpload()" ondragover="event.preventDefault(); this.style.borderColor='#1d3a8a';" ondragleave="this.style.borderColor='#cbd5e1';" ondrop="handleTabUploadDrop(event)" style="cursor:pointer; border:2px dashed #cbd5e1; border-radius:10px; padding:32px 20px; text-align:center; background:#fafafa; transition:border-color 0.2s;">
           <div style="font-size:40px; margin-bottom:8px;">📁</div>
           <h4 style="margin:0 0 6px 0; font-size:16px; color:#1d3a8a;">Drag & Drop Your Spreadsheet Here</h4>
           <p style="margin:0 0 14px 0; font-size:13px; color:#64748b;">
             Supports Excel (.xlsx, .xls) and Comma-Separated Values (.csv) up to 15MB
           </p>
-          <button type="button" class="primary-btn" style="padding:8px 18px;">Browse Computer Files</button>
+          <button type="button" class="primary-btn" style="padding:8px 18px;" onclick="event.stopPropagation(); triggerTabUpload();">Browse Computer Files</button>
         </div>
 
         <!-- Instructions & Template Download -->
@@ -2266,7 +2641,7 @@
                 Download our pre-formatted spreadsheet template with DIU course columns.
               </p>
             </div>
-            <button type="button" class="secondary-btn" style="width:100%;" onclick="alert('Sample template download will be provided in next step.')">
+            <button type="button" class="secondary-btn" style="width:100%;" onclick="exportMarks('csv')">
               📥 Download CSV Template
             </button>
           </div>
@@ -2540,6 +2915,59 @@
             <button type="submit" class="primary-btn" id="btn-save-rules" style="background:#b91c1c; padding:10px 24px;">Save Danger Zone Rules</button>
           </form>
         </div>
+
+        <!-- 6. Manage Course Prerequisites Card (FR-02) -->
+        <div class="setup-card full-width" id="setup-prerequisites-card">
+          <div class="setup-card-title">
+            <span>🔗 Manage Course Prerequisites</span>
+            <span id="setup-prereqs-course-code" style="background:#e0e7ff; color:#1d4ed8; font-size:12px; font-weight:700; padding:2px 10px; border-radius:99px;">SE 331</span>
+          </div>
+          <div class="setup-card-subtitle">
+            Link prerequisite courses that students must pass (minimum 40% standing) before self-registering for this course.
+          </div>
+
+          <div id="prereq-success-msg" class="alert-success" style="display:none;"></div>
+          <div id="prereq-error-msg" class="alert-error" style="display:none;"></div>
+
+          <div id="prereq-linked-list" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <span style="font-size:13px; color:#64748b;">Loading prerequisites...</span>
+          </div>
+
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <select id="prereq-course-select" style="flex:1; min-width:220px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+              <option value="">Select a prerequisite course...</option>
+            </select>
+            <button type="button" class="primary-btn" id="btn-add-prereq" onclick="addCoursePrerequisite()">+ Link Prerequisite</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB: COURSE REGISTRATION (FR-02)           -->
+    <!-- ========================================== -->
+    <div class="tab-pane" id="tab-registration">
+      <div class="fr04-toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <div>
+          <h3 style="margin:0 0 4px 0; color:#1d3a8a; font-size:18px;">🎓 Course Registration & Catalog</h3>
+          <p style="margin:0; font-size:13px; color:#64748b;">
+            Browse available courses, inspect credit hours and prerequisite requirements, and self-register when eligible.
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="reg-role-preview-badge" style="display:none; background:#fef3c7; color:#92400e; font-size:12px; font-weight:600; padding:5px 12px; border-radius:99px; border:1px solid #fde68a;">
+            Preview Mode (Student self-registration)
+          </span>
+          <button type="button" class="secondary-btn" onclick="loadCourseCatalogTab()" style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-weight:600; font-size:13px;">
+            ↻ Refresh Catalog
+          </button>
+        </div>
+      </div>
+
+      <div id="reg-feedback-msg" style="display:none; margin-bottom:14px;"></div>
+
+      <div id="course-catalog-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:16px;">
+        <div class="empty-state" style="grid-column:1/-1;">Loading course catalog...</div>
       </div>
     </div>
 
@@ -3302,7 +3730,8 @@
       </div>
     </div>
 
-  </main>
+    </main>
+  </div><!-- /.app-main-shell -->
 
   <!-- Student Detail Modal -->
   <div id="detail-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeDetail()">
@@ -4386,8 +4815,21 @@
       }
     }
 
+    // Mobile Sidebar Drawer Toggle
+    function toggleSidebar(force) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar || !backdrop) return;
+      const shouldOpen = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', shouldOpen);
+      backdrop.classList.toggle('open', shouldOpen);
+    }
+
     // Top Tab Switcher
     function switchTab(tabId) {
+      if (window.innerWidth <= 1024) {
+        toggleSidebar(false);
+      }
       document.querySelectorAll('.nav-tab').forEach(b => {
         b.classList.toggle('active', b.dataset.tab === tabId);
       });
@@ -4406,6 +4848,10 @@
       if (tabId === 'setup') {
         updateSetupCourseBadges();
         loadDangerZoneRules();
+        loadCoursePrerequisites();
+      }
+      if (tabId === 'registration') {
+        loadCourseCatalogTab();
       }
       if (tabId === 'audit') {
         loadAuditLogs();
@@ -4588,6 +5034,10 @@
       if (rulesCode && currentAssessmentPlan) {
         rulesCode.textContent = currentAssessmentPlan.course_code || "Active Rules";
       }
+      const prereqCode = document.getElementById("setup-prereqs-course-code");
+      if (prereqCode) {
+        prereqCode.textContent = currentAssessmentPlan?.course_code || selectedText.split(" - ")[0] || "Course";
+      }
     }
 
     // Initialize today's date for attendance form
@@ -4608,6 +5058,10 @@
       }
       if (activeTab === 'assessments') {
         loadAssessmentsTab();
+      }
+      if (activeTab === 'setup') {
+        loadDangerZoneRules();
+        loadCoursePrerequisites();
       }
     });
 
@@ -6871,16 +7325,19 @@
 
     // Export Buttons
     async function exportMarks(format) {
-      const courseId = document.getElementById("course").value;
-      if (!courseId) return;
+      const courseId = document.getElementById("course")?.value;
+      if (!courseId) {
+        showToast("Please select a course first from the top bar.", "error");
+        return;
+      }
 
       try {
         const res = await fetch(`/api/courses/${courseId}/marks/export?format=${format}`, {
           headers: authHeaders()
         });
         if (!res.ok) {
-          const errData = await res.json();
-          alert(errData.detail || "Export failed.");
+          const errData = await res.json().catch(() => ({}));
+          showToast(errData.detail || "Export failed.", "error");
           return;
         }
 
@@ -6894,19 +7351,59 @@
         a.click();
         window.URL.revokeObjectURL(url);
         a.remove();
+        showToast(`Downloaded marks template (${format.toUpperCase()})`, "success");
       } catch (err) {
-        alert("Failed to download export file.");
+        showToast("Failed to download export file.", "error");
       }
     }
 
     // Upload with Preview Modal
     function openUploadModal() {
+      const courseId = document.getElementById("course")?.value;
+      if (!courseId) {
+        showToast("Please select a course first from the top bar.", "error");
+        return;
+      }
       document.getElementById("preview-file-input").value = "";
       document.getElementById("preview-selected-filename").textContent = "";
       document.getElementById("preview-status-area").style.display = "none";
       document.getElementById("preview-table-container").style.display = "none";
       currentPreviewValidPayload = [];
       document.getElementById("upload-preview-modal").style.display = "flex";
+    }
+
+    function triggerTabUpload() {
+      const courseId = document.getElementById("course")?.value;
+      if (!courseId) {
+        showToast("Please select a course first from the top bar.", "error");
+        return;
+      }
+      openUploadModal();
+      setTimeout(() => {
+        const fileInput = document.getElementById('preview-file-input');
+        if (fileInput) fileInput.click();
+      }, 50);
+    }
+
+    function handleTabUploadDrop(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const dropzone = event.currentTarget;
+      if (dropzone) dropzone.style.borderColor = '#cbd5e1';
+      const courseId = document.getElementById("course")?.value;
+      if (!courseId) {
+        showToast("Please select a course first from the top bar.", "error");
+        return;
+      }
+      const dt = event.dataTransfer;
+      if (dt && dt.files && dt.files.length > 0) {
+        openUploadModal();
+        const fileInput = document.getElementById('preview-file-input');
+        if (fileInput) {
+          fileInput.files = dt.files;
+          handlePreviewFileSelected(fileInput);
+        }
+      }
     }
 
     function closeUploadModal() {
@@ -9579,6 +10076,214 @@
       } catch (e) {
         console.error("Export download error:", e);
         showToast("Download failed. Please try again.", "error");
+      }
+    }
+
+    // ================================================================
+    // FR-02: COURSE PREREQUISITES & SELF-REGISTRATION
+    // ================================================================
+    async function loadCoursePrerequisites() {
+      const courseId = Number(document.getElementById("course")?.value);
+      const listEl = document.getElementById("prereq-linked-list");
+      const selectEl = document.getElementById("prereq-course-select");
+      if (!courseId || !listEl || !selectEl) return;
+
+      try {
+        const res = await fetch("/api/courses/catalog", { headers: authHeaders() });
+        if (!res.ok) return;
+        const catalog = await res.json();
+        const currentCourse = catalog.find(c => c.id === courseId);
+        const linked = currentCourse?.prerequisites || [];
+        const linkedIds = new Set(linked.map(p => p.prerequisite_course_id));
+
+        if (linked.length === 0) {
+          listEl.innerHTML = `<span style="font-size:13px; color:#64748b;">No prerequisites linked for this course yet.</span>`;
+        } else {
+          listEl.innerHTML = linked.map(p => `
+            <span style="display:inline-flex; align-items:center; gap:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; padding:5px 10px; border-radius:99px; font-size:12px; font-weight:600;">
+              ${escapeHtml(p.code)} — ${escapeHtml(p.name)}
+              <button type="button" onclick="deleteCoursePrerequisite(${p.id})" title="Unlink prerequisite" style="border:none; background:transparent; color:#dc2626; cursor:pointer; font-weight:700; font-size:13px; padding:0 2px;">✕</button>
+            </span>
+          `).join("");
+        }
+
+        const available = catalog.filter(c => c.id !== courseId && !linkedIds.has(c.id));
+        selectEl.innerHTML = `<option value="">Select a prerequisite course...</option>` +
+          available.map(c => `<option value="${c.id}">${escapeHtml(c.code)} — ${escapeHtml(c.name)} (${c.credits} cr)</option>`).join("");
+      } catch (e) {
+        console.error("Failed to load prerequisites:", e);
+      }
+    }
+
+    async function addCoursePrerequisite() {
+      const courseId = Number(document.getElementById("course")?.value);
+      const prereqId = Number(document.getElementById("prereq-course-select")?.value);
+      const okEl = document.getElementById("prereq-success-msg");
+      const errEl = document.getElementById("prereq-error-msg");
+      if (okEl) okEl.style.display = "none";
+      if (errEl) errEl.style.display = "none";
+
+      if (!courseId || !prereqId) {
+        if (errEl) {
+          errEl.textContent = "Please select a prerequisite course to link.";
+          errEl.style.display = "block";
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/courses/${courseId}/prerequisites`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ prerequisite_course_id: prereqId })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (errEl) {
+            errEl.textContent = data.detail || "Failed to add prerequisite.";
+            errEl.style.display = "block";
+          }
+          return;
+        }
+        if (okEl) {
+          okEl.textContent = `Linked ${data.prerequisite_code} as a prerequisite.`;
+          okEl.style.display = "block";
+        }
+        await loadCoursePrerequisites();
+      } catch (e) {
+        console.error("Add prerequisite error:", e);
+        if (errEl) {
+          errEl.textContent = "Network error while linking prerequisite.";
+          errEl.style.display = "block";
+        }
+      }
+    }
+
+    async function deleteCoursePrerequisite(prereqId) {
+      const courseId = Number(document.getElementById("course")?.value);
+      const okEl = document.getElementById("prereq-success-msg");
+      const errEl = document.getElementById("prereq-error-msg");
+      if (okEl) okEl.style.display = "none";
+      if (errEl) errEl.style.display = "none";
+      if (!courseId) return;
+
+      try {
+        const res = await fetch(`/api/courses/${courseId}/prerequisites/${prereqId}`, {
+          method: "DELETE",
+          headers: authHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (errEl) {
+            errEl.textContent = data.detail || "Failed to remove prerequisite.";
+            errEl.style.display = "block";
+          }
+          return;
+        }
+        if (okEl) {
+          okEl.textContent = data.message || "Prerequisite removed.";
+          okEl.style.display = "block";
+        }
+        await loadCoursePrerequisites();
+      } catch (e) {
+        console.error("Delete prerequisite error:", e);
+      }
+    }
+
+    async function loadCourseCatalogTab() {
+      const grid = document.getElementById("course-catalog-grid");
+      const previewBadge = document.getElementById("reg-role-preview-badge");
+      if (!grid) return;
+
+      if (previewBadge) {
+        previewBadge.style.display = activeUserRole === "student" ? "none" : "inline-block";
+      }
+
+      try {
+        const res = await fetch("/api/courses/catalog", { headers: authHeaders() });
+        if (!res.ok) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Unable to load course catalog (${res.status}).</div>`;
+          return;
+        }
+        const courses = await res.json();
+        if (!Array.isArray(courses) || courses.length === 0) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No courses available in the catalog.</div>`;
+          return;
+        }
+
+        grid.innerHTML = courses.map(c => {
+          const prereqsHtml = (c.prerequisites && c.prerequisites.length > 0)
+            ? c.prerequisites.map(p => {
+                const isMissing = (c.missing_prerequisites || []).includes(p.code);
+                const bg = isMissing ? "#fee2e2" : "#e0e7ff";
+                const fg = isMissing ? "#b91c1c" : "#1e40af";
+                return `<span style="display:inline-block; background:${bg}; color:${fg}; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; margin-right:4px; margin-bottom:4px;">Requires: ${escapeHtml(p.code)}</span>`;
+              }).join("")
+            : `<span style="display:inline-block; background:#f1f5f9; color:#475569; font-size:11px; font-weight:600; padding:2px 8px; border-radius:99px;">No Prerequisites</span>`;
+
+          let actionHtml = "";
+          if (c.is_enrolled) {
+            actionHtml = `<span style="display:inline-block; background:#dbeafe; color:#1d4ed8; font-size:12px; font-weight:700; padding:7px 14px; border-radius:8px;">✓ Enrolled</span>`;
+          } else if (!c.is_eligible && (c.missing_prerequisites || []).length > 0) {
+            actionHtml = `<button type="button" disabled style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; font-size:12px; font-weight:700; padding:7px 14px; border-radius:8px; cursor:not-allowed;">🔒 Prerequisite Missing (${escapeHtml(c.missing_prerequisites.join(", "))})</button>`;
+          } else if (activeUserRole === "student") {
+            actionHtml = `<button type="button" onclick="registerForCourse(${c.id}, '${escapeHtml(c.code)}')" style="background:#16a34a; color:#fff; border:none; font-size:13px; font-weight:700; padding:8px 16px; border-radius:8px; cursor:pointer;">✓ Register</button>`;
+          } else {
+            actionHtml = `<span style="display:inline-block; background:#dcfce7; color:#166534; font-size:12px; font-weight:700; padding:7px 14px; border-radius:8px;">✓ Eligible (Preview)</span>`;
+          }
+
+          return `
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+                  <span style="font-size:12px; font-weight:800; color:#1d4ed8; background:#eff6ff; padding:3px 9px; border-radius:6px;">${escapeHtml(c.code)}</span>
+                  <span style="font-size:12px; font-weight:700; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; padding:2px 8px; border-radius:99px;">${c.credits} Credits</span>
+                </div>
+                <h4 style="margin:0 0 4px 0; font-size:15px; color:#0f172a;">${escapeHtml(c.name)}</h4>
+                <div style="font-size:12px; color:#64748b; margin-bottom:10px;">Instructor: ${escapeHtml(c.faculty_name)}</div>
+                <div>${prereqsHtml}</div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; align-items:center; padding-top:8px; border-top:1px solid #f1f5f9;">
+                ${actionHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        console.error("Failed to load course catalog:", e);
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Error loading course catalog.</div>`;
+      }
+    }
+
+    async function registerForCourse(courseId, courseCode) {
+      const msgEl = document.getElementById("reg-feedback-msg");
+      if (msgEl) msgEl.style.display = "none";
+
+      try {
+        const res = await fetch(`/api/courses/${courseId}/register`, {
+          method: "POST",
+          headers: authHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (msgEl) {
+            msgEl.className = "alert-error";
+            msgEl.textContent = data.detail || `Registration failed (${res.status})`;
+            msgEl.style.display = "block";
+          }
+          if (typeof showToast === "function") showToast(data.detail || "Registration blocked", "error");
+          return;
+        }
+        if (msgEl) {
+          msgEl.className = "alert-success";
+          msgEl.textContent = data.message || `Registered for ${courseCode}!`;
+          msgEl.style.display = "block";
+        }
+        if (typeof showToast === "function") showToast(`Successfully registered for ${courseCode}`, "success");
+        loadNotifications();
+        await loadCourseCatalogTab();
+      } catch (e) {
+        console.error("Register course error:", e);
       }
     }
 

@@ -132,6 +132,26 @@
   - [x] Saved Templates Library with category filtering (`notice`, `warning_email`, `rubric`, `syllabus`, `exam_guideline`), Preview, and Delete
   - [x] All 67 automated tests verified passing
 
+### FR-02: Intelligent Course Registration & Prerequisite Verification (Completed)
+- [x] Database model (`app/models.py`):
+  - `CoursePrerequisite` (`course_prerequisites`) with `id`, `course_id`, `prerequisite_course_id`, and unique constraint `(course_id, prerequisite_course_id)`
+  - `Course.credits` (`Integer`, default `3`) with safe SQLite `PRAGMA table_info` schema migration
+- [x] Schemas & validation (`app/schemas.py`):
+  - `CoursePrerequisiteCreate`, `CoursePrerequisiteOut`, `CatalogPrerequisiteItem`, `CourseCatalogItemOut`, `CourseRegistrationOut`
+- [x] Backend Endpoints (`app/main.py`):
+  - `POST /api/courses/{course_id}/prerequisites`: Faculty (own course) & Dept Head prerequisite linking with self-prereq/duplicate rejection and audit logging
+  - `DELETE /api/courses/{course_id}/prerequisites/{prereq_id}`: Faculty (own course) & Dept Head prerequisite removal with audit logging
+  - `GET /api/courses/catalog`: Authenticated catalog with credits, prerequisites, and student eligibility (`is_enrolled`, `is_eligible`, `missing_prerequisites`)
+  - `POST /api/courses/{course_id}/register`: Student self-registration with duplicate `409 Conflict` check, >= 40% prerequisite standing verification (`400 Bad Request` on missing prerequisites), confirmation notification, and audit logging
+- [x] Seed data (`seed.py`): Idempotent seeding of `SE 331` requiring `CSE 221` and demo student record
+- [x] Frontend UI (`static/index.html`):
+  - "Manage Course Prerequisites" card in `#tab-setup`
+  - "Course Registration" tab (`#tab-registration`) with credits, prerequisite badges, eligible Register button, and disabled Prerequisite Missing badge
+- [x] Pytest suite (`test_prerequisites_fr02.py` - 3/3 passed)
+
+### FR-01 through FR-08 Status: 100% Complete!
+- All functional requirements (FR-01 through FR-08) implemented and verified (79/79 tests passing).
+
 ### FR-08: Automated Recommendation Letter Generator & Verification Portal
 - [x] Step 1 Planning approved
 - [x] Database model (`app/models.py`):

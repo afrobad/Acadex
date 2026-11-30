@@ -60,9 +60,33 @@ def seed_database(verbose=True):
     course_se311 = m.Course(code="SE 311", name="Software Requirement Engineering", faculty_id=demo_faculty.id)
     db.add(course_se311)
 
-    course_cse221 = m.Course(code="CSE 221", name="Data Structures", faculty_id=demo_faculty.id)
+    course_cse221 = m.Course(code="CSE 221", name="Data Structures", credits=3, faculty_id=demo_faculty.id)
     db.add(course_cse221)
     db.flush()
+
+    # 3b. Course Prerequisites (FR-02): SE 331 requires CSE 221 (idempotent)
+    existing_prereq = (
+        db.query(m.CoursePrerequisite)
+        .filter_by(course_id=course_se331.id, prerequisite_course_id=course_cse221.id)
+        .first()
+    )
+    if not existing_prereq:
+        db.add(m.CoursePrerequisite(course_id=course_se331.id, prerequisite_course_id=course_cse221.id))
+        db.flush()
+
+    # 3c. Ensure demo student user has a matching Student record for Course Registration
+    demo_student_record = (
+        db.query(m.Student)
+        .filter(m.Student.email == demo_student_user.email)
+        .first()
+    )
+    if not demo_student_record:
+        db.add(m.Student(
+            student_code="241-35-301",
+            name=demo_student_user.name,
+            email=demo_student_user.email
+        ))
+        db.flush()
 
     # 4. Assessment Plans
     # 105 Plan (Quiz 15, Assignment 5, Midterm 30, Final 40, Presentation 8, Attendance 7)

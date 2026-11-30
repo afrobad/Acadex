@@ -2,150 +2,331 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Acadex · Faculty Login</title>
+  <title>Acadex · Sign In</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --accent-primary: #4f46e5;
+      --accent-primary-hover: #4338ca;
+      --accent-secondary: #0d9488;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+    }
     * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       margin: 0;
-      background: #f4f6fb;
-      color: #1c2333;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.28), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(13, 148, 136, 0.22), transparent 45%),
+        linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
+      color: var(--text-primary);
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
-    }
-    header {
-      background: #1d3a8a;
-      color: #fff;
-      padding: 14px 24px;
-      display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      padding: 32px 16px;
+      -webkit-font-smoothing: antialiased;
     }
-    header h2 { margin: 0; font-size: 20px; font-weight: 600; }
-    main {
-      flex: 1;
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    #login-view {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand-header {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      gap: 12px;
+      color: #ffffff;
+      margin-bottom: 4px;
     }
-    .card {
-      background: #fff;
-      max-width: 420px;
-      width: 100%;
-      padding: 28px;
+    .brand-mark {
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
     }
-    h3 { margin-top: 0; margin-bottom: 8px; color: #1d3a8a; }
-    p.subtitle { margin-top: 0; margin-bottom: 20px; color: #555; font-size: 14px; }
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      width: 100%;
+      padding: 30px 28px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.45);
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+    p.subtitle {
+      margin: 0 0 22px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
     .form-group {
       margin-bottom: 16px;
     }
     label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       margin-bottom: 6px;
-      color: #333;
+      color: var(--text-secondary);
     }
     input {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #ccd;
-      border-radius: 6px;
+      padding: 10px 13px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
       font-size: 14px;
-      transition: border-color 0.2s;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text-primary);
+      transition: border-color 0.18s, box-shadow 0.18s;
     }
     input:focus {
       outline: none;
-      border-color: #1d3a8a;
-      box-shadow: 0 0 0 3px rgba(29,58,138,0.15);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
     }
     input.invalid {
-      border-color: #b00020;
-      background-color: #fff9f9;
+      border-color: #dc2626;
+      background-color: #fef2f2;
     }
     .field-error {
-      color: #b00020;
+      color: #dc2626;
       font-size: 12px;
       margin-top: 4px;
       min-height: 16px;
     }
     .alert-error {
-      background: #fde2e2;
-      color: #b00020;
-      border: 1px solid #f9bcbc;
-      padding: 10px 12px;
-      border-radius: 6px;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 10px 13px;
+      border-radius: 9px;
       font-size: 13px;
       margin-bottom: 16px;
       display: none;
     }
     button.submit-btn {
       width: 100%;
-      background: #1d3a8a;
+      background: var(--accent-primary);
       color: #fff;
       border: none;
-      padding: 11px;
-      border-radius: 6px;
-      font-size: 15px;
+      padding: 11px 16px;
+      border-radius: 9px;
+      font-size: 14.5px;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    button.submit-btn:hover { background: #162d6b; }
-    .footer-links {
+    button.submit-btn:hover {
+      background: var(--accent-primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.34);
+    }
+    button.submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Quick-Fill Demo Credential Pills */
+    .demo-section {
       margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .demo-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .demo-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .demo-pill-btn {
+      flex: 1 1 auto;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 7px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .demo-pill-btn:hover {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: var(--accent-primary);
+      transform: translateY(-1px);
+    }
+
+    .footer-links {
+      margin-top: 18px;
       text-align: center;
       font-size: 13px;
-      color: #555;
+      color: var(--text-muted);
     }
     .footer-links a {
-      color: #1d3a8a;
+      color: var(--accent-primary);
       text-decoration: none;
       font-weight: 600;
     }
     .footer-links a:hover { text-decoration: underline; }
-    .demo-box {
-      margin-top: 20px;
-      background: #eef3ff;
-      border: 1px dashed #7a9fea;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      color: #1d3a8a;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+
+    /* Public Recommendation Letter Verification Box */
+    .verify-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      padding: 20px 24px;
+      box-shadow: 0 16px 36px -10px rgba(2, 6, 23, 0.35);
     }
-    .demo-btn {
-      background: #fff;
-      border: 1px solid #1d3a8a;
-      color: #1d3a8a;
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      cursor: pointer;
+    .verify-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .verify-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+    }
+    .verify-open-pill {
+      font-size: 11px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      border-radius: 9999px;
+      padding: 2px 9px;
       font-weight: 600;
     }
-    .demo-btn:hover {
-      background: #1d3a8a;
-      color: #fff;
+    .verify-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .verify-row input {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      padding: 9px 12px;
+    }
+    .verify-btn {
+      background: var(--accent-secondary);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease;
+    }
+    .verify-btn:hover {
+      background: var(--accent-secondary-hover);
+    }
+    #login-verify-result {
+      margin-top: 12px;
+      font-size: 12.5px;
+      display: none;
+    }
+    .verify-ok-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #065f46;
+    }
+    .verify-err-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #991b1b;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h2>Acadex · Performance Tracker</h2>
-  </header>
+  <div id="login-view">
+    <div class="brand-header">
+      <div class="brand-mark">🎓</div>
+      <div>
+        <h2 class="brand-title">Acadex</h2>
+        <div class="brand-sub">Academic Performance Tracker</div>
+      </div>
+    </div>
 
-  <main>
     <div class="card">
-      <h3>Faculty Login</h3>
-      <p class="subtitle">Access your course performance metrics and warnings.</p>
+      <h3>Welcome back</h3>
+      <p class="subtitle">Sign in to access your courses, analytics, and academic workflows.</p>
 
       <div id="general-error" class="alert-error"></div>
 
@@ -165,19 +346,33 @@
         <button type="submit" class="submit-btn" id="btn-submit">Sign In</button>
       </form>
 
-      <div class="demo-box">
-        <div>
-          <strong>Demo Account:</strong><br>
-          faculty@diu.edu.bd / Password123
+      <div class="demo-section">
+        <span class="demo-label">Quick-Fill Demo Credentials</span>
+        <div class="demo-pills">
+          <button type="button" class="demo-pill-btn" onclick="fillDemo('faculty@diu.edu.bd')">👩‍🏫 Faculty</button>
+          <button type="button" class="demo-pill-btn" onclick="fillDemo('head@diu.edu.bd')">🏛️ Dept Head</button>
+          <button type="button" class="demo-pill-btn" onclick="fillDemo('student@diu.edu.bd')">🎓 Student</button>
         </div>
-        <button type="button" class="demo-btn" onclick="fillDemo()">Auto-Fill</button>
       </div>
 
       <div class="footer-links">
         Don't have an account? <a href="/register">Register here</a>
       </div>
     </div>
-  </main>
+
+    <!-- Public Recommendation Letter Verification Box -->
+    <div class="verify-card">
+      <div class="verify-header">
+        <h4 class="verify-title"><span>🛡️</span> Public Recommendation Letter Verification</h4>
+        <span class="verify-open-pill">No Login Required</span>
+      </div>
+      <div class="verify-row">
+        <input id="login-verify-input" type="text" placeholder="REC-DIU-20268801" onkeydown="if(event.key==='Enter') verifyLetterPublic()">
+        <button type="button" class="verify-btn" onclick="verifyLetterPublic()">Verify</button>
+      </div>
+      <div id="login-verify-result"></div>
+    </div>
+  </div>
 
   <script>
     // Redirect if already logged in
@@ -194,10 +389,39 @@
       document.getElementById("password").classList.remove("invalid");
     }
 
-    function fillDemo() {
-      document.getElementById("email").value = "faculty@diu.edu.bd";
+    function fillDemo(email = "faculty@diu.edu.bd") {
+      document.getElementById("email").value = email;
       document.getElementById("password").value = "Password123";
       clearErrors();
+    }
+
+    async function verifyLetterPublic() {
+      const input = document.getElementById("login-verify-input");
+      const out = document.getElementById("login-verify-result");
+      const code = (input?.value || "").trim();
+      if (!code) {
+        out.style.display = "block";
+        out.innerHTML = '<div class="verify-err-box">Please enter a verification code (e.g. REC-DIU-20268801).</div>';
+        return;
+      }
+      out.style.display = "block";
+      out.innerHTML = '<div style="color:#64748b;padding:4px 0;">Verifying institutional ledger...</div>';
+      try {
+        const res = await fetch(`/api/recommendations/verify/${encodeURIComponent(code)}`);
+        if (!res.ok) {
+          out.innerHTML = '<div class="verify-err-box">Verification failed: code not found or not finalized.</div>';
+          return;
+        }
+        const data = await res.json();
+        out.innerHTML = `
+          <div class="verify-ok-box">
+            <strong>✅ Verified Authentic Letter</strong><br>
+            <span>Student: <strong>${data.student_name || "N/A"}</strong> · Issuer: <strong>${data.faculty_name || "Faculty"}</strong></span>
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = '<div class="verify-err-box">Network error while verifying code.</div>';
+      }
     }
 
     async function handleLogin(e) {

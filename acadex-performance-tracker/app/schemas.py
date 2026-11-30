@@ -200,6 +200,7 @@ class AssessmentPlanResponse(BaseModel):
 class CourseCreate(BaseModel):
     code: str = Field(..., min_length=1, max_length=100, description="Course code (e.g. CSE 323)")
     name: str = Field(..., min_length=1, max_length=100, description="Course name (e.g. Operating Systems)")
+    credits: int = Field(default=3, ge=1, le=6, description="Course credit hours")
 
     @field_validator("code")
     @classmethod
@@ -225,6 +226,7 @@ class CourseOut(BaseModel):
     id: int
     code: str
     name: str
+    credits: int = 3
     faculty_id: int
 
     model_config = ConfigDict(from_attributes=True)
@@ -907,6 +909,54 @@ class RecommendationVerifyOut(BaseModel):
     target_institution: str
     finalized_at: Optional[datetime.datetime] = None
     status: str = "finalized"
+
+
+# ============================================================================
+# FR-02: Course Prerequisites & Self-Registration Schemas
+# ============================================================================
+
+class CoursePrerequisiteCreate(BaseModel):
+    prerequisite_course_id: int = Field(..., ge=1, description="ID of the prerequisite course")
+
+
+class CoursePrerequisiteOut(BaseModel):
+    id: int
+    course_id: int
+    prerequisite_course_id: int
+    prerequisite_code: str
+    prerequisite_name: str
+    prerequisite_credits: int = 3
+
+
+class CatalogPrerequisiteItem(BaseModel):
+    id: int
+    prerequisite_course_id: int
+    code: str
+    name: str
+    credits: int = 3
+
+
+class CourseCatalogItemOut(BaseModel):
+    id: int
+    code: str
+    name: str
+    credits: int = 3
+    faculty_id: int
+    faculty_name: str
+    prerequisites: list[CatalogPrerequisiteItem] = []
+    is_enrolled: bool = False
+    is_eligible: bool = True
+    missing_prerequisites: list[str] = []
+
+
+class CourseRegistrationOut(BaseModel):
+    course_id: int
+    course_code: str
+    course_name: str
+    credits: int
+    student_id: int
+    student_code: str
+    message: str
 
 
 

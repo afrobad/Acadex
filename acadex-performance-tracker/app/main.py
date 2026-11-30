@@ -9,6 +9,7 @@ from typing import Optional, List, Dict, Any
 from fastapi import FastAPI, Depends, HTTPException, Query, status, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable, Table, TableStyle
@@ -29,6 +30,17 @@ from .auth import (
 from .audit import log_audit
 
 Base.metadata.create_all(engine)
+
+
+def _ensure_sqlite_schema():
+    """Safely add new columns to existing SQLite tables if missing."""
+    with engine.begin() as conn:
+        cols = [row[1] for row in conn.execute(text("PRAGMA table_info(courses)")).fetchall()]
+        if cols and "credits" not in cols:
+            conn.execute(text("ALTER TABLE courses ADD COLUMN credits INTEGER NOT NULL DEFAULT 3"))
+
+
+_ensure_sqlite_schema()
 app = FastAPI(title="Acadex - Performance Tracker (FR-03)")
 
 @app.post("/api/auth/register", response_model=s.Token, status_code=status.HTTP_201_CREATED)
@@ -112,6 +124,7 @@ def create_course(
     course = m.Course(
         code=clean_code,
         name=clean_name,
+        credits=payload.credits,
         faculty_id=current_user.id
     )
     db.add(course)
@@ -3489,6 +3502,344 @@ def verify_recommendation_letter(
 
 
 
+
+
+# ============================================================================
+# FR-02: Course Prerequisites & Intelligent Self-Registration
+# ============================================================================
+
+def _resolve_student_for_user(
+    db: Session,
+    user: m.User,
+    create_if_missing: bool = False
+) -> Optional[m.Student]:
+    email_clean = (user.email or "").strip().lower()
+    student = db.query(m.Student).filter(m.Student.email.ilike(email_clean)).first()
+    if student or not create_if_missing:
+        return student
+
+    # Generate a unique student_code matching 241-35-XXX format
+    suffix = 900 + user.id
+    candidate_code = f"241-35-{suffix}"
+    while db.query(m.Student).filter(m.Student.student_code == candidate_code).first():
+        suffix += 1
+        candidate_code = f"241-35-{suffix}"
+
+    student = m.Student(
+        student_code=candidate_code,
+        name=user.name,
+        email=email_clean
+    )
+    db.add(student)
+    db.flush()
+    return student
+
+
+def _get_missing_prerequisites(
+    db: Session,
+    course: m.Course,
+    student: Optional[m.Student]
+) -> List[str]:
+    missing: List[str] = []
+    prereq_rows = (
+        db.query(m.CoursePrerequisite)
+        .filter(m.CoursePrerequisite.course_id == course.id)
+        .all()
+    )
+    for link in prereq_rows:
+        prereq_course = db.get(m.Course, link.prerequisite_course_id)
+        if not prereq_course:
+            continue
+        if student is None:
+            missing.append(prereq_course.code)
+            continue
+
+        enrolled = (
+            db.query(m.Enrollment)
+            .filter_by(student_id=student.id, course_id=prereq_course.id)
+            .first()
+        )
+        if not enrolled:
+            missing.append(prereq_course.code)
+            continue
+
+        has_marks = (
+            db.query(m.Mark)
+            .filter_by(student_id=student.id, course_id=prereq_course.id)
+            .first()
+        )
+        if not has_marks:
+            missing.append(prereq_course.code)
+            continue
+
+        detail = compute_student_detail(db, prereq_course.id, student)
+        if (detail.get("percentage_so_far") or 0.0) < 40.0:
+            missing.append(prereq_course.code)
+
+    return missing
+
+
+@app.post(
+    "/api/courses/{course_id}/prerequisites",
+    response_model=s.CoursePrerequisiteOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def add_course_prerequisite(
+    course_id: int,
+    payload: s.CoursePrerequisiteCreate,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db),
+):
+    course = db.get(m.Course, course_id)
+    if not course:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    if current_user.role == "faculty" and course.faculty_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access forbidden: you can only manage prerequisites for your own courses.",
+        )
+
+    if payload.prerequisite_course_id == course_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A course cannot be a prerequisite of itself.",
+        )
+
+    prereq_course = db.get(m.Course, payload.prerequisite_course_id)
+    if not prereq_course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Prerequisite course not found",
+        )
+
+    existing = (
+        db.query(m.CoursePrerequisite)
+        .filter_by(course_id=course_id, prerequisite_course_id=prereq_course.id)
+        .first()
+    )
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"{prereq_course.code} is already a prerequisite for {course.code}.",
+        )
+
+    link = m.CoursePrerequisite(
+        course_id=course_id,
+        prerequisite_course_id=prereq_course.id,
+    )
+    db.add(link)
+    db.commit()
+    db.refresh(link)
+
+    log_audit(
+        db,
+        action="ADD_PREREQUISITE",
+        entity_type="course",
+        entity_id=course.id,
+        user_id=current_user.id,
+        details={
+            "course_code": course.code,
+            "prerequisite_course_id": prereq_course.id,
+            "prerequisite_code": prereq_course.code,
+        },
+    )
+
+    return {
+        "id": link.id,
+        "course_id": link.course_id,
+        "prerequisite_course_id": prereq_course.id,
+        "prerequisite_code": prereq_course.code,
+        "prerequisite_name": prereq_course.name,
+        "prerequisite_credits": prereq_course.credits,
+    }
+
+
+@app.delete("/api/courses/{course_id}/prerequisites/{prereq_id}")
+def delete_course_prerequisite(
+    course_id: int,
+    prereq_id: int,
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db),
+):
+    course = db.get(m.Course, course_id)
+    if not course:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    if current_user.role == "faculty" and course.faculty_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access forbidden: you can only manage prerequisites for your own courses.",
+        )
+
+    link = (
+        db.query(m.CoursePrerequisite)
+        .filter_by(id=prereq_id, course_id=course_id)
+        .first()
+    )
+    if not link:
+        link = (
+            db.query(m.CoursePrerequisite)
+            .filter_by(course_id=course_id, prerequisite_course_id=prereq_id)
+            .first()
+        )
+    if not link:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Course prerequisite not found",
+        )
+
+    prereq_course = db.get(m.Course, link.prerequisite_course_id)
+    prereq_code = prereq_course.code if prereq_course else str(link.prerequisite_course_id)
+    deleted_id = link.id
+
+    db.delete(link)
+    db.commit()
+
+    log_audit(
+        db,
+        action="REMOVE_PREREQUISITE",
+        entity_type="course",
+        entity_id=course.id,
+        user_id=current_user.id,
+        details={
+            "course_code": course.code,
+            "prerequisite_id": deleted_id,
+            "prerequisite_code": prereq_code,
+        },
+    )
+
+    return {"message": f"Removed prerequisite {prereq_code} from {course.code}.", "deleted_id": deleted_id}
+
+
+@app.get("/api/courses/catalog", response_model=List[s.CourseCatalogItemOut])
+def get_course_catalog(
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    courses = db.query(m.Course).order_by(m.Course.code.asc()).all()
+    student = _resolve_student_for_user(db, current_user) if current_user.role == "student" else None
+
+    enrolled_course_ids = set()
+    if student:
+        enrolled_rows = db.query(m.Enrollment.course_id).filter_by(student_id=student.id).all()
+        enrolled_course_ids = {r[0] for r in enrolled_rows}
+
+    catalog = []
+    for c in courses:
+        faculty = db.get(m.User, c.faculty_id)
+        prereq_links = (
+            db.query(m.CoursePrerequisite)
+            .filter(m.CoursePrerequisite.course_id == c.id)
+            .all()
+        )
+        prereqs_out = []
+        for link in prereq_links:
+            pc = db.get(m.Course, link.prerequisite_course_id)
+            if pc:
+                prereqs_out.append({
+                    "id": link.id,
+                    "prerequisite_course_id": pc.id,
+                    "code": pc.code,
+                    "name": pc.name,
+                    "credits": pc.credits,
+                })
+
+        if current_user.role == "student":
+            is_enrolled = c.id in enrolled_course_ids
+            missing = _get_missing_prerequisites(db, c, student)
+            is_eligible = len(missing) == 0
+        else:
+            is_enrolled = False
+            missing = []
+            is_eligible = True
+
+        catalog.append({
+            "id": c.id,
+            "code": c.code,
+            "name": c.name,
+            "credits": c.credits,
+            "faculty_id": c.faculty_id,
+            "faculty_name": faculty.name if faculty else "Faculty",
+            "prerequisites": prereqs_out,
+            "is_enrolled": is_enrolled,
+            "is_eligible": is_eligible,
+            "missing_prerequisites": missing,
+        })
+
+    return catalog
+
+
+@app.post(
+    "/api/courses/{course_id}/register",
+    response_model=s.CourseRegistrationOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def register_student_in_course(
+    course_id: int,
+    current_user: m.User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+):
+    course = db.get(m.Course, course_id)
+    if not course:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    student = _resolve_student_for_user(db, current_user, create_if_missing=True)
+
+    existing_enrollment = (
+        db.query(m.Enrollment)
+        .filter_by(student_id=student.id, course_id=course.id)
+        .first()
+    )
+    if existing_enrollment:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"You are already enrolled in {course.code}.",
+        )
+
+    missing_prereqs = _get_missing_prerequisites(db, course, student)
+    if missing_prereqs:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unmet prerequisite(s) for {course.code}: {', '.join(missing_prereqs)}. Minimum 40% standing required.",
+        )
+
+    enrollment = m.Enrollment(student_id=student.id, course_id=course.id)
+    db.add(enrollment)
+
+    notif = m.Notification(
+        user_id=current_user.id,
+        title=f"Course Registration Confirmed: {course.code}",
+        message=f"You have successfully registered for {course.code} - {course.name} ({course.credits} credits).",
+        link="#registration",
+        is_read=False,
+    )
+    db.add(notif)
+    db.commit()
+
+    log_audit(
+        db,
+        action="STUDENT_SELF_REGISTER",
+        entity_type="enrollment",
+        entity_id=enrollment.id,
+        user_id=current_user.id,
+        details={
+            "course_id": course.id,
+            "course_code": course.code,
+            "student_id": student.id,
+            "student_code": student.student_code,
+        },
+    )
+
+    return {
+        "course_id": course.id,
+        "course_code": course.code,
+        "course_name": course.name,
+        "credits": course.credits,
+        "student_id": student.id,
+        "student_code": student.student_code,
+        "message": f"Successfully registered for {course.code} - {course.name}.",
+    }
 
 
 app.mount("/static", StaticFiles(directory="static"), name="static")

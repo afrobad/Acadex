@@ -22,6 +22,7 @@ class Course(Base):
     id = Column(Integer, primary_key=True)
     code = Column(String, nullable=False)
     name = Column(String, nullable=False)
+    credits = Column(Integer, default=3, nullable=False)
     faculty_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     is_marks_locked = Column(Boolean, default=False, nullable=False)
 
@@ -33,6 +34,26 @@ class Course(Base):
     change_requests = relationship("MarkChangeRequest", back_populates="course", cascade="all, delete-orphan")
     ai_chat_sessions = relationship("AIChatSession", back_populates="course", cascade="all, delete-orphan")
     generated_templates = relationship("GeneratedTemplate", back_populates="course", cascade="all, delete-orphan")
+    prerequisites = relationship(
+        "CoursePrerequisite",
+        foreign_keys="[CoursePrerequisite.course_id]",
+        back_populates="course",
+        cascade="all, delete-orphan",
+    )
+
+
+class CoursePrerequisite(Base):
+    __tablename__ = "course_prerequisites"
+    id = Column(Integer, primary_key=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False, index=True)
+    prerequisite_course_id = Column(Integer, ForeignKey("courses.id"), nullable=False, index=True)
+
+    __table_args__ = (
+        UniqueConstraint("course_id", "prerequisite_course_id", name="uq_course_prerequisite"),
+    )
+
+    course = relationship("Course", foreign_keys=[course_id], back_populates="prerequisites")
+    prerequisite_course = relationship("Course", foreign_keys=[prerequisite_course_id])
 
 class DangerZoneRule(Base):
     __tablename__ = "danger_zone_rules"
