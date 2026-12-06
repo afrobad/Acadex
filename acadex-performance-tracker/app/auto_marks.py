@@ -261,7 +261,7 @@ def extract_marks_from_image_gemini(raw_bytes: bytes, mime_type: str) -> List[Di
         "If a cell is blank or missing, use null. Return ONLY raw JSON without markdown fences."
     )
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={api_key}"
     payload = {
         "contents": [
             {
