@@ -9,29 +9,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --accent-primary: #4f46e5;
-      --accent-primary-hover: #4338ca;
-      --accent-secondary: #0d9488;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --border-subtle: #e2e8f0;
+      --accent-primary: #0F766E;
+      --accent-primary-hover: #115E59;
+      --accent-secondary: #14B8A6;
+      --forest-teal: #0D2F2F;
+      --text-primary: #0F1F1F;
+      --text-secondary: #3F5252;
+      --text-muted: #64748B;
+      --border-subtle: #E4E7E4;
     }
     * { box-sizing: border-box; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       margin: 0;
       min-height: 100vh;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.28), transparent 42%),
-        radial-gradient(circle at 85% 80%, rgba(13, 148, 136, 0.22), transparent 45%),
-        linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
+      background: #F6F7F5;
       color: var(--text-primary);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 32px 16px;
+      padding: 28px 16px;
       -webkit-font-smoothing: antialiased;
     }
     h1, h2, h3, h4 {
@@ -51,42 +49,42 @@
       align-items: center;
       justify-content: center;
       gap: 12px;
-      color: #ffffff;
+      color: var(--forest-teal);
       margin-bottom: 4px;
     }
     .brand-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #0D2F2F;
+      color: #CCFBF1;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(13, 47, 47, 0.16);
     }
     .brand-title {
       margin: 0;
       font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      color: var(--forest-teal);
     }
     .brand-sub {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--text-muted);
       font-weight: 500;
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: #FFFFFF;
       width: 100%;
-      padding: 30px 28px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.45);
+      padding: 28px 28px;
+      border-radius: 12px;
+      border: 1px solid #E4E7E4;
+      box-shadow: 0 1px 3px rgba(13, 47, 47, 0.05);
     }
     .card h3 {
       margin: 0 0 6px;
@@ -125,7 +123,7 @@
     input:focus {
       outline: none;
       border-color: var(--accent-primary);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
     input.invalid {
       border-color: #dc2626;
@@ -159,13 +157,12 @@
       font-family: inherit;
       cursor: pointer;
       margin-top: 6px;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      box-shadow: 0 1px 2px rgba(13, 47, 47, 0.12);
       transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
     }
     button.submit-btn:hover {
       background: var(--accent-primary-hover);
       transform: translateY(-1px);
-      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.34);
     }
     button.submit-btn:disabled {
       opacity: 0.7;
@@ -211,8 +208,8 @@
       transition: all 0.16s ease;
     }
     .demo-pill-btn:hover {
-      background: #eef2ff;
-      border-color: #c7d2fe;
+      background: #F0FDFA;
+      border-color: #99F6E4;
       color: var(--accent-primary);
       transform: translateY(-1px);
     }
@@ -232,12 +229,11 @@
 
     /* Public Recommendation Letter Verification Box */
     .verify-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      padding: 20px 24px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid #E4E7E4;
+      padding: 18px 22px;
+      box-shadow: 0 1px 3px rgba(13, 47, 47, 0.05);
       box-shadow: 0 16px 36px -10px rgba(2, 6, 23, 0.35);
     }
     .verify-header {

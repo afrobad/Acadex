@@ -34,19 +34,19 @@ def test_assessment_plan_total_105(faculty1_token):
     assert r.status_code == 200
     data = r.json()
     assert data["course_id"] == 1
-    assert data["total_max_marks"] == 105.0
+    assert data["total_max_marks"] == 100.0
 
     items_map = {item["category"].lower(): item["max_marks"] for item in data["items"]}
     expected_weights = {
         "quiz": 15.0,
         "assignment": 5.0,
-        "midterm": 30.0,
+        "midterm": 25.0,
         "final": 40.0,
         "presentation": 8.0,
         "attendance": 7.0,
     }
     assert items_map == expected_weights
-    assert sum(expected_weights.values()) == 105.0
+    assert sum(expected_weights.values()) == 100.0
 
 # 2. Pending final
 def test_pending_final(faculty1_token):
@@ -65,10 +65,10 @@ def test_pending_final(faculty1_token):
     # Final must not trigger any warning reason
     assert not any("final" in reason.lower() for reason in data["reasons"])
 
-    # Final max (40.0) must be excluded from total_assessed_max: 105 - 40 = 65.0
-    assert data["total_assessed_max"] == 65.0
-    assert data["total_plan_max"] == 105.0
-    expected_so_far = round(data["total_obtained"] / 65.0 * 100, 1)
+    # Final max (40.0) must be excluded from total_assessed_max: 100 - 40 = 60.0
+    assert data["total_assessed_max"] == 60.0
+    assert data["total_plan_max"] == 100.0
+    expected_so_far = round(data["total_obtained"] / 60.0 * 100, 1)
     assert data["percentage_so_far"] == expected_so_far
 
 # 3. Quiz scaling: two quizzes averaged then scaled to 15
@@ -251,7 +251,7 @@ def test_student_with_no_data(faculty1_token):
         assert detail["danger_zones"] == []
         assert detail["total_obtained"] == 0.0
         assert detail["total_assessed_max"] == 0.0
-        assert detail["total_plan_max"] == 105.0
+        assert detail["total_plan_max"] == 100.0
         assert detail["percentage_so_far"] == 0.0
         assert detail["overall_score"] == 0.0
         assert detail["reasons"] == []
@@ -266,8 +266,8 @@ def test_student_with_no_data(faculty1_token):
 
         # What-if calculation handles 0 data gracefully
         assert detail["what_if"]["target_percentage"] == 40.0
-        assert detail["what_if"]["target_marks"] == 42.0
-        assert detail["what_if"]["status"] == "Not reachable"
+        assert detail["what_if"]["target_marks"] == 40.0
+        assert detail["what_if"]["status"] == "Needs 40.0 / 40"
 
         # Also test via API endpoint
         r = client.get(f"/api/courses/1/students/{st.student_code}/performance", headers={"Authorization": f"Bearer {faculty1_token}"})
@@ -342,11 +342,11 @@ def test_demo_faculty_three_courses_with_distinct_summaries(faculty1_token, facu
     code_map = {c["code"]: c["id"] for c in courses}
     assert set(code_map.keys()) == {"SE 331", "SE 311", "CSE 221"}
 
-    # Check each course assessment plan has total 105
+    # Check each course assessment plan has total 100
     for code, cid in code_map.items():
         r_plan = client.get(f"/api/courses/{cid}/assessment-plan", headers={"Authorization": f"Bearer {faculty1_token}"})
         assert r_plan.status_code == 200
-        assert r_plan.json()["total_max_marks"] == 105.0
+        assert r_plan.json()["total_max_marks"] == 100.0
 
     # Check each course shows different summary counts
     summaries = {}

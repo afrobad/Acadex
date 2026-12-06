@@ -100,8 +100,8 @@ def test_upload_preview_csv_and_xlsx_in_memory():
     # 1. Valid CSV Preview
     csv_content = (
         "student_code,Quiz 1,Quiz 2,Midterm\n"
-        "241-35-101,9.0,8.5,27.0\n"
-        "241-35-102,8.0,7.0,25.0\n"
+        "241-35-101,9.0,4.5,24.0\n"
+        "241-35-102,8.0,4.0,25.0\n"
         "999-99-999,5.0,5.0,15.0\n"  # Unenrolled student
     )
     files = {"file": ("marks_upload.csv", io.BytesIO(csv_content.encode("utf-8")), "text/csv")}
@@ -119,7 +119,7 @@ def test_upload_preview_csv_and_xlsx_in_memory():
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.append(["student_code", "Quiz 1", "Midterm"])
-    ws.append(["241-35-101", 9.5, 28.0])
+    ws.append(["241-35-101", 9.5, 24.0])
     ws.append(["241-35-102", -2.0, 24.0])  # Negative mark error
     excel_buf = io.BytesIO()
     wb.save(excel_buf)

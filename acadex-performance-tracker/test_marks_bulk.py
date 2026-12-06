@@ -46,7 +46,7 @@ def test_get_marks_grid_success(faculty1_token):
     assert col_map["quiz_2"]["max_marks"] == 15.0
     assert col_map["assignment"]["max_marks"] == 5.0
     assert col_map["presentation"]["max_marks"] == 8.0
-    assert col_map["midterm"]["max_marks"] == 30.0
+    assert col_map["midterm"]["max_marks"] == 25.0
     assert col_map["attendance"]["max_marks"] == 7.0
     assert col_map["final"]["disabled"] is True
     assert col_map["final"]["pending"] is True

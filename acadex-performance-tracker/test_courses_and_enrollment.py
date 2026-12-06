@@ -56,16 +56,16 @@ def test_course_creation_and_enrollment_suite():
     assert new_course["name"] == "Operating Systems"
     course_id = new_course["id"]
 
-    # A7. Check default AssessmentPlan automatically created with total 105
+    # A7. Check default AssessmentPlan automatically created with total 100
     plan_res = client.get(f"/api/courses/{course_id}/assessment-plan", headers=h1)
     assert plan_res.status_code == 200
     plan_data = plan_res.json()
-    assert plan_data["total_max_marks"] == 105.0
+    assert plan_data["total_max_marks"] == 100.0
     items_map = {item["category"]: item["max_marks"] for item in plan_data["items"]}
     assert items_map == {
         "quiz": 15.0,
         "assignment": 5.0,
-        "midterm": 30.0,
+        "midterm": 25.0,
         "final": 40.0,
         "presentation": 8.0,
         "attendance": 7.0

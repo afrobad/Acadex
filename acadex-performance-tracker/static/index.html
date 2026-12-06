@@ -12,22 +12,22 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-canvas: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-sidebar-start: #0f172a;
-      --bg-sidebar-end: #1e1b4b;
-      --border-subtle: #e2e8f0;
-      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
-      --shadow-card-hover: 0 10px 28px -4px rgba(15, 23, 42, 0.09);
-      --accent-primary: #4f46e5;
-      --accent-primary-hover: #4338ca;
-      --accent-secondary: #0d9488;
-      --accent-secondary-hover: #0f766e;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --sidebar-width: 250px;
-      --topbar-height: 64px;
+      --bg-canvas: #F6F7F5;
+      --bg-surface: #FFFFFF;
+      --bg-sidebar-start: #0D2F2F;
+      --bg-sidebar-end: #0D2F2F;
+      --border-subtle: #E4E7E4;
+      --shadow-card: 0 1px 3px rgba(13, 47, 47, 0.05);
+      --shadow-card-hover: 0 4px 12px rgba(13, 47, 47, 0.08);
+      --accent-primary: #0F766E;
+      --accent-primary-hover: #115E59;
+      --accent-secondary: #14B8A6;
+      --accent-secondary-hover: #0F766E;
+      --text-primary: #0F1F1F;
+      --text-secondary: #3F5252;
+      --text-muted: #64748B;
+      --sidebar-width: 244px;
+      --topbar-height: 56px;
     }
 
     * { box-sizing: border-box; }
@@ -170,11 +170,11 @@
       background: rgba(255, 255, 255, 0.07);
     }
     .nav-tab.active {
-      color: #ffffff;
-      background: linear-gradient(90deg, rgba(79, 70, 229, 0.28) 0%, rgba(13, 148, 136, 0.12) 100%);
-      border-left-color: #6366f1;
+      color: #CCFBF1;
+      background: rgba(20, 184, 166, 0.16);
+      border-left-color: #14B8A6;
       font-weight: 600;
-      box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.25);
+      box-shadow: inset 0 0 0 1px rgba(20, 184, 166, 0.25);
     }
 
     .sidebar-backdrop {
@@ -283,9 +283,9 @@
       flex-shrink: 0;
     }
     .user-pill {
-      background: #eef2ff;
-      color: #3730a3;
-      border: 1px solid #c7d2fe;
+      background: #F0FDFA;
+      color: #0F766E;
+      border: 1px solid #99F6E4;
       padding: 6px 14px;
       border-radius: 9999px;
       font-weight: 600;
@@ -2282,6 +2282,112 @@
       padding-top: 14px;
       border-top: 1px solid #f1f5f9;
     }
+
+    /* ── COMPACT SAAS WORKSPACE OVERRIDES ───────────────────────── */
+    .sidebar-brand { padding: 14px 16px !important; }
+    .sidebar-scroll { padding: 8px 10px 14px !important; }
+    .sidebar-group-label { padding: 8px 10px 3px !important; font-size: 9.5px !important; }
+    .nav-tab { padding: 7px 10px !important; font-size: 12.5px !important; gap: 8px !important; }
+
+    header.app-topbar { height: 54px !important; padding: 0 20px !important; }
+    main.tab-content-container { margin: 14px auto !important; padding: 0 20px 24px !important; }
+
+    .module-hero-card {
+      padding: 11px 16px !important;
+      margin-bottom: 12px !important;
+      border-radius: 10px !important;
+    }
+    .module-hero-title { font-size: 16px !important; margin: 0 !important; }
+    .module-hero-desc, .module-tag { display: none !important; }
+
+    .placeholder-card, .spreadsheet-card, .setup-card, .chart-box, .focus-list-card, .assessment-plan-card {
+      padding: 14px 16px !important;
+      border-radius: 10px !important;
+    }
+
+    .overview-layout { gap: 12px !important; }
+    .overview-top-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .overview-controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .overview-controls-stack .bar,
+    .overview-controls-stack .search-bar {
+      margin: 0 !important;
+      padding: 10px 12px !important;
+    }
+    .cards { gap: 10px !important; margin: 0 !important; }
+    .cards .card { padding: 12px 10px !important; }
+    .charts-row { gap: 12px !important; }
+    .two-lists-container { gap: 12px !important; }
+    .setup-grid { gap: 14px !important; }
+
+    .two-col-workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .rec-top-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 12px;
+    }
+    .rec-top-grid .rec-verify-widget { margin-bottom: 0 !important; padding: 14px 16px !important; }
+    .rec-top-grid .rec-stats-grid { margin-bottom: 0 !important; height: 100%; }
+
+    .tasks-stats-row { gap: 10px !important; margin-bottom: 12px !important; }
+    .task-stat-card { padding: 10px 12px !important; }
+    .stats-row { gap: 10px !important; margin-bottom: 12px !important; }
+    .stat-card { padding: 10px 14px !important; }
+
+    table th, table td { padding: 7px 10px !important; font-size: 12.5px !important; font-variant-numeric: tabular-nums; }
+    .card b, .stat-value, .task-stat-card b, .rec-stat-num { font-variant-numeric: tabular-nums; }
+    .primary-btn {
+      background: #0F766E !important;
+      border-color: #0F766E !important;
+      color: #FFFFFF !important;
+    }
+    .primary-btn:hover { background: #115E59 !important; border-color: #115E59 !important; }
+    .placeholder-card, .spreadsheet-card, .setup-card, .chart-box, .focus-list-card, .assessment-plan-card {
+      border: 1px solid #E4E7E4 !important;
+      border-radius: 12px !important;
+      box-shadow: 0 1px 3px rgba(13, 47, 47, 0.05) !important;
+    }
+    #req-faculty-stats.stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    #req-faculty-stats .stat-card {
+      background: #FFFFFF;
+      border: 1px solid #E4E7E4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(13, 47, 47, 0.05);
+    }
+    #req-faculty-stats .stat-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; }
+    #req-faculty-stats .stat-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 800; margin: 4px 0 2px; }
+    #req-faculty-stats .stat-desc { font-size: 11.5px; color: #64748B; }
+
+    @media (max-width: 960px) {
+      .overview-top-grid,
+      .two-col-workspace,
+      .rec-top-grid,
+      #req-faculty-stats.stats-row {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2319,8 +2425,11 @@
         <button class="nav-tab" data-tab="registration" onclick="switchTab('registration')">
           <span>🎓</span> Course Registration
         </button>
+        <button class="nav-tab" data-tab="academic-document" onclick="switchTab('academic-document')">
+          <span>📄</span> My Academic Document
+        </button>
         <button class="nav-tab" data-tab="upload" onclick="switchTab('upload')">
-          <span>📤</span> Upload Sheet
+          <span>📤</span> Auto-Upload Marks
         </button>
 
         <div class="sidebar-group-label">Advising & Workflow</div>
@@ -2390,38 +2499,40 @@
     <!-- ========================================== -->
     <div class="tab-pane active" id="tab-overview">
       <div class="overview-layout">
-        <!-- Filter Controls Bar -->
-        <div class="bar">
-          <div>
-            <label for="att">Min attendance %</label>
-            <input id="att" type="number" value="60" min="0" max="100">
-          </div>
-          <div>
-            <label for="mk">Min marks %</label>
-            <input id="mk" type="number" value="40" min="0" max="100">
-          </div>
-          <div style="padding-bottom: 6px;">
-            <label style="cursor:pointer; display: flex; align-items: center; gap: 6px;">
-              <input id="flag" type="checkbox"> Only flagged
-            </label>
-          </div>
-          <button class="primary-btn" onclick="load()">Apply Thresholds</button>
-        </div>
+        <!-- Compact Top Row: Controls (Left) + Metric Counters (Right) -->
+        <div class="overview-top-grid">
+          <div class="overview-controls-stack">
+            <div class="bar">
+              <div>
+                <label for="att">Min att. %</label>
+                <input id="att" type="number" value="60" min="0" max="100">
+              </div>
+              <div>
+                <label for="mk">Min marks %</label>
+                <input id="mk" type="number" value="40" min="0" max="100">
+              </div>
+              <div style="padding-bottom: 4px;">
+                <label style="cursor:pointer; display: flex; align-items: center; gap: 6px;">
+                  <input id="flag" type="checkbox"> Only flagged
+                </label>
+              </div>
+              <button class="primary-btn" onclick="load()">Apply</button>
+            </div>
 
-        <!-- Student Search Box -->
-        <div class="search-bar">
-          <div style="flex:1;">
-            <input id="search-student-code" type="text" placeholder="Search by Student ID (e.g. 241-35-101)..." style="width:100%;" onkeydown="if(event.key==='Enter') searchStudent()">
+            <div class="search-bar">
+              <div style="flex:1;">
+                <input id="search-student-code" type="text" placeholder="Search by Student ID (e.g. 241-35-101)..." style="width:100%;" onkeydown="if(event.key==='Enter') searchStudent()">
+              </div>
+              <button class="primary-btn" onclick="searchStudent()">Search</button>
+            </div>
+            <div id="search-error" class="alert-error" style="display:none; margin:0;"></div>
           </div>
-          <button class="primary-btn" onclick="searchStudent()">Search</button>
-        </div>
-        <div id="search-error" class="alert-error" style="display:none;"></div>
 
-        <!-- Metric Counters -->
-        <div class="cards">
-          <div class="card crit"><b id="c1">-</b>Critical</div>
-          <div class="card warn"><b id="c2">-</b>Warning</div>
-          <div class="card ok"><b id="c3">-</b>Safe</div>
+          <div class="cards">
+            <div class="card crit"><b id="c1">-</b>Critical</div>
+            <div class="card warn"><b id="c2">-</b>Warning</div>
+            <div class="card ok"><b id="c3">-</b>Safe</div>
+          </div>
         </div>
 
         <!-- Assessment Plan Overview Card -->
@@ -2450,9 +2561,9 @@
           <div class="chart-box">
             <div class="chart-title">
               <span>Student Risk Distribution</span>
-              <span class="chart-hint">Course cohort risk breakdown</span>
+              <span class="chart-hint">Cohort breakdown</span>
             </div>
-            <div style="position:relative;flex:1;min-height:220px;max-height:240px;display:flex;justify-content:center;">
+            <div style="position:relative;flex:1;min-height:175px;max-height:195px;display:flex;justify-content:center;">
               <canvas id="doughnutChart"></canvas>
             </div>
           </div>
@@ -2460,9 +2571,9 @@
           <div class="chart-box">
             <div class="chart-title">
               <span>Students per Danger Zone</span>
-              <span class="chart-hint">Enrolled students active in each danger zone</span>
+              <span class="chart-hint">Active danger zones</span>
             </div>
-            <div style="position:relative;flex:1;min-height:220px;max-height:240px;display:flex;justify-content:center;">
+            <div style="position:relative;flex:1;min-height:175px;max-height:195px;display:flex;justify-content:center;">
               <canvas id="dangerZoneChart"></canvas>
             </div>
           </div>
@@ -2597,53 +2708,69 @@
     <!-- ========================================== -->
     <!-- TAB 3: UPLOAD SHEET (File Upload Panel)   -->
     <!-- ========================================== -->
+    <!-- ========================================== -->
+    <!-- TAB 3: AUTO-UPLOAD MARKS (Side-by-Side)    -->
+    <!-- ========================================== -->
     <div class="tab-pane" id="tab-upload">
-      <div class="placeholder-card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
-          <div>
-            <h3 style="margin:0 0 6px 0; color:#1d3a8a; font-size:18px;">📤 Bulk Grade Sheet Upload</h3>
-            <p style="margin:0; font-size:13px; color:#64748b;">
-              Upload spreadsheet files (.csv, .xlsx) to import student marks and attendance records in bulk with in-memory validation preview.
-            </p>
-          </div>
-          <span style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; font-weight:700; padding:5px 12px; border-radius:99px; font-size:12px;">
-            Active · In-Memory Preview
-          </span>
-        </div>
-
-        <!-- Drag & Drop Zone -->
-        <div class="upload-dropzone" onclick="triggerTabUpload()" ondragover="event.preventDefault(); this.style.borderColor='#1d3a8a';" ondragleave="this.style.borderColor='#cbd5e1';" ondrop="handleTabUploadDrop(event)" style="cursor:pointer; border:2px dashed #cbd5e1; border-radius:10px; padding:32px 20px; text-align:center; background:#fafafa; transition:border-color 0.2s;">
-          <div style="font-size:40px; margin-bottom:8px;">📁</div>
-          <h4 style="margin:0 0 6px 0; font-size:16px; color:#1d3a8a;">Drag & Drop Your Spreadsheet Here</h4>
-          <p style="margin:0 0 14px 0; font-size:13px; color:#64748b;">
-            Supports Excel (.xlsx, .xls) and Comma-Separated Values (.csv) up to 15MB
-          </p>
-          <button type="button" class="primary-btn" style="padding:8px 18px;" onclick="event.stopPropagation(); triggerTabUpload();">Browse Computer Files</button>
-        </div>
-
-        <!-- Instructions & Template Download -->
-        <div style="margin-top:24px; display:grid; grid-template-columns: 2fr 1fr; gap:16px;">
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px;">
-            <h4 style="margin:0 0 8px 0; font-size:14px; color:#1d3a8a;">Required Spreadsheet Headers</h4>
-            <ul style="margin:0; padding-left:18px; font-size:13px; color:#475569; line-height:1.6;">
-              <li><code>student_code</code> (e.g. 241-35-101)</li>
-              <li><code>category</code> (quiz, assignment, midterm, final, presentation, attendance)</li>
-              <li><code>assessment</code> (Display name, e.g. "Quiz 1", "Midterm Exam")</li>
-              <li><code>obtained</code> (Obtained marks, numeric)</li>
-              <li><code>total</code> (Total possible marks, numeric)</li>
-            </ul>
+      <div class="two-col-workspace">
+        <!-- Left Column: Upload Controls -->
+        <div class="placeholder-card" style="border:1.5px solid #c7d2fe; background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+            <h3 style="margin:0; color:#1e1b4b; font-size:16px;">⚡ Auto-Upload Marks</h3>
+            <span style="background:#eef2ff; color:#4338ca; font-weight:700; padding:3px 9px; border-radius:99px; font-size:11px;">Sheet / Photo</span>
           </div>
 
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <h4 style="margin:0 0 6px 0; font-size:14px; color:#1d3a8a;">Template File</h4>
-              <p style="margin:0 0 12px 0; font-size:12px; color:#64748b;">
-                Download our pre-formatted spreadsheet template with DIU course columns.
-              </p>
-            </div>
-            <button type="button" class="secondary-btn" style="width:100%;" onclick="exportMarks('csv')">
-              📥 Download CSV Template
+          <div style="margin-bottom:10px;">
+            <label for="auto-upload-course-select" style="display:block; font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px;">Target Course</label>
+            <select id="auto-upload-course-select" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;"></select>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <button type="button" class="secondary-btn" onclick="downloadAutoUploadTemplate('xlsx')" style="padding:7px 10px; font-size:12px;">
+              📥 Sample Excel
             </button>
+            <button type="button" class="secondary-btn" onclick="downloadAutoUploadTemplate('csv')" style="padding:7px 10px; font-size:12px;">
+              📥 Sample CSV
+            </button>
+          </div>
+
+          <input type="file" id="auto-upload-file-input" accept=".xlsx,.xls,.csv,.jpg,.jpeg,.png,.webp" style="display:none;" onchange="handleAutoUploadFileSelect(this.files[0])">
+
+          <div id="auto-upload-dropzone" onclick="document.getElementById('auto-upload-file-input').click()"
+               ondragover="event.preventDefault(); this.style.borderColor='#4f46e5'; this.style.background='#eef2ff';"
+               ondragleave="this.style.borderColor='#a5b4fc'; this.style.background='#f8fafc';"
+               ondrop="handleAutoUploadDrop(event)"
+               style="cursor:pointer; border:2px dashed #a5b4fc; border-radius:9px; padding:18px 12px; text-align:center; background:#f8fafc; transition:all 0.2s;">
+            <div style="font-size:24px; margin-bottom:4px;">📑📸</div>
+            <div id="auto-upload-selected-name" style="font-weight:700; color:#1e1b4b; font-size:13px; margin-bottom:2px;">
+              Drop Sheet or Photo, or Click to Browse
+            </div>
+            <div style="font-size:11.5px; color:#64748b;">
+              <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>, <code>.jpg</code>, <code>.png</code>, <code>.webp</code> (Max 5 MB)
+            </div>
+          </div>
+
+          <details style="margin-top:10px; font-size:12px; color:#475569;">
+            <summary style="cursor:pointer; font-weight:600; color:#4338ca;">OCR Text Fallback (optional)</summary>
+            <textarea id="auto-upload-ocr-fallback" rows="3" placeholder="Student ID,Mid,Final,Assignment,Presentation,Quiz,Attendance&#10;241-35-301,25,35,4.5,7,13,6.5" style="width:100%; margin-top:6px; padding:7px 9px; border:1px solid #cbd5e1; border-radius:7px; font-family:monospace; font-size:11.5px;"></textarea>
+          </details>
+
+          <button type="button" id="btn-auto-upload-submit" class="primary-btn" onclick="submitAutoUploadMarks()" style="width:100%; margin-top:12px; padding:9px 14px; font-weight:700; background:#4f46e5;">
+            🚀 Upload & Auto-Update All Students
+          </button>
+          <div id="auto-upload-status-msg" style="margin-top:8px; font-size:12.5px; font-weight:600;"></div>
+        </div>
+
+        <!-- Right Column: Live Upload Results -->
+        <div class="placeholder-card" style="min-height:320px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0; color:#1e1b4b; font-size:16px;">📊 Live Auto-Update Results</h3>
+            <span style="font-size:11.5px; color:#64748b;">Mid · Final · Assign · Pres · Quiz · Att</span>
+          </div>
+          <div id="auto-upload-results">
+            <div class="empty-state" style="padding:48px 16px; border:1px dashed #e2e8f0; border-radius:8px;">
+              Upload a mark sheet or photo on the left to automatically update all 6 mark categories, grades, and Student Academic Documents.
+            </div>
           </div>
         </div>
       </div>
@@ -2671,7 +2798,7 @@
           <div class="setup-card-title">
             <span>➕ Add New Course</span>
           </div>
-          <div class="setup-card-subtitle">Create a new course cohort. It automatically receives the default 105-mark plan.</div>
+          <div class="setup-card-subtitle">Create a new course cohort. It automatically receives the default 100-mark plan.</div>
 
           <div id="course-success-msg" class="alert-success" style="display:none;"></div>
           <div id="course-error-msg" class="alert-error" style="display:none;"></div>
@@ -2772,7 +2899,7 @@
 
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; background:#f8fafc; padding:10px 14px; border-radius:6px; border:1px solid #e2e8f0;">
               <div id="plan-sum-preview" style="font-size:13px; font-weight:600; color:#475569;">
-                Total Sum: <span id="plan-preview-num" style="font-size:15px; font-weight:700;">105</span> marks
+                Total Sum: <span id="plan-preview-num" style="font-size:15px; font-weight:700;">100</span> marks
               </div>
               <div style="font-size:12px; color:#64748b;">
                 Summing to 105 or 100 is supported. Unfinalized categories scale to assessed marks so far.
@@ -2946,6 +3073,33 @@
     <!-- ========================================== -->
     <!-- TAB: COURSE REGISTRATION (FR-02)           -->
     <!-- ========================================== -->
+    <!-- ========================================== -->
+    <!-- STUDENT / FACULTY LIVE ACADEMIC DOCUMENT TAB -->
+    <!-- ========================================== -->
+    <div class="tab-pane" id="tab-academic-document">
+      <div class="placeholder-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <h3 id="academic-doc-heading" style="margin:0 0 4px 0; color:#0D2F2F; font-size:18px;">My Academic Document</h3>
+            <p style="margin:0; font-size:12.5px; color:#64748B;">
+              Live auto-updated performance breakdown across all registered courses.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div id="faculty-doc-picker-bar" style="display:none; gap:6px; align-items:center;">
+              <select id="faculty-doc-student-select" onchange="loadStudentAcademicDocument()" style="padding:7px 10px; border:1px solid #E4E7E4; border-radius:8px; font-size:12.5px; background:#FFFFFF; min-width:210px;"></select>
+            </div>
+            <button type="button" class="secondary-btn" onclick="loadStudentAcademicDocument()">Refresh</button>
+            <button type="button" class="primary-btn" onclick="downloadAcademicDocumentPdf()">Download Official PDF</button>
+          </div>
+        </div>
+
+        <div id="student-doc-container">
+          <div class="empty-state">Loading live academic document...</div>
+        </div>
+      </div>
+    </div>
+
     <div class="tab-pane" id="tab-registration">
       <div class="fr04-toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
         <div>
@@ -3622,7 +3776,6 @@
     <!-- ========================================== -->
     <div class="tab-pane" id="tab-recommendations">
 
-      <!-- ── Module Hero ─────────────────────────────────────────── -->
       <div class="module-hero-card">
         <div class="module-hero-header">
           <h2 class="module-hero-title"><span>📜</span> Recommendation Letters</h2>
@@ -3630,46 +3783,46 @@
         </div>
         <p class="module-hero-desc">
           AI-powered institutional recommendation letters with public authenticity verification.
-          Faculty draft and finalize with real course marks; students download signed PDF/TXT.
         </p>
       </div>
 
-      <!-- ── Public Verification Widget ─────────────────────────── -->
-      <div class="rec-verify-widget">
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-          <span style="font-size:18px;">🛡️</span>
-          <span style="font-weight:700; font-size:14px; color:#1e293b;">Public Authenticity Verifier</span>
-          <span style="font-size:11px; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; border-radius:6px; padding:2px 8px; font-weight:600;">Open to All · No Login Required</span>
+      <div class="rec-top-grid">
+        <!-- ── Public Verification Widget ─────────────────────────── -->
+        <div class="rec-verify-widget">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <span style="font-size:16px;">🛡️</span>
+            <span style="font-weight:700; font-size:13.5px; color:#1e293b;">Public Authenticity Verifier</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input id="rec-verify-input" type="text" placeholder="Enter code e.g. REC-DIU-20268801"
+              style="flex:1; min-width:180px; padding:8px 12px; border:1.5px solid #cbd5e1; border-radius:7px; font-size:13px; font-family:monospace; letter-spacing:0.5px;"
+              onkeydown="if(event.key==='Enter') verifyRecommendationCode()">
+            <button class="primary-btn" onclick="verifyRecommendationCode()" style="white-space:nowrap; padding:8px 14px;">
+              🔍 Verify
+            </button>
+          </div>
+          <div id="rec-verify-result" style="margin-top:10px; display:none;"></div>
         </div>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <input id="rec-verify-input" type="text" placeholder="Enter code e.g. REC-DIU-20268801"
-            style="flex:1; min-width:220px; padding:9px 14px; border:1.5px solid #cbd5e1; border-radius:7px; font-size:13px; font-family:monospace; letter-spacing:0.5px;"
-            onkeydown="if(event.key==='Enter') verifyRecommendationCode()">
-          <button class="primary-btn" onclick="verifyRecommendationCode()" style="white-space:nowrap;">
-            🔍 Verify Authenticity
-          </button>
-        </div>
-        <div id="rec-verify-result" style="margin-top:12px; display:none;"></div>
-      </div>
 
-      <!-- ── Summary Stats (Faculty / Dept Head only) ───────────── -->
-      <div id="rec-stats-bar" style="display:none;">
-        <div class="rec-stats-grid">
-          <div class="rec-stat-card rec-stat-requested">
-            <div class="rec-stat-num" id="rec-stat-num-requested">0</div>
-            <div class="rec-stat-label">Requested</div>
-          </div>
-          <div class="rec-stat-card rec-stat-draft">
-            <div class="rec-stat-num" id="rec-stat-num-draft">0</div>
-            <div class="rec-stat-label">Drafts</div>
-          </div>
-          <div class="rec-stat-card rec-stat-finalized">
-            <div class="rec-stat-num" id="rec-stat-num-finalized">0</div>
-            <div class="rec-stat-label">Finalized</div>
-          </div>
-          <div class="rec-stat-card rec-stat-rejected">
-            <div class="rec-stat-num" id="rec-stat-num-rejected">0</div>
-            <div class="rec-stat-label">Rejected</div>
+        <!-- ── Summary Stats (Faculty / Dept Head only) ───────────── -->
+        <div id="rec-stats-bar" style="display:none;">
+          <div class="rec-stats-grid">
+            <div class="rec-stat-card rec-stat-requested">
+              <div class="rec-stat-num" id="rec-stat-num-requested">0</div>
+              <div class="rec-stat-label">Requested</div>
+            </div>
+            <div class="rec-stat-card rec-stat-draft">
+              <div class="rec-stat-num" id="rec-stat-num-draft">0</div>
+              <div class="rec-stat-label">Drafts</div>
+            </div>
+            <div class="rec-stat-card rec-stat-finalized">
+              <div class="rec-stat-num" id="rec-stat-num-finalized">0</div>
+              <div class="rec-stat-label">Finalized</div>
+            </div>
+            <div class="rec-stat-card rec-stat-rejected">
+              <div class="rec-stat-num" id="rec-stat-num-rejected">0</div>
+              <div class="rec-stat-label">Rejected</div>
+            </div>
           </div>
         </div>
       </div>
@@ -4853,6 +5006,12 @@
       if (tabId === 'registration') {
         loadCourseCatalogTab();
       }
+      if (tabId === 'academic-document') {
+        loadStudentAcademicDocument();
+      }
+      if (tabId === 'upload') {
+        populateAutoUploadCourses();
+      }
       if (tabId === 'audit') {
         loadAuditLogs();
       }
@@ -5081,6 +5240,7 @@
         const user = await userRes.json();
         currentUserProfile = user;
         activeUserRole = user.role || "faculty";
+        applyRoleSidebar(activeUserRole);
         const roleLabel = { faculty: 'Faculty', dept_head: 'Dept Head', student: 'Student' }[user.role] || user.role;
         document.getElementById("user-display").textContent = `${user.name} · ${roleLabel}`;
         // Load notifications after user is confirmed
@@ -5116,10 +5276,13 @@
       const courseSelect = document.getElementById("course");
       if (!Array.isArray(cs) || cs.length === 0) {
         courseSelect.innerHTML = `<option value="">No courses assigned</option>`;
-        document.getElementById("table-container").innerHTML = `<div class="empty-state">No courses are currently assigned to your faculty account.</div>`;
+        document.getElementById("table-container").innerHTML = `<div class="empty-state">No courses are currently assigned to your account.</div>`;
         document.getElementById("c1").textContent = "0";
         document.getElementById("c2").textContent = "0";
         document.getElementById("c3").textContent = "0";
+        if (activeUserRole === "student") {
+          switchTab("academic-document");
+        }
         return;
       }
 
@@ -10284,6 +10447,347 @@
         await loadCourseCatalogTab();
       } catch (e) {
         console.error("Register course error:", e);
+      }
+    }
+
+    // =========================================================================
+    // PHASE 2: AUTO-UPLOAD MARKS (SHEET / PHOTO) & STUDENT ACADEMIC DOCUMENT
+    // =========================================================================
+    let selectedAutoUploadFile = null;
+
+    function populateAutoUploadCourses() {
+      const mainSel = document.getElementById("course");
+      const targetSel = document.getElementById("auto-upload-course-select");
+      if (!mainSel || !targetSel) return;
+      targetSel.innerHTML = mainSel.innerHTML;
+      if (mainSel.value) targetSel.value = mainSel.value;
+    }
+
+    function handleAutoUploadFileSelect(file) {
+      if (!file) return;
+      selectedAutoUploadFile = file;
+      const label = document.getElementById("auto-upload-selected-name");
+      if (label) label.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    }
+
+    function handleAutoUploadDrop(e) {
+      e.preventDefault();
+      const dz = document.getElementById("auto-upload-dropzone");
+      if (dz) {
+        dz.style.borderColor = "#a5b4fc";
+        dz.style.background = "#f8fafc";
+      }
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleAutoUploadFileSelect(e.dataTransfer.files[0]);
+      }
+    }
+
+    async function downloadAutoUploadTemplate(fmt) {
+      populateAutoUploadCourses();
+      const courseId = document.getElementById("auto-upload-course-select")?.value || document.getElementById("course")?.value;
+      if (!courseId) {
+        alert("Please select a course first.");
+        return;
+      }
+      try {
+        const res = await fetch(`/api/courses/${courseId}/marks/auto-upload-template?format=${fmt}`, {
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Failed to download template.");
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `course_${courseId}_marks_template.${fmt}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        console.error("Template download error:", e);
+        alert("Network error downloading template.");
+      }
+    }
+
+    async function submitAutoUploadMarks() {
+      populateAutoUploadCourses();
+      const courseId = document.getElementById("auto-upload-course-select")?.value || document.getElementById("course")?.value;
+      const statusEl = document.getElementById("auto-upload-status-msg");
+      const resultsEl = document.getElementById("auto-upload-results");
+      const btn = document.getElementById("btn-auto-upload-submit");
+      const ocrText = (document.getElementById("auto-upload-ocr-fallback")?.value || "").trim();
+
+      if (!courseId) {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Please select a target course.";
+        return;
+      }
+      if (!selectedAutoUploadFile) {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Please choose a .xlsx, .csv, or image file first.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", selectedAutoUploadFile);
+      if (ocrText) formData.append("ocr_text", ocrText);
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Extracting & Auto-Updating...";
+      statusEl.style.color = "#4338ca";
+      statusEl.textContent = "Processing file and updating registered student documents...";
+
+      try {
+        const res = await fetch(`/api/courses/${courseId}/auto-upload-marks`, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${getToken()}` },
+          body: formData
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = data.detail || `Auto-upload failed (${res.status})`;
+          resultsEl.innerHTML = `<div class="alert-error" style="margin:0;">${escapeHtml(data.detail || "Upload failed")}</div>`;
+          return;
+        }
+
+        statusEl.style.color = "#15803d";
+        statusEl.textContent = `✓ ${data.message} (Source: ${data.source_type})`;
+
+        const fmtMark = v => (v === null || v === undefined) ? "-" : v;
+        const rowsHtml = (data.updated_students || []).map(st => `
+          <tr>
+            <td><b>${escapeHtml(st.student_code)}</b><br><span style="font-size:12px;color:#64748b;">${escapeHtml(st.student_name)}</span></td>
+            <td>${fmtMark(st.new_marks.mid)}</td>
+            <td>${fmtMark(st.new_marks.final)}</td>
+            <td>${fmtMark(st.new_marks.assignment)}</td>
+            <td>${fmtMark(st.new_marks.presentation)}</td>
+            <td>${fmtMark(st.new_marks.quiz)}</td>
+            <td>${fmtMark(st.new_marks.attendance)}</td>
+            <td><b>${st.total_obtained}</b> / ${st.total_assessed_max}</td>
+            <td><b>${st.percentage}%</b></td>
+            <td><span style="font-weight:700;">${escapeHtml(st.letter_grade)}</span> (${st.gpa.toFixed(2)})</td>
+            <td><span class="badge ${st.danger_status}">${escapeHtml(st.danger_status.toUpperCase())}</span></td>
+          </tr>
+        `).join("");
+
+        const unmatchedHtml = (data.unmatched_rows && data.unmatched_rows.length > 0)
+          ? `<div style="margin-top:12px; padding:10px 12px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:12.5px; color:#92400e;">
+               <b>Unmatched Rows (${data.unmatched_rows.length} not registered in this course):</b>
+               ${data.unmatched_rows.map(u => `Row ${u.row_index}: ${escapeHtml(u.student_id || u.student_name || "Unknown")}`).join(" · ")}
+             </div>`
+          : "";
+
+        resultsEl.innerHTML = `
+          <div style="border:1px solid #cbd5e1; border-radius:10px; padding:14px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h4 style="margin:0; color:#1e1b4b;">Auto-Update Summary (${data.updated_count} Updated)</h4>
+              <span style="font-size:12px; color:#475569;">Auto-created columns: ${data.auto_created_assessments?.length ? escapeHtml(data.auto_created_assessments.join(", ")) : "All 6 existed"}</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                <thead>
+                  <tr style="background:#f1f5f9; text-align:left;">
+                    <th style="padding:8px;">Student</th><th>Mid</th><th>Final</th><th>Assign.</th><th>Pres.</th><th>Quiz</th><th>Att.</th><th>Total</th><th>%</th><th>Grade</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml || '<tr><td colspan="11" style="padding:12px;text-align:center;">No registered students matched.</td></tr>'}</tbody>
+              </table>
+            </div>
+            ${unmatchedHtml}
+          </div>
+        `;
+        resultsEl.style.display = "block";
+        if (typeof load === "function") load();
+      } catch (e) {
+        console.error("Auto-upload error:", e);
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Server connection error during auto-upload.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Upload & Auto-Update All Students";
+      }
+    }
+
+    function applyRoleSidebar(role) {
+      const studentAllowed = new Set(["overview", "registration", "academic-document", "requests", "recommendations"]);
+      const isStudent = (role === "student");
+
+      document.querySelectorAll("#main-nav-tabs .nav-tab").forEach(btn => {
+        const tab = btn.dataset.tab;
+        if (isStudent) {
+          btn.style.display = studentAllowed.has(tab) ? "flex" : "none";
+        } else {
+          btn.style.display = "flex";
+        }
+        if (tab === "academic-document") {
+          btn.innerHTML = isStudent
+            ? `<span>📄</span> My Academic Document`
+            : `<span>📄</span> Student Marksheets`;
+        }
+      });
+
+      // Hide group labels that have no visible tabs underneath them
+      const navContainer = document.getElementById("main-nav-tabs");
+      if (navContainer) {
+        let currentLabel = null;
+        let hasVisible = false;
+        Array.from(navContainer.children).forEach(el => {
+          if (el.classList.contains("sidebar-group-label")) {
+            if (currentLabel) currentLabel.style.display = hasVisible ? "block" : "none";
+            currentLabel = el;
+            hasVisible = false;
+          } else if (el.classList.contains("nav-tab") && el.style.display !== "none") {
+            hasVisible = true;
+          }
+        });
+        if (currentLabel) currentLabel.style.display = hasVisible ? "block" : "none";
+      }
+
+      const docHeading = document.getElementById("academic-doc-heading");
+      if (docHeading) {
+        docHeading.textContent = isStudent ? "My Academic Document" : "Student Marksheet Viewer";
+      }
+      const pickerBar = document.getElementById("faculty-doc-picker-bar");
+      if (pickerBar) {
+        pickerBar.style.display = isStudent ? "none" : "flex";
+      }
+    }
+
+    async function ensureFacultyDocStudentList() {
+      const sel = document.getElementById("faculty-doc-student-select");
+      if (!sel || activeUserRole === "student") return;
+      if (sel.options.length > 0 && sel.value) return;
+
+      const courseId = document.getElementById("course")?.value;
+      if (!courseId) return;
+      try {
+        const res = await fetch(`/api/courses/${courseId}/performance-warnings`, { headers: authHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const students = data.all_students || data.students || [];
+        if (students.length === 0) {
+          sel.innerHTML = `<option value="">No enrolled students</option>`;
+          return;
+        }
+        sel.innerHTML = students.map(s => `<option value="${escapeHtml(s.student_code)}">${escapeHtml(s.student_code)} — ${escapeHtml(s.name)}</option>`).join("");
+      } catch (e) {
+        console.error("Failed to load student list for marksheet viewer:", e);
+      }
+    }
+
+    async function loadStudentAcademicDocument() {
+      const container = document.getElementById("student-doc-container");
+      if (!container) return;
+      container.innerHTML = `<div class="empty-state">Loading live academic document...</div>`;
+
+      let targetId = "me";
+      if (activeUserRole !== "student") {
+        await ensureFacultyDocStudentList();
+        const sel = document.getElementById("faculty-doc-student-select");
+        if (!sel || !sel.value) {
+          container.innerHTML = `<div class="empty-state">Select a course with enrolled students to preview a student's official marksheet.</div>`;
+          return;
+        }
+        targetId = sel.value;
+      }
+
+      try {
+        const res = await fetch(`/api/students/${encodeURIComponent(targetId)}/academic-document`, { headers: authHeaders() });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          container.innerHTML = `<div class="empty-state">${escapeHtml(err.detail || "Academic document not available.")}</div>`;
+          return;
+        }
+        const doc = await res.json();
+        const fmtComp = c => (!c || c.status === "pending") ? `<span style="color:#94a3b8;">-</span>` : `<b>${c.obtained}</b>/${c.max}`;
+        const rowsHtml = (doc.courses || []).map(c => `
+          <tr>
+            <td><b>${escapeHtml(c.course_code)}</b><br><span style="font-size:12px;color:#64748b;">${escapeHtml(c.course_name)}</span></td>
+            <td>${fmtComp(c.marks.mid)}</td>
+            <td>${fmtComp(c.marks.final)}</td>
+            <td>${fmtComp(c.marks.assignment)}</td>
+            <td>${fmtComp(c.marks.presentation)}</td>
+            <td>${fmtComp(c.marks.quiz)}</td>
+            <td>${fmtComp(c.marks.attendance)}</td>
+            <td><b>${c.total_obtained}</b> / ${c.total_assessed_max || c.total_plan_max}</td>
+            <td><b>${c.percentage}%</b></td>
+            <td><b>${escapeHtml(c.letter_grade)}</b> (${c.gpa.toFixed(2)})</td>
+            <td><span class="badge ${c.danger_status}">${escapeHtml(c.danger_status.toUpperCase())}</span></td>
+          </tr>
+        `).join("");
+
+        container.innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:16px;">
+            <div style="background:#F6F7F5; border:1px solid #E4E7E4; border-radius:10px; padding:12px;">
+              <div style="font-size:11px; color:#64748B; font-weight:700; text-transform:uppercase;">Student</div>
+              <div style="font-size:15px; font-weight:700; color:#0F1F1F;">${escapeHtml(doc.student_name)}</div>
+              <div style="font-size:12px; color:#3F5252;">ID: ${escapeHtml(doc.student_code)}</div>
+            </div>
+            <div style="background:#F0FDFA; border:1px solid #99F6E4; border-radius:10px; padding:12px;">
+              <div style="font-size:11px; color:#0F766E; font-weight:700; text-transform:uppercase;">Overall Standing</div>
+              <div style="font-size:20px; font-weight:800; color:#0D2F2F;">${doc.overall_percentage}%</div>
+              <div style="font-size:12px; color:#0F766E;">Grade ${escapeHtml(doc.overall_letter_grade)} · GPA ${doc.overall_gpa.toFixed(2)}</div>
+            </div>
+            <div style="background:#F6F7F5; border:1px solid #E4E7E4; border-radius:10px; padding:12px;">
+              <div style="font-size:11px; color:#64748B; font-weight:700; text-transform:uppercase;">Academic Status</div>
+              <div style="font-size:16px; font-weight:800; margin-top:4px;"><span class="badge ${doc.overall_danger_status}">${escapeHtml(doc.overall_danger_status.toUpperCase())}</span></div>
+              <div style="font-size:11px; color:#64748B; margin-top:4px;">Updated: ${escapeHtml((doc.last_updated || "").slice(0, 19).replace("T", " "))}</div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+              <thead>
+                <tr style="background:#0D2F2F; color:#fff; text-align:left;">
+                  <th style="padding:9px;">Course</th><th>Mid</th><th>Final</th><th>Assign.</th><th>Pres.</th><th>Quiz</th><th>Att.</th><th>Total</th><th>%</th><th>Grade</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml || '<tr><td colspan="11" style="padding:16px;text-align:center;color:#64748b;">No registered courses yet.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (e) {
+        console.error("Failed to load academic document:", e);
+        container.innerHTML = `<div class="empty-state">Error loading academic document.</div>`;
+      }
+    }
+
+    async function downloadAcademicDocumentPdf() {
+      let targetId = "me";
+      if (activeUserRole !== "student") {
+        await ensureFacultyDocStudentList();
+        const sel = document.getElementById("faculty-doc-student-select");
+        if (!sel || !sel.value) {
+          alert("Please select a student first.");
+          return;
+        }
+        targetId = sel.value;
+      }
+      try {
+        const res = await fetch(`/api/students/${encodeURIComponent(targetId)}/academic-document/pdf`, { headers: authHeaders() });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Unable to generate PDF document.");
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Acadex_Transcript_${targetId}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        console.error("PDF download error:", e);
+        alert("Failed to download PDF.");
       }
     }
 

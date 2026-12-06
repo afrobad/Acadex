@@ -46,7 +46,7 @@ def test_danger_zone_rules_api_crud_and_validation(faculty1_token, faculty2_toke
     assert data["midterm_limit"] == 15.0
     assert data["class_limit"] == 15.0
     assert data["max_possible"]["quiz"] == 15.0
-    assert data["max_possible"]["midterm"] == 30.0
+    assert data["max_possible"]["midterm"] == 25.0
     assert data["max_possible"]["class"] == 20.0  # 7 att + 5 asgn + 8 pres = 20
 
     # 1d. Validation: Quiz limit exceeds plan max (16 > 15) -> 422
@@ -107,7 +107,7 @@ def test_danger_zone_each_alone_is_warning():
         db.add(m.Mark(student_id=st.id, course_id=1, category="attendance", assessment="Attendance", obtained=7.0, total=7.0))
         db.add(m.Mark(student_id=st.id, course_id=1, category="assignment", assessment="Assignment", obtained=5.0, total=5.0))
         db.add(m.Mark(student_id=st.id, course_id=1, category="presentation", assessment="Presentation", obtained=6.0, total=8.0))
-        db.add(m.Mark(student_id=st.id, course_id=1, category="midterm", assessment="Midterm", obtained=20.0, total=30.0))
+        db.add(m.Mark(student_id=st.id, course_id=1, category="midterm", assessment="Midterm", obtained=20.0, total=25.0))
         db.add(m.Mark(student_id=st.id, course_id=1, category="quiz", assessment="Quiz 1", obtained=8.0, total=15.0))
         db.commit()
 
@@ -121,14 +121,14 @@ def test_danger_zone_each_alone_is_warning():
         db.query(m.Mark).filter_by(student_id=st.id, category="quiz").delete()
         db.query(m.Mark).filter_by(student_id=st.id, category="midterm").delete()
         db.add(m.Mark(student_id=st.id, course_id=1, category="quiz", assessment="Quiz 1", obtained=12.0, total=15.0))
-        db.add(m.Mark(student_id=st.id, course_id=1, category="midterm", assessment="Midterm", obtained=12.0, total=30.0))
+        db.add(m.Mark(student_id=st.id, course_id=1, category="midterm", assessment="Midterm", obtained=12.0, total=25.0))
         db.commit()
 
         d_mid = compute_student_detail(db, 1, st)
         assert d_mid["danger_zones"] == ["midterm"]
         assert d_mid["level"] == "warning"
         assert len(d_mid["reasons"]) == 1
-        assert "Midterm 12.0/30 is below the danger limit 15" in d_mid["reasons"][0]
+        assert "Midterm 12.0/25 is below the danger limit 15" in d_mid["reasons"][0]
 
         # Case 2c: Only Class in danger (13/20 < 15.0), Quiz safe (12/15 >= 10.0), Midterm safe (20/30 >= 15.0)
         # Lower class marks: Attendance 5/7, Assignment 3/5, Presentation 5/8 = 13.0 / 20.0 (< 15.0)
@@ -137,7 +137,7 @@ def test_danger_zone_each_alone_is_warning():
         db.add(m.Mark(student_id=st.id, course_id=1, category="assignment", assessment="Assignment", obtained=3.0, total=5.0))
         db.add(m.Mark(student_id=st.id, course_id=1, category="presentation", assessment="Presentation", obtained=5.0, total=8.0))
         db.add(m.Mark(student_id=st.id, course_id=1, category="quiz", assessment="Quiz 1", obtained=12.0, total=15.0))
-        db.add(m.Mark(student_id=st.id, course_id=1, category="midterm", assessment="Midterm", obtained=20.0, total=30.0))
+        db.add(m.Mark(student_id=st.id, course_id=1, category="midterm", assessment="Midterm", obtained=20.0, total=25.0))
         db.commit()
 
         d_cls = compute_student_detail(db, 1, st)
@@ -259,7 +259,7 @@ def test_danger_zone_exact_boundary():
     try:
         # Exactly at limit: Quiz = 10.0, Midterm = 15.0, Class = 15.0 (5.0 + 4.0 + 6.0)
         q_mark = m.Mark(student_id=st.id, course_id=1, category="quiz", assessment="Quiz 1", obtained=10.0, total=15.0)
-        m_mark = m.Mark(student_id=st.id, course_id=1, category="midterm", assessment="Midterm", obtained=15.0, total=30.0)
+        m_mark = m.Mark(student_id=st.id, course_id=1, category="midterm", assessment="Midterm", obtained=15.0, total=25.0)
         a_mark = m.Mark(student_id=st.id, course_id=1, category="attendance", assessment="Attendance", obtained=5.0, total=7.0)
         as_mark = m.Mark(student_id=st.id, course_id=1, category="assignment", assessment="Assignment", obtained=4.0, total=5.0)
         p_mark = m.Mark(student_id=st.id, course_id=1, category="presentation", assessment="Presentation", obtained=6.0, total=8.0)

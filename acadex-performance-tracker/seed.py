@@ -89,26 +89,26 @@ def seed_database(verbose=True):
         db.flush()
 
     # 4. Assessment Plans
-    # 105 Plan (Quiz 15, Assignment 5, Midterm 30, Final 40, Presentation 8, Attendance 7)
-    plan_105 = [
+    # 100 Plan (Quiz 15, Assignment 5, Midterm 25, Final 40, Presentation 8, Attendance 7)
+    plan_100_diu = [
         ("quiz", 15.0),
         ("assignment", 5.0),
-        ("midterm", 30.0),
+        ("midterm", 25.0),
         ("final", 40.0),
         ("presentation", 8.0),
         ("attendance", 7.0),
     ]
 
-    # SE 331 Plan (105)
-    for cat, max_m in plan_105:
+    # SE 331 Plan (100)
+    for cat, max_m in plan_100_diu:
         db.add(m.AssessmentPlan(course_id=course_se331.id, category=cat, max_marks=max_m))
 
-    # SE 311 Plan (105)
-    for cat, max_m in plan_105:
+    # SE 311 Plan (100)
+    for cat, max_m in plan_100_diu:
         db.add(m.AssessmentPlan(course_id=course_se311.id, category=cat, max_marks=max_m))
 
-    # CSE 221 Plan (105)
-    for cat, max_m in plan_105:
+    # CSE 221 Plan (100)
+    for cat, max_m in plan_100_diu:
         db.add(m.AssessmentPlan(course_id=course_cse221.id, category=cat, max_marks=max_m))
 
     # SE 412 Plan (100) - Second Faculty
@@ -133,12 +133,12 @@ def seed_database(verbose=True):
     # 4c. Assessment Items (FR-04)
     items_se331 = [
         ("Quiz 1", "quiz", 10.0),
-        ("Quiz 2", "quiz", 10.0),
+        ("Quiz 2", "quiz", 5.0),
         ("Assignment", "assignment", 5.0),
         ("Presentation", "presentation", 8.0),
-        ("Midterm", "midterm", 30.0),
+        ("Midterm", "midterm", 25.0),
         ("Attendance", "attendance", 7.0),
-        ("Final", "final", 30.0),
+        ("Final", "final", 40.0),
     ]
     for n, cat, mm in items_se331:
         db.add(m.AssessmentItem(course_id=course_se331.id, name=n, category=cat, max_marks=mm))
@@ -607,7 +607,43 @@ def seed_database(verbose=True):
 
     return db
 
-db = seed_database(verbose=False)
+
+def seed_if_empty(verbose=False):
+    """Idempotent startup seeder: seeds demo users and sample courses only if DB has no users."""
+    Base.metadata.create_all(engine)
+    db = SessionLocal()
+    try:
+        has_demo_faculty = db.query(m.User).filter(m.User.email == "faculty@diu.edu.bd").first() is not None
+        has_demo_student = db.query(m.User).filter(m.User.email == "student@diu.edu.bd").first() is not None
+        has_demo_head = db.query(m.User).filter(m.User.email == "head@diu.edu.bd").first() is not None
+        user_count = db.query(m.User).count()
+
+        if user_count == 0:
+            db.close()
+            return seed_database(verbose=verbose)
+
+        # Ensure demo accounts exist even if DB was partially populated
+        if not (has_demo_faculty and has_demo_student and has_demo_head):
+            if not has_demo_faculty:
+                db.add(m.User(name="Dr. Kamrul Hasan", email="faculty@diu.edu.bd", hashed_password=hash_password("Password123"), role="faculty"))
+            if not has_demo_head:
+                db.add(m.User(name="Prof. Dr. Syed Akhter Hossain", email="head@diu.edu.bd", hashed_password=hash_password("Password123"), role="dept_head"))
+            if not has_demo_student:
+                db.add(m.User(name="Tanvir Rahman", email="student@diu.edu.bd", hashed_password=hash_password("Password123"), role="student"))
+                if not db.query(m.Student).filter(m.Student.email == "student@diu.edu.bd").first():
+                    db.add(m.Student(student_code="241-35-301", name="Tanvir Rahman", email="student@diu.edu.bd"))
+            db.commit()
+        return db
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
 
 if __name__ == "__main__":
-    seed_database(verbose=True)
+    import sys
+    if "--reset" in sys.argv:
+        seed_database(verbose=True)
+    else:
+        seed_if_empty(verbose=True)

@@ -1,12 +1,15 @@
 import re
 import io
 import csv
+import json
 import datetime
 import uuid
 import html
+from pathlib import Path
+from contextlib import asynccontextmanager
 import openpyxl
 from typing import Optional, List, Dict, Any
-from fastapi import FastAPI, Depends, HTTPException, Query, status, UploadFile, File
+from fastapi import FastAPI, Depends, HTTPException, Query, status, UploadFile, File, Form
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy import text
@@ -15,11 +18,19 @@ from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
-from .database import Base, engine, get_db
+from .database import Base, engine, get_db, DATABASE_URL
 from . import models as m
 from . import schemas as s
 from .tracker import compute_warnings, compute_student_detail
 from . import ai_service
+from .auto_marks import (
+    parse_spreadsheet_bytes,
+    parse_ocr_text_fallback,
+    extract_marks_from_image_gemini,
+    process_auto_marks_upload,
+    build_student_academic_document,
+    generate_academic_document_pdf,
+)
 from .auth import (
     hash_password,
     verify_password,
@@ -29,19 +40,58 @@ from .auth import (
 )
 from .audit import log_audit
 
-Base.metadata.create_all(engine)
+BASE_DIR = Path(__file__).resolve().parent.parent
+STATIC_DIR = BASE_DIR / "static"
 
 
 def _ensure_sqlite_schema():
     """Safely add new columns to existing SQLite tables if missing."""
+    if not DATABASE_URL.startswith("sqlite"):
+        return
+    migrations = {
+        "courses": [
+            ("credits", "INTEGER NOT NULL DEFAULT 3"),
+            ("is_marks_locked", "BOOLEAN NOT NULL DEFAULT 0"),
+        ],
+        "students": [
+            ("email", "VARCHAR"),
+        ],
+        "recommendation_letters": [
+            ("verification_code", "VARCHAR"),
+        ],
+    }
     with engine.begin() as conn:
-        cols = [row[1] for row in conn.execute(text("PRAGMA table_info(courses)")).fetchall()]
-        if cols and "credits" not in cols:
-            conn.execute(text("ALTER TABLE courses ADD COLUMN credits INTEGER NOT NULL DEFAULT 3"))
+        for table, cols_to_add in migrations.items():
+            existing_cols = [row[1] for row in conn.execute(text(f"PRAGMA table_info({table})")).fetchall()]
+            if not existing_cols:
+                continue
+            for col_name, col_def in cols_to_add:
+                if col_name not in existing_cols:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col_name} {col_def}"))
 
 
+def _init_database_on_startup():
+    """Create missing tables, apply safe SQLite column migrations, and seed if empty."""
+    Base.metadata.create_all(bind=engine)
+    _ensure_sqlite_schema()
+    try:
+        from seed import seed_if_empty
+        seed_if_empty(verbose=False)
+    except Exception:
+        pass
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    _init_database_on_startup()
+    yield
+
+
+# Ensure tables exist at import time as well for TestClient / scripts
+Base.metadata.create_all(bind=engine)
 _ensure_sqlite_schema()
-app = FastAPI(title="Acadex - Performance Tracker (FR-03)")
+
+app = FastAPI(title="Acadex - AI Faculty Operations & Performance Tracker", lifespan=lifespan)
 
 @app.post("/api/auth/register", response_model=s.Token, status_code=status.HTTP_201_CREATED)
 def register(payload: s.UserRegister, db: Session = Depends(get_db)):
@@ -53,15 +103,30 @@ def register(payload: s.UserRegister, db: Session = Depends(get_db)):
             detail="Email is already registered"
         )
 
-    user = m.User(
-        name=payload.name.strip(),
-        email=email_clean,
-        hashed_password=hash_password(payload.password),
-        role=payload.role
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
+    try:
+        user = m.User(
+            name=payload.name.strip(),
+            email=email_clean,
+            hashed_password=hash_password(payload.password),
+            role=payload.role
+        )
+        db.add(user)
+        db.flush()
+
+        if user.role == "student":
+            _resolve_student_for_user(db, user, create_if_missing=True)
+
+        db.commit()
+        db.refresh(user)
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Registration failed: {str(exc)}"
+        )
 
     token = create_access_token({"sub": str(user.id), "email": user.email, "role": user.role})
     return {
@@ -97,8 +162,11 @@ def my_courses(
     current_user: m.User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    # Faculty sees only own courses (RBAC)
-    cs = db.query(m.Course).filter_by(faculty_id=current_user.id).all()
+    # Faculty sees only own courses (RBAC); Dept Head sees all courses
+    if (current_user.role or "").lower() == "dept_head":
+        cs = db.query(m.Course).all()
+    else:
+        cs = db.query(m.Course).filter_by(faculty_id=current_user.id).all()
     return [{"id": c.id, "code": c.code, "name": c.name} for c in cs]
 
 @app.post("/api/courses", response_model=s.CourseOut, status_code=status.HTTP_201_CREATED)
@@ -131,11 +199,11 @@ def create_course(
     db.flush()
 
     # Automatically create the default AssessmentPlan:
-    # quiz 15, assignment 5, midterm 30, final 40, presentation 8, attendance 7
+    # quiz 15, assignment 5, midterm 25, final 40, presentation 8, attendance 7
     default_plan = [
         ("quiz", 15.0),
         ("assignment", 5.0),
-        ("midterm", 30.0),
+        ("midterm", 25.0),
         ("final", 40.0),
         ("presentation", 8.0),
         ("attendance", 7.0),
@@ -510,7 +578,7 @@ def get_danger_zone_rules(
     plans = db.query(m.AssessmentPlan).filter_by(course_id=course_id).all()
     plan_map = {p.category.lower(): p.max_marks for p in plans}
     quiz_max = plan_map.get("quiz", 15.0)
-    midterm_max = plan_map.get("midterm", 30.0)
+    midterm_max = plan_map.get("midterm", 25.0)
     class_max = plan_map.get("attendance", 7.0) + plan_map.get("assignment", 5.0) + plan_map.get("presentation", 8.0)
 
     return {
@@ -539,7 +607,7 @@ def update_danger_zone_rules(
     plans = db.query(m.AssessmentPlan).filter_by(course_id=course_id).all()
     plan_map = {p.category.lower(): p.max_marks for p in plans}
     quiz_max = plan_map.get("quiz", 15.0)
-    midterm_max = plan_map.get("midterm", 30.0)
+    midterm_max = plan_map.get("midterm", 25.0)
     class_max = plan_map.get("attendance", 7.0) + plan_map.get("assignment", 5.0) + plan_map.get("presentation", 8.0)
 
     if payload.quiz_limit < 0 or payload.quiz_limit > quiz_max:
@@ -615,7 +683,7 @@ def get_course_marks_grid(
     default_plan = {
         "quiz": 15.0,
         "assignment": 5.0,
-        "midterm": 30.0,
+        "midterm": 25.0,
         "final": 40.0,
         "presentation": 8.0,
         "attendance": 7.0,
@@ -836,12 +904,12 @@ def get_assessment_items(
         # Default seeds if none exist yet for this course
         default_items = [
             ("Quiz 1", "quiz", 10.0),
-            ("Quiz 2", "quiz", 10.0),
+            ("Quiz 2", "quiz", 5.0),
             ("Assignment", "assignment", 5.0),
             ("Presentation", "presentation", 8.0),
-            ("Midterm", "midterm", 30.0),
+            ("Midterm", "midterm", 25.0),
             ("Attendance", "attendance", 7.0),
-            ("Final", "final", 30.0),
+            ("Final", "final", 40.0),
         ]
         created_items = []
         for name, cat, mm in default_items:
@@ -3842,20 +3910,203 @@ def register_student_in_course(
     }
 
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+# ============================================================================
+# PHASE 2: Automated Mark Sheet & Image-to-Student-Document Endpoints
+# ============================================================================
+
+@app.post("/api/courses/{course_id}/auto-upload-marks")
+def auto_upload_marks(
+    course_id: int,
+    file: UploadFile = File(...),
+    ocr_text: Optional[str] = Form(None),
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db),
+):
+    course = db.get(m.Course, course_id)
+    if not course or (course.faculty_id != current_user.id and (current_user.role or "").lower() != "dept_head"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    if course.is_marks_locked:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Course marks are locked. Unlock marks before auto-uploading."
+        )
+
+    filename = file.filename or ""
+    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    allowed_sheets = {"xlsx", "xls", "csv"}
+    allowed_images = {"jpg", "jpeg", "png", "webp"}
+
+    if ext not in allowed_sheets and ext not in allowed_images:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unsupported file format. Upload .xlsx, .xls, .csv, .jpg, .jpeg, .png, or .webp."
+        )
+
+    raw_bytes = file.file.read(5 * 1024 * 1024 + 1)
+    if len(raw_bytes) > 5 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="File size exceeds the 5 MB limit."
+        )
+
+    if ext in allowed_sheets:
+        source_type = "csv" if ext == "csv" else "excel"
+        extracted_rows = parse_spreadsheet_bytes(raw_bytes, ext)
+    else:
+        source_type = "image_ai_ocr"
+        mime_map = {
+            "jpg": "image/jpeg",
+            "jpeg": "image/jpeg",
+            "png": "image/png",
+            "webp": "image/webp",
+        }
+        try:
+            extracted_rows = extract_marks_from_image_gemini(raw_bytes, mime_map[ext])
+        except RuntimeError:
+            if ocr_text and ocr_text.strip():
+                extracted_rows = parse_ocr_text_fallback(ocr_text)
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="GEMINI_API_KEY is not configured for image OCR extraction. Set GEMINI_API_KEY in environment variables, provide structured OCR text fallback, or upload a .xlsx/.csv file."
+                )
+
+    if not extracted_rows:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="No student mark rows could be extracted from the uploaded file."
+        )
+
+    return process_auto_marks_upload(db, course, extracted_rows, source_type, current_user)
+
+
+@app.get("/api/courses/{course_id}/marks/auto-upload-template")
+def download_auto_upload_template(
+    course_id: int,
+    format: str = Query("xlsx", pattern="^(xlsx|csv)$"),
+    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    db: Session = Depends(get_db),
+):
+    course = db.get(m.Course, course_id)
+    if not course or (course.faculty_id != current_user.id and (current_user.role or "").lower() != "dept_head"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    enrollments = db.query(m.Enrollment).filter_by(course_id=course.id).all()
+    headers = ["Student ID", "Student Name", "Email", "Mid", "Final", "Assignment", "Presentation", "Quiz", "Attendance"]
+    rows = []
+    for enr in enrollments:
+        st = enr.student
+        rows.append([st.student_code, st.name, st.email or "", 24, 34, 4.5, 7, 13, 6.5])
+    if not rows:
+        rows.append(["241-35-301", "Tanvir Rahman", "student@diu.edu.bd", 24, 34, 4.5, 7, 13, 6.5])
+
+    safe_code = re.sub(r"[^a-zA-Z0-9_-]", "_", course.code)
+    if format == "csv":
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(headers)
+        writer.writerows(rows)
+        return StreamingResponse(
+            io.BytesIO(buf.getvalue().encode("utf-8")),
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{safe_code}_marks_template.csv"'},
+        )
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Marks Template"
+    ws.append(headers)
+    for r in rows:
+        ws.append(r)
+    out = io.BytesIO()
+    wb.save(out)
+    out.seek(0)
+    return StreamingResponse(
+        out,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{safe_code}_marks_template.xlsx"'},
+    )
+
+
+def _resolve_and_authorize_student(
+    db: Session,
+    student_id: str,
+    current_user: m.User,
+) -> m.Student:
+    role = (current_user.role or "").lower()
+    student: Optional[m.Student] = None
+
+    if student_id.strip().lower() == "me":
+        student = _resolve_student_for_user(db, current_user, create_if_missing=(role == "student"))
+    elif student_id.isdigit():
+        student = db.get(m.Student, int(student_id))
+        if not student:
+            usr = db.get(m.User, int(student_id))
+            if usr and (usr.role or "").lower() == "student":
+                student = _resolve_student_for_user(db, usr, create_if_missing=False)
+    else:
+        student = db.query(m.Student).filter(m.Student.student_code == student_id.strip()).first()
+
+    if not student:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student not found")
+
+    if role == "student":
+        own_student = _resolve_student_for_user(db, current_user, create_if_missing=False)
+        if not own_student or own_student.id != student.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Students can only view their own academic document.")
+    elif role == "faculty":
+        faculty_course_ids = {c.id for c in db.query(m.Course).filter_by(faculty_id=current_user.id).all()}
+        enrolled_cids = {e.course_id for e in db.query(m.Enrollment).filter_by(student_id=student.id).all()}
+        if not (faculty_course_ids & enrolled_cids):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: student is not enrolled in any of your courses.")
+    elif role != "dept_head":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden.")
+
+    return student
+
+
+@app.get("/api/students/{student_id}/academic-document")
+def get_student_academic_document(
+    student_id: str,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    student = _resolve_and_authorize_student(db, student_id, current_user)
+    return build_student_academic_document(db, student)
+
+
+@app.get("/api/students/{student_id}/academic-document/pdf")
+def download_student_academic_document_pdf(
+    student_id: str,
+    current_user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    student = _resolve_and_authorize_student(db, student_id, current_user)
+    doc = build_student_academic_document(db, student)
+    pdf_bytes = generate_academic_document_pdf(doc)
+    safe_code = re.sub(r"[^a-zA-Z0-9_-]", "_", student.student_code)
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="Acadex_Transcript_{safe_code}.pdf"'},
+    )
+
+
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 @app.get("/")
 def index():
-    return FileResponse("static/index.html")
+    return FileResponse(str(STATIC_DIR / "index.html"))
 
 @app.get("/login")
 def login_page():
-    return FileResponse("static/login.html")
+    return FileResponse(str(STATIC_DIR / "login.html"))
 
 @app.get("/login.html")
 def login_html():
-    return FileResponse("static/login.html")
+    return FileResponse(str(STATIC_DIR / "login.html"))
 
 @app.get("/register")
 def register_page():
-    return FileResponse("static/register.html")
+    return FileResponse(str(STATIC_DIR / "register.html"))

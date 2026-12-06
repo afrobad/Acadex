@@ -33,7 +33,7 @@ def compute_student_detail(db: Session, course_id: int, student: m.Student,
     default_plan = {
         "quiz": 15.0,
         "assignment": 5.0,
-        "midterm": 30.0,
+        "midterm": 25.0,
         "final": 40.0,
         "presentation": 8.0,
         "attendance": 7.0,

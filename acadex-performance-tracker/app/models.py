@@ -321,6 +321,23 @@ class RecommendationLetter(Base):
     course = relationship("Course", foreign_keys=[course_id])
 
 
+class StudentDocument(Base):
+    __tablename__ = "student_documents"
+    id = Column(Integer, primary_key=True)
+    student_id = Column(Integer, ForeignKey("students.id"), unique=True, nullable=False, index=True)
+    overall_percentage = Column(Float, default=0.0, nullable=False)
+    gpa = Column(Float, default=0.0, nullable=False)
+    letter_grade = Column(String, default="F", nullable=False)
+    danger_status = Column(String, default="safe", nullable=False)
+    document_json = Column(Text, nullable=False)
+    last_source = Column(String, default="system", nullable=False)
+    updated_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow, nullable=False)
+
+    student = relationship("Student")
+    updated_by = relationship("User", foreign_keys=[updated_by_user_id])
+
+
 
 
 

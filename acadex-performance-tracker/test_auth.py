@@ -183,8 +183,8 @@ def test_full_auth_flow():
             assert comp[key]["status"] in ("ok", "low", "pending")
 
         assert comp["final"]["status"] == "pending"
-        assert s["total_assessed_max"] == 65.0
-        assert s["total_plan_max"] == 105.0
+        assert s["total_assessed_max"] == 60.0
+        assert s["total_plan_max"] == 100.0
         assert s["overall_score"] == s["percentage_so_far"]
 
         danger_count = len(s.get("danger_zones", []))
