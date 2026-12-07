@@ -46,6 +46,15 @@ def seed_database(verbose=True):
         role="student"
     )
     db.add(demo_student_user)
+
+    # 2d. Create Demo Admin User
+    demo_admin = m.User(
+        name="System Admin",
+        email="admin@diu.edu.bd",
+        hashed_password=hash_password("Password123"),
+        role="admin"
+    )
+    db.add(demo_admin)
     db.flush()
 
     # 3. Create courses:
@@ -199,6 +208,18 @@ def seed_database(verbose=True):
         "poor_att", "good", "poor_marks", "both", "good", "good"
     ]
     seed_cohort(course_se331, list(zip(students_100, profiles_se331)), datetime.date(2026, 9, 1))
+
+    # Create login accounts (Password123) for 7 SE 331 students: 2 Safe (s1,s2), 3 Warning (s3,s4,s7), 2 Critical (s5,s10)
+    shared_pw_hash = hash_password("Password123")
+    for idx in [0, 1, 2, 3, 4, 6, 9]:
+        st_obj = students_100[idx]
+        db.add(m.User(
+            name=st_obj.name,
+            email=st_obj.email,
+            hashed_password=shared_pw_hash,
+            role="student",
+        ))
+    db.flush()
 
     # SE 412 cohort (Second faculty: 5 students)
     profiles_se412 = ["good", "poor_att", "poor_marks", "good", "both"]
@@ -374,6 +395,18 @@ def seed_database(verbose=True):
             faculty_remark="Checking the physical attendance sheet.",
             created_at=now - datetime.timedelta(days=2),
             updated_at=now - datetime.timedelta(hours=4)
+        ),
+        m.AcademicRequest(
+            student_id=demo_student_user.id,
+            course_id=course_se331.id,
+            faculty_id=demo_faculty.id,
+            category="makeup_exam",
+            subject="Makeup quiz request for SE 331 Quiz 1",
+            description="Missed Quiz 1 due to university-approved hackathon participation; attached official letter.",
+            status="resolved",
+            faculty_remark="Approved and makeup quiz score recorded in SE 331.",
+            created_at=now - datetime.timedelta(days=4),
+            updated_at=now - datetime.timedelta(days=1)
         )
     ]
     db.add_all(sample_requests)
@@ -412,7 +445,15 @@ def seed_database(verbose=True):
         topic="Discuss project proposal and mid-term marks",
         status="booked"
     )
-    db.add(sample_appt)
+    sample_appt_2 = m.CounsellingAppointment(
+        slot_id=slot_mon.id,
+        student_id=demo_student_user.id,
+        faculty_id=demo_faculty.id,
+        appointment_date=appt_date + datetime.timedelta(days=7),
+        topic="SE 331 Design Patterns project architecture feedback",
+        status="booked"
+    )
+    db.add_all([sample_appt, sample_appt_2])
 
     # 10. Sample Tasks for Demo Faculty (FR-06)
     sample_tasks = [
@@ -435,7 +476,27 @@ def seed_database(verbose=True):
             due_date=now.date() + datetime.timedelta(days=5),
             status="in_progress",
             is_auto_generated=False
-        )
+        ),
+        m.FacultyTask(
+            faculty_id=demo_faculty.id,
+            course_id=course_se331.id,
+            title="Publish SE 331 Midterm Marks & Danger Zone Report",
+            description="Upload verified midterm grades and schedule counselling for flagged SE 331 students.",
+            priority="high",
+            due_date=now.date() + datetime.timedelta(days=3),
+            status="todo",
+            is_auto_generated=False
+        ),
+        m.FacultyTask(
+            faculty_id=demo_faculty.id,
+            course_id=course_se331.id,
+            title="Finalize SE 331 Design Pattern Project Rubric",
+            description="Confirm presentation and assignment evaluation criteria for SE 331.",
+            priority="low",
+            due_date=now.date() + datetime.timedelta(days=7),
+            status="done",
+            is_auto_generated=False
+        ),
     ]
     db.add_all(sample_tasks)
 
@@ -616,6 +677,7 @@ def seed_if_empty(verbose=False):
         has_demo_faculty = db.query(m.User).filter(m.User.email == "faculty@diu.edu.bd").first() is not None
         has_demo_student = db.query(m.User).filter(m.User.email == "student@diu.edu.bd").first() is not None
         has_demo_head = db.query(m.User).filter(m.User.email == "head@diu.edu.bd").first() is not None
+        has_demo_admin = db.query(m.User).filter(m.User.email == "admin@diu.edu.bd").first() is not None
         user_count = db.query(m.User).count()
 
         if user_count == 0:
@@ -623,11 +685,13 @@ def seed_if_empty(verbose=False):
             return seed_database(verbose=verbose)
 
         # Ensure demo accounts exist even if DB was partially populated
-        if not (has_demo_faculty and has_demo_student and has_demo_head):
+        if not (has_demo_faculty and has_demo_student and has_demo_head and has_demo_admin):
             if not has_demo_faculty:
                 db.add(m.User(name="Dr. Kamrul Hasan", email="faculty@diu.edu.bd", hashed_password=hash_password("Password123"), role="faculty"))
             if not has_demo_head:
                 db.add(m.User(name="Prof. Dr. Syed Akhter Hossain", email="head@diu.edu.bd", hashed_password=hash_password("Password123"), role="dept_head"))
+            if not has_demo_admin:
+                db.add(m.User(name="System Admin", email="admin@diu.edu.bd", hashed_password=hash_password("Password123"), role="admin"))
             if not has_demo_student:
                 db.add(m.User(name="Tanvir Rahman", email="student@diu.edu.bd", hashed_password=hash_password("Password123"), role="student"))
                 if not db.query(m.Student).filter(m.Student.email == "student@diu.edu.bd").first():

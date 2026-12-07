@@ -1,3 +1,4 @@
+import os
 import re
 import io
 import csv
@@ -157,13 +158,17 @@ def login(payload: s.UserLogin, db: Session = Depends(get_db)):
 def get_me(current_user: m.User = Depends(get_current_user)):
     return s.UserOut.model_validate(current_user)
 
+def _is_admin_or_head(user: m.User) -> bool:
+    return (user.role or "").strip().lower() in {"dept_head", "admin"}
+
+
 @app.get("/api/courses")
 def my_courses(
     current_user: m.User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    # Faculty sees only own courses (RBAC); Dept Head sees all courses
-    if (current_user.role or "").lower() == "dept_head":
+    # Faculty sees only own courses (RBAC); Dept Head / Admin sees all courses
+    if _is_admin_or_head(current_user):
         cs = db.query(m.Course).all()
     else:
         cs = db.query(m.Course).filter_by(faculty_id=current_user.id).all()
@@ -244,7 +249,7 @@ def enroll_student(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:  # own course only, else 404
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):  # own course or admin/head, else 404
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     student_code = payload.student_code.strip()
@@ -291,7 +296,7 @@ def warnings(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:  # faculty sees only own courses (RBAC)
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):  # faculty sees own courses; admin/head sees all
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     all_rows = compute_warnings(db, course_id, attendance_threshold, marks_threshold)
@@ -342,7 +347,7 @@ def get_student_performance(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:  # faculty sees only own courses (RBAC)
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):  # faculty sees own courses; admin/head sees all
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     student = db.query(m.Student).filter(m.Student.student_code == student_code.strip()).first()
@@ -370,7 +375,7 @@ def record_attendance(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:  # faculty sees only own courses (RBAC)
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):  # faculty sees own courses; admin/head sees all
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     student = db.query(m.Student).filter(m.Student.student_code == payload.student_code.strip()).first()
@@ -415,7 +420,7 @@ def record_mark(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:  # faculty sees only own courses (RBAC)
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):  # faculty sees own courses; admin/head sees all
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     student = db.query(m.Student).filter(m.Student.student_code == payload.student_code.strip()).first()
@@ -464,7 +469,7 @@ def get_assessment_plan(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:  # faculty sees only own courses (RBAC)
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):  # faculty sees own courses; admin/head sees all
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     plans = db.query(m.AssessmentPlan).filter_by(course_id=course_id).all()
@@ -485,7 +490,7 @@ def update_assessment_plan(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:  # faculty sees only own courses (RBAC)
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):  # faculty sees own courses; admin/head sees all
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     # Validate categories: must have all 6 categories, no duplicates, max_marks >= 0
@@ -560,7 +565,7 @@ def get_danger_zone_rules(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     rule = db.query(m.DangerZoneRule).filter_by(course_id=course_id).first()
@@ -601,7 +606,7 @@ def update_danger_zone_rules(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     plans = db.query(m.AssessmentPlan).filter_by(course_id=course_id).all()
@@ -676,7 +681,7 @@ def get_course_marks_grid(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     plans = db.query(m.AssessmentPlan).filter_by(course_id=course_id).all()
@@ -771,7 +776,7 @@ def save_bulk_marks(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if course.is_marks_locked:
@@ -942,7 +947,7 @@ def create_assessment_item(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if course.is_marks_locked:
@@ -979,7 +984,7 @@ def update_assessment_item(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if course.is_marks_locked:
@@ -1014,7 +1019,7 @@ def delete_assessment_item(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if course.is_marks_locked:
@@ -1288,7 +1293,7 @@ def submit_mark_change_request(
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, course_id)
-    if not course or course.faculty_id != current_user.id:
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     clean_code = payload.student_code.strip()
@@ -1400,7 +1405,7 @@ def list_mark_change_requests(
 def approve_mark_change_request(
     request_id: int,
     payload: Optional[s.MarkChangeRequestReview] = None,
-    current_user: m.User = Depends(require_role("dept_head")),
+    current_user: m.User = Depends(require_role("dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     req = db.get(m.MarkChangeRequest, request_id)
@@ -1485,7 +1490,7 @@ def approve_mark_change_request(
 def reject_mark_change_request(
     request_id: int,
     payload: s.MarkChangeRequestReview,
-    current_user: m.User = Depends(require_role("dept_head")),
+    current_user: m.User = Depends(require_role("dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     req = db.get(m.MarkChangeRequest, request_id)
@@ -1683,7 +1688,7 @@ def get_audit_logs(
     limit: int = Query(50, ge=1, le=200),
     action: Optional[str] = None,
     entity_type: Optional[str] = None,
-    current_user: m.User = Depends(require_role("dept_head", "faculty")),
+    current_user: m.User = Depends(require_role("dept_head", "faculty", "admin")),
     db: Session = Depends(get_db)
 ):
     query = db.query(m.AuditLog)
@@ -1846,7 +1851,7 @@ def create_academic_request(
 def update_academic_request(
     id: int,
     payload: s.AcademicRequestUpdate,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     req = db.query(m.AcademicRequest).filter(m.AcademicRequest.id == id).first()
@@ -1944,7 +1949,7 @@ def create_counselling_slot(
 @app.delete("/api/counselling/slots/{id}")
 def delete_counselling_slot(
     id: int,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     slot = db.query(m.CounsellingSlot).filter(m.CounsellingSlot.id == id).first()
@@ -2039,7 +2044,7 @@ def book_counselling_appointment(
     existing_booking = db.query(m.CounsellingAppointment).filter(
         m.CounsellingAppointment.slot_id == slot.id,
         m.CounsellingAppointment.appointment_date == payload.appointment_date,
-        m.CounsellingAppointment.status == "booked"
+        m.CounsellingAppointment.status.in_(["booked", "approved"])
     ).first()
     if existing_booking:
         raise HTTPException(
@@ -2052,7 +2057,7 @@ def book_counselling_appointment(
         m.CounsellingAppointment.student_id == current_user.id,
         m.CounsellingAppointment.slot_id == slot.id,
         m.CounsellingAppointment.appointment_date == payload.appointment_date,
-        m.CounsellingAppointment.status == "booked"
+        m.CounsellingAppointment.status.in_(["booked", "approved"])
     ).first()
     if student_booking:
         raise HTTPException(
@@ -2173,7 +2178,7 @@ def update_counselling_appointment(
             is_read=False
         )
         db.add(notif)
-    elif current_user.role in ("faculty", "dept_head") and appt.status != old_status:
+    elif current_user.role in ("faculty", "dept_head", "admin") and appt.status != old_status:
         status_disp = appt.status.capitalize()
         notes_disp = f" Notes: {appt.meeting_notes}" if appt.meeting_notes else ""
         notif = m.Notification(
@@ -2263,10 +2268,12 @@ def get_faculty_tasks(
     status: Optional[str] = None,
     priority: Optional[str] = None,
     course_id: Optional[int] = None,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
-    query = db.query(m.FacultyTask).filter(m.FacultyTask.faculty_id == current_user.id)
+    query = db.query(m.FacultyTask)
+    if not _is_admin_or_head(current_user):
+        query = query.filter(m.FacultyTask.faculty_id == current_user.id)
     if status:
         query = query.filter(m.FacultyTask.status == status.strip().lower())
     if priority:
@@ -2280,7 +2287,7 @@ def get_faculty_tasks(
 @app.post("/api/tasks", response_model=s.FacultyTaskOut, status_code=status.HTTP_201_CREATED)
 def create_faculty_task(
     payload: s.FacultyTaskCreate,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     if payload.course_id is not None:
@@ -2320,7 +2327,7 @@ def create_faculty_task(
 def update_faculty_task(
     id: int,
     payload: s.FacultyTaskUpdate,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     task = db.get(m.FacultyTask, id)
@@ -2370,7 +2377,7 @@ def update_faculty_task(
 @app.delete("/api/tasks/{id}")
 def delete_faculty_task(
     id: int,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     task = db.get(m.FacultyTask, id)
@@ -2507,6 +2514,269 @@ def auto_suggest_tasks(
         summary=f"Successfully generated {len(new_tasks)} actionable task(s)."
     )
 
+
+def _deterministic_extract_tasks_from_notice(
+    text: str,
+    courses: List[m.Course],
+) -> List[Dict[str, Any]]:
+    """Deterministic keyword, course, and date extractor fallback for notices/emails."""
+    today = datetime.date.today()
+    cleaned_text = (text or "").strip()
+    lines = [re.sub(r"^[\s•\-*\d.)]+", "", ln).strip() for ln in cleaned_text.splitlines() if ln.strip()]
+    if not lines:
+        lines = [cleaned_text]
+
+    def _detect_course(snippet: str) -> Optional[m.Course]:
+        sn_norm = re.sub(r"\s+", "", snippet.lower())
+        for c in courses:
+            code_norm = re.sub(r"\s+", "", c.code.lower())
+            if code_norm and code_norm in sn_norm:
+                return c
+            if c.name and c.name.lower() in snippet.lower():
+                return c
+        return None
+
+    def _detect_priority(snippet: str) -> str:
+        low = snippet.lower()
+        if any(w in low for w in ("urgent", "asap", "immediately", "critical", "emergency", "today")):
+            return "urgent"
+        if any(w in low for w in ("important", "deadline", "due", "exam", "midterm", "final", "submit", "submission", "tomorrow")):
+            return "high"
+        if any(w in low for w in ("optional", "fyi", "whenever")):
+            return "low"
+        return "medium"
+
+    def _detect_due_date(snippet: str) -> Optional[str]:
+        # ISO YYYY-MM-DD
+        m_iso = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", snippet)
+        if m_iso:
+            return m_iso.group(1)
+        # DD/MM/YYYY or MM/DD/YYYY -> parse carefully
+        m_slash = re.search(r"\b(\d{1,2})/(\d{1,2})/(20\d{2})\b", snippet)
+        if m_slash:
+            a, b, yr = int(m_slash.group(1)), int(m_slash.group(2)), int(m_slash.group(3))
+            month, day = (b, a) if a > 12 else (a, b)
+            try:
+                return datetime.date(yr, month, day).isoformat()
+            except ValueError:
+                pass
+        # Month name + day (e.g. Dec 15, December 15, 2026)
+        months = {
+            "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+            "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+            "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9, "oct": 10, "october": 10,
+            "nov": 11, "november": 11, "dec": 12, "december": 12,
+        }
+        m_mon = re.search(r"\b([a-zA-Z]{3,9})\s+(\d{1,2})(?:,?\s*(20\d{2}))?\b", snippet)
+        if m_mon and m_mon.group(1).lower() in months:
+            mon = months[m_mon.group(1).lower()]
+            day = int(m_mon.group(2))
+            yr = int(m_mon.group(3)) if m_mon.group(3) else today.year
+            try:
+                return datetime.date(yr, mon, day).isoformat()
+            except ValueError:
+                pass
+        low = snippet.lower()
+        if "today" in low:
+            return today.isoformat()
+        if "tomorrow" in low:
+            return (today + datetime.timedelta(days=1)).isoformat()
+        m_days = re.search(r"\bin\s+(\d+)\s+days?\b", low)
+        if m_days:
+            return (today + datetime.timedelta(days=int(m_days.group(1)))).isoformat()
+        return (today + datetime.timedelta(days=3)).isoformat()
+
+    global_course = _detect_course(cleaned_text)
+    global_due = _detect_due_date(cleaned_text)
+    global_prio = _detect_priority(cleaned_text)
+
+    # Filter out pure greeting/signature lines when multi-line
+    action_lines = [
+        ln for ln in lines
+        if len(ln) >= 6 and not re.match(r"^(dear|hi|hello|regards|thanks|thank you|sincerely|subject:?\s*$)", ln, re.I)
+    ]
+    if not action_lines:
+        action_lines = [lines[0]]
+
+    # Produce a single clean task when short notice, or up to 3 when bulleted action items exist
+    candidates = action_lines[:3] if len(action_lines) > 1 and any(w in cleaned_text for w in ("\n-", "\n*", "\n1.", "\n2.")) else [action_lines[0]]
+
+    extracted: List[Dict[str, Any]] = []
+    for cand in candidates:
+        title = re.sub(r"^subject:\s*", "", cand, flags=re.I).strip()
+        if len(title) > 120:
+            title = title[:117].rstrip() + "..."
+        c_obj = _detect_course(cand) or global_course
+        prio = _detect_priority(cand)
+        if prio == "medium":
+            prio = global_prio
+        due = _detect_due_date(cand) or global_due
+        extracted.append({
+            "title": title,
+            "course_id": c_obj.id if c_obj else None,
+            "course_code": c_obj.code if c_obj else None,
+            "priority": prio,
+            "due_date": due,
+            "description": cleaned_text[:400],
+        })
+    return extracted
+
+
+@app.post("/api/tasks/extract-from-notice", response_model=s.NoticeExtractResponse)
+def extract_tasks_from_notice(
+    payload: s.NoticeExtractRequest,
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
+    db: Session = Depends(get_db),
+):
+    courses = (
+        db.query(m.Course).all()
+        if _is_admin_or_head(current_user)
+        else db.query(m.Course).filter(m.Course.faculty_id == current_user.id).all()
+    )
+    course_codes = [c.code for c in courses]
+    course_by_code = {re.sub(r"\s+", "", c.code.lower()): c for c in courses}
+
+    # Try live LLM first if API key is configured, otherwise fall back deterministically
+    llm_tasks: Optional[List[Dict[str, Any]]] = None
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if gemini_key or openai_key:
+        sys_prompt = (
+            "Extract actionable faculty tasks from the given notice/email. "
+            f"Available course codes: {', '.join(course_codes) or 'None'}. "
+            f"Today's date is {datetime.date.today().isoformat()}. "
+            "Return ONLY valid JSON: "
+            '{"tasks": [{"title": "...", "course_code": "SE 331 or null", "priority": "low|medium|high|urgent", "due_date": "YYYY-MM-DD or null", "description": "..."}]}'
+        )
+        raw = ai_service._try_llm_call(sys_prompt, [{"role": "user", "content": payload.text}])
+        if raw:
+            try:
+                clean_raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.IGNORECASE)
+                parsed = json.loads(clean_raw)
+                items = parsed.get("tasks") if isinstance(parsed, dict) else parsed
+                if isinstance(items, list) and items:
+                    llm_tasks = []
+                    for it in items[:5]:
+                        cc_raw = str(it.get("course_code") or "").strip()
+                        c_obj = course_by_code.get(re.sub(r"\s+", "", cc_raw.lower())) if cc_raw else None
+                        prio = str(it.get("priority") or "medium").lower()
+                        if prio not in {"low", "medium", "high", "urgent"}:
+                            prio = "medium"
+                        llm_tasks.append({
+                            "title": str(it.get("title") or "Follow up notice")[:140],
+                            "course_id": c_obj.id if c_obj else None,
+                            "course_code": c_obj.code if c_obj else None,
+                            "priority": prio,
+                            "due_date": it.get("due_date"),
+                            "description": str(it.get("description") or payload.text[:300]),
+                        })
+            except Exception:
+                llm_tasks = None
+
+    if llm_tasks:
+        return {"source": "llm", "tasks": llm_tasks}
+
+    return {
+        "source": "deterministic",
+        "tasks": _deterministic_extract_tasks_from_notice(payload.text, courses),
+    }
+
+
+@app.get("/api/tasks/auto-suggest/preview", response_model=s.SmartSuggestPreviewResponse)
+def preview_auto_suggest_tasks(
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
+    db: Session = Depends(get_db),
+):
+    """Return interactive live suggestions from Critical/Warning students, pending tickets, booked counselling, and missing marks."""
+    task_q = db.query(m.FacultyTask).filter(m.FacultyTask.status.in_(["todo", "in_progress"]))
+    if not _is_admin_or_head(current_user):
+        task_q = task_q.filter(m.FacultyTask.faculty_id == current_user.id)
+    existing_titles = {t.title.strip().lower() for t in task_q.all()}
+
+    courses = (
+        db.query(m.Course).all()
+        if _is_admin_or_head(current_user)
+        else db.query(m.Course).filter(m.Course.faculty_id == current_user.id).all()
+    )
+    today = datetime.date.today()
+    suggestions: List[Dict[str, Any]] = []
+
+    for course in courses:
+        warnings = compute_warnings(db, course.id)
+        crit = [w for w in warnings if w.get("level") == "critical"]
+        warn = [w for w in warnings if w.get("level") == "warning"]
+
+        if crit:
+            title = f"Intervene: {len(crit)} Critical Student(s) in {course.code}"
+            if title.lower() not in existing_titles:
+                names = ", ".join(f"{cs['name']} ({cs['student_code']})" for cs in crit[:3])
+                suggestions.append({
+                    "suggestion_key": f"crit_{course.id}",
+                    "category": "CRITICAL STUDENTS",
+                    "title": title,
+                    "course_id": course.id,
+                    "course_code": course.code,
+                    "priority": "urgent",
+                    "due_date": (today + datetime.timedelta(days=2)).isoformat(),
+                    "description": f"{len(crit)} critical student(s) in {course.code}: {names}. Schedule counselling and remediation.",
+                })
+
+        if warn:
+            title = f"Check-in: {len(warn)} Warning Student(s) in {course.code}"
+            if title.lower() not in existing_titles:
+                names = ", ".join(f"{ws['name']} ({ws['student_code']})" for ws in warn[:3])
+                suggestions.append({
+                    "suggestion_key": f"warn_{course.id}",
+                    "category": "WARNING STUDENTS",
+                    "title": title,
+                    "course_id": course.id,
+                    "course_code": course.code,
+                    "priority": "high",
+                    "due_date": (today + datetime.timedelta(days=4)).isoformat(),
+                    "description": f"{len(warn)} warning student(s) in {course.code}: {names}. Send early warning follow-up.",
+                })
+
+        pending_reqs = db.query(m.AcademicRequest).filter(
+            m.AcademicRequest.course_id == course.id,
+            m.AcademicRequest.status == "pending",
+        ).all()
+        if pending_reqs:
+            title = f"Review {len(pending_reqs)} Pending Ticket(s) for {course.code}"
+            if title.lower() not in existing_titles:
+                suggestions.append({
+                    "suggestion_key": f"req_{course.id}",
+                    "category": "PENDING TICKETS",
+                    "title": title,
+                    "course_id": course.id,
+                    "course_code": course.code,
+                    "priority": "high",
+                    "due_date": (today + datetime.timedelta(days=2)).isoformat(),
+                    "description": f"{len(pending_reqs)} pending support ticket(s) in {course.code} awaiting faculty response.",
+                })
+
+    # Booked counselling appointments awaiting confirmation/prep
+    appt_q = db.query(m.CounsellingAppointment).filter(m.CounsellingAppointment.status == "booked")
+    if not _is_admin_or_head(current_user):
+        appt_q = appt_q.filter(m.CounsellingAppointment.faculty_id == current_user.id)
+    booked_appts = appt_q.all()
+    if booked_appts:
+        title = f"Confirm & Prepare {len(booked_appts)} Booked Counselling Session(s)"
+        if title.lower() not in existing_titles:
+            first_cid = courses[0].id if courses else None
+            first_code = courses[0].code if courses else None
+            suggestions.append({
+                "suggestion_key": f"appt_{current_user.id}",
+                "category": "BOOKED COUNSELLING",
+                "title": title,
+                "course_id": first_cid,
+                "course_code": first_code,
+                "priority": "medium",
+                "due_date": str(booked_appts[0].appointment_date),
+                "description": f"{len(booked_appts)} booked student counselling session(s) awaiting approval/review.",
+            })
+
+    return {"suggestions": suggestions}
+
 # --- Class Schedules Endpoints ---
 
 @app.get("/api/schedules", response_model=List[s.ClassScheduleOut])
@@ -2520,7 +2790,7 @@ def get_class_schedules(
     query = db.query(m.ClassSchedule)
     if faculty_id is not None:
         query = query.filter(m.ClassSchedule.faculty_id == faculty_id)
-    elif current_user.role == "faculty":
+    elif (current_user.role or "").lower() == "faculty":
         query = query.filter(m.ClassSchedule.faculty_id == current_user.id)
 
     if day_of_week:
@@ -2529,12 +2799,73 @@ def get_class_schedules(
         query = query.filter(m.ClassSchedule.course_id == course_id)
 
     schedules = query.order_by(m.ClassSchedule.day_of_week, m.ClassSchedule.start_time).all()
-    return [format_class_schedule(cs) for cs in schedules]
+    results = [format_class_schedule(cs) for cs in schedules]
+
+    # Auto-sync active weekly counselling slots & approved counselling appointments (when not filtering by a specific course_id)
+    if course_id is None:
+        slot_q = db.query(m.CounsellingSlot).filter(m.CounsellingSlot.is_active == True)
+        appt_q = db.query(m.CounsellingAppointment).filter(m.CounsellingAppointment.status == "approved")
+
+        if faculty_id is not None:
+            slot_q = slot_q.filter(m.CounsellingSlot.faculty_id == faculty_id)
+            appt_q = appt_q.filter(m.CounsellingAppointment.faculty_id == faculty_id)
+        elif (current_user.role or "").lower() == "faculty":
+            slot_q = slot_q.filter(m.CounsellingSlot.faculty_id == current_user.id)
+            appt_q = appt_q.filter(m.CounsellingAppointment.faculty_id == current_user.id)
+
+        if day_of_week:
+            slot_q = slot_q.filter(m.CounsellingSlot.day_of_week.ilike(day_of_week.strip()))
+
+        for cs_slot in slot_q.all():
+            results.append({
+                "id": -cs_slot.id,
+                "faculty_id": cs_slot.faculty_id,
+                "faculty_name": cs_slot.faculty.name if cs_slot.faculty else None,
+                "course_id": 0,
+                "course_code": "COUNSELLING",
+                "course_name": "Weekly Counselling Slot",
+                "day_of_week": cs_slot.day_of_week,
+                "start_time": cs_slot.start_time,
+                "end_time": cs_slot.end_time,
+                "room": cs_slot.room_or_link,
+                "class_type": "counselling",
+                "created_at": cs_slot.created_at,
+                "is_synced_counselling": True,
+                "sync_source": "counselling_slot",
+                "student_name": None,
+                "appointment_date": None,
+            })
+
+        for appt in appt_q.all():
+            appt_day = appt.slot.day_of_week if appt.slot else appt.appointment_date.strftime("%A")
+            if day_of_week and appt_day.lower() != day_of_week.strip().lower():
+                continue
+            stu_name = appt.student.name if appt.student else "Student"
+            results.append({
+                "id": -(100000 + appt.id),
+                "faculty_id": appt.faculty_id,
+                "faculty_name": appt.faculty.name if appt.faculty else None,
+                "course_id": 0,
+                "course_code": "COUNSELLING",
+                "course_name": f"{stu_name} — {appt.topic}",
+                "day_of_week": appt_day,
+                "start_time": appt.slot.start_time if appt.slot else "",
+                "end_time": appt.slot.end_time if appt.slot else "",
+                "room": appt.slot.room_or_link if appt.slot else "Office",
+                "class_type": "counselling",
+                "created_at": appt.created_at,
+                "is_synced_counselling": True,
+                "sync_source": "counselling_appointment",
+                "student_name": stu_name,
+                "appointment_date": str(appt.appointment_date),
+            })
+
+    return results
 
 @app.post("/api/schedules", response_model=s.ClassScheduleOut, status_code=status.HTTP_201_CREATED)
 def create_class_schedule(
     payload: s.ClassScheduleCreate,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     course = db.get(m.Course, payload.course_id)
@@ -2599,7 +2930,7 @@ def create_class_schedule(
 @app.delete("/api/schedules/{id}")
 def delete_class_schedule(
     id: int,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     schedule = db.get(m.ClassSchedule, id)
@@ -2688,7 +3019,7 @@ def format_generated_template(tpl: m.GeneratedTemplate) -> dict:
 
 @app.get("/api/ai/sessions", response_model=List[s.AIChatSessionOut])
 def get_ai_sessions(
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     sessions = (
@@ -2703,7 +3034,7 @@ def get_ai_sessions(
 @app.get("/api/ai/sessions/{id}/messages", response_model=List[s.AIChatMessageOut])
 def get_ai_session_messages(
     id: int,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     sess = db.get(m.AIChatSession, id)
@@ -2717,7 +3048,7 @@ def get_ai_session_messages(
 @app.delete("/api/ai/sessions/{id}")
 def delete_ai_session(
     id: int,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     sess = db.get(m.AIChatSession, id)
@@ -2745,7 +3076,7 @@ def delete_ai_session(
 @app.post("/api/ai/chat", response_model=s.AIChatResponse)
 def post_ai_chat(
     payload: s.AIChatRequest,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     # 1. Resolve or create chat session
@@ -2819,7 +3150,7 @@ def post_ai_chat(
 @app.post("/api/ai/templates/generate", response_model=s.GeneratedTemplateOut, status_code=status.HTTP_201_CREATED)
 def generate_academic_template(
     payload: s.TemplateGenerateRequest,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     course_context = None
@@ -2866,7 +3197,7 @@ def generate_academic_template(
 def get_generated_templates(
     course_id: Optional[int] = Query(None),
     template_type: Optional[str] = Query(None),
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     query = db.query(m.GeneratedTemplate).filter(m.GeneratedTemplate.faculty_id == current_user.id)
@@ -2882,7 +3213,7 @@ def get_generated_templates(
 @app.delete("/api/ai/templates/{id}")
 def delete_generated_template(
     id: int,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     tpl = db.get(m.GeneratedTemplate, id)
@@ -3231,7 +3562,7 @@ def request_recommendation_letter(
 @app.post("/api/recommendations/direct", response_model=s.RecommendationOut, status_code=status.HTTP_201_CREATED)
 def direct_create_recommendation(
     payload: s.RecommendationDirectCreate,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     student = db.query(m.User).filter(m.User.id == payload.student_id).first()
@@ -3336,7 +3667,7 @@ def get_recommendation_letter(
 @app.post("/api/recommendations/{id}/draft", response_model=s.RecommendationOut)
 def draft_recommendation_letter(
     id: int,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     rec = db.get(m.RecommendationLetter, id)
@@ -3384,7 +3715,7 @@ def draft_recommendation_letter(
 @app.post("/api/recommendations/generate", response_model=s.RecommendationOut)
 def generate_recommendation_endpoint(
     payload: Optional[Dict[str, Any]] = None,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     if payload and "recommendation_id" in payload:
@@ -3409,7 +3740,7 @@ def generate_recommendation_endpoint(
 def update_recommendation_letter(
     id: int,
     payload: s.RecommendationUpdate,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     rec = db.get(m.RecommendationLetter, id)
@@ -3456,7 +3787,7 @@ def update_recommendation_letter(
 @app.post("/api/recommendations/{id}/finalize", response_model=s.RecommendationOut)
 def finalize_recommendation_letter(
     id: int,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db)
 ):
     rec = db.get(m.RecommendationLetter, id)
@@ -3655,7 +3986,7 @@ def _get_missing_prerequisites(
 def add_course_prerequisite(
     course_id: int,
     payload: s.CoursePrerequisiteCreate,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db),
 ):
     course = db.get(m.Course, course_id)
@@ -3727,7 +4058,7 @@ def add_course_prerequisite(
 def delete_course_prerequisite(
     course_id: int,
     prereq_id: int,
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db),
 ):
     course = db.get(m.Course, course_id)
@@ -3919,11 +4250,11 @@ def auto_upload_marks(
     course_id: int,
     file: UploadFile = File(...),
     ocr_text: Optional[str] = Form(None),
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db),
 ):
     course = db.get(m.Course, course_id)
-    if not course or (course.faculty_id != current_user.id and (current_user.role or "").lower() != "dept_head"):
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if course.is_marks_locked:
@@ -3985,11 +4316,11 @@ def auto_upload_marks(
 def download_auto_upload_template(
     course_id: int,
     format: str = Query("xlsx", pattern="^(xlsx|csv)$"),
-    current_user: m.User = Depends(require_role("faculty", "dept_head")),
+    current_user: m.User = Depends(require_role("faculty", "dept_head", "admin")),
     db: Session = Depends(get_db),
 ):
     course = db.get(m.Course, course_id)
-    if not course or (course.faculty_id != current_user.id and (current_user.role or "").lower() != "dept_head"):
+    if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     enrollments = db.query(m.Enrollment).filter_by(course_id=course.id).all()
@@ -4060,7 +4391,7 @@ def _resolve_and_authorize_student(
         enrolled_cids = {e.course_id for e in db.query(m.Enrollment).filter_by(student_id=student.id).all()}
         if not (faculty_course_ids & enrolled_cids):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden: student is not enrolled in any of your courses.")
-    elif role != "dept_head":
+    elif role not in ("dept_head", "admin"):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access forbidden.")
 
     return student
@@ -4091,6 +4422,107 @@ def download_student_academic_document_pdf(
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="Acadex_Transcript_{safe_code}.pdf"'},
     )
+
+
+@app.post("/api/admin/students", status_code=status.HTTP_201_CREATED)
+def admin_create_student_with_auth(
+    payload: s.AdminStudentCreate,
+    current_user: m.User = Depends(require_role("dept_head", "admin", "faculty")),
+    db: Session = Depends(get_db),
+):
+    """Atomic transaction: create student login User + Student profile + Course Enrollment."""
+    email_clean = payload.email.lower().strip()
+    code_clean = payload.student_code.strip()
+    name_clean = payload.name.strip()
+
+    if db.query(m.User).filter(m.User.email == email_clean).first():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Email '{email_clean}' is already registered."
+        )
+
+    if db.query(m.Student).filter(m.Student.student_code == code_clean).first():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Student ID '{code_clean}' already exists."
+        )
+
+    course = None
+    if payload.course_id is not None:
+        course = db.get(m.Course, payload.course_id)
+        if not course or (course.faculty_id != current_user.id and not _is_admin_or_head(current_user)):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Target course not found.")
+
+    try:
+        user = m.User(
+            name=name_clean,
+            email=email_clean,
+            hashed_password=hash_password(payload.password),
+            role="student",
+        )
+        db.add(user)
+        db.flush()
+
+        student = m.Student(
+            student_code=code_clean,
+            name=name_clean,
+            email=email_clean,
+        )
+        db.add(student)
+        db.flush()
+
+        if course is not None:
+            db.add(m.Enrollment(student_id=student.id, course_id=course.id))
+
+        db.commit()
+        db.refresh(user)
+        db.refresh(student)
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to create student account: {str(exc)}"
+        )
+
+    log_audit(
+        db,
+        action="ADMIN_CREATE_STUDENT",
+        entity_type="student",
+        entity_id=student.id,
+        user_id=current_user.id,
+        details={
+            "student_code": student.student_code,
+            "email": email_clean,
+            "course_id": course.id if course else None,
+        },
+    )
+
+    return {
+        "user_id": user.id,
+        "student_id": student.id,
+        "student_code": student.student_code,
+        "name": student.name,
+        "email": email_clean,
+        "role": "student",
+        "enrolled_course_id": course.id if course else None,
+        "enrolled_course_code": course.code if course else None,
+        "message": f"Created student login & profile for {student.name} ({student.student_code})"
+        + (f" and enrolled in {course.code}." if course else "."),
+    }
+
+
+@app.get("/api/student/dashboard")
+def get_student_dashboard(
+    current_user: m.User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+):
+    """Return enrolled courses, 6 mark categories (0/pending if missing), and risk status for logged-in student."""
+    student = _resolve_student_for_user(db, current_user, create_if_missing=True)
+    db.commit()
+    return build_student_academic_document(db, student)
 
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

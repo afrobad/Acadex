@@ -31,11 +31,19 @@ class UserRegister(BaseModel):
     @field_validator("role")
     @classmethod
     def validate_role(cls, v: str) -> str:
-        allowed = {"faculty", "dept_head", "student"}
+        allowed = {"faculty", "dept_head", "admin", "student"}
         cleaned = (v or "faculty").strip().lower()
         if cleaned not in allowed:
             raise ValueError(f"Role must be one of: {', '.join(sorted(allowed))}")
         return cleaned
+
+
+class AdminStudentCreate(BaseModel):
+    name: str = Field(..., min_length=2, max_length=100)
+    email: EmailStr
+    student_code: str = Field(..., min_length=2, max_length=40)
+    password: str = Field(default="Password123", min_length=6, max_length=100)
+    course_id: Optional[int] = None
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -479,7 +487,7 @@ class AcademicRequestUpdate(BaseModel):
     @classmethod
     def validate_status(cls, v: Optional[str]) -> Optional[str]:
         if v is not None:
-            allowed = {"pending", "in_review", "resolved", "rejected"}
+            allowed = {"pending", "in_review", "approved", "resolved", "rejected"}
             cleaned = v.strip().lower()
             if cleaned not in allowed:
                 raise ValueError(f"Status must be one of: {', '.join(sorted(allowed))}")
@@ -562,7 +570,7 @@ class CounsellingAppointmentUpdate(BaseModel):
     @classmethod
     def validate_status(cls, v: Optional[str]) -> Optional[str]:
         if v is not None:
-            allowed = {"booked", "completed", "cancelled"}
+            allowed = {"booked", "approved", "completed", "cancelled"}
             cleaned = v.strip().lower()
             if cleaned not in allowed:
                 raise ValueError(f"Status must be one of: {', '.join(sorted(allowed))}")
@@ -670,6 +678,39 @@ class AutoSuggestResponse(BaseModel):
     tasks: list[FacultyTaskOut]
     summary: str
 
+
+class NoticeExtractRequest(BaseModel):
+    text: str = Field(..., min_length=5, max_length=8000)
+
+
+class ExtractedTaskPreview(BaseModel):
+    title: str
+    course_id: Optional[int] = None
+    course_code: Optional[str] = None
+    priority: str = "medium"
+    due_date: Optional[str] = None
+    description: Optional[str] = None
+
+
+class NoticeExtractResponse(BaseModel):
+    source: str
+    tasks: list[ExtractedTaskPreview]
+
+
+class SmartSuggestionItem(BaseModel):
+    suggestion_key: str
+    category: str
+    title: str
+    course_id: Optional[int] = None
+    course_code: Optional[str] = None
+    priority: str
+    due_date: Optional[str] = None
+    description: str
+
+
+class SmartSuggestPreviewResponse(BaseModel):
+    suggestions: list[SmartSuggestionItem]
+
 class ClassScheduleCreate(BaseModel):
     course_id: int
     day_of_week: str
@@ -709,6 +750,10 @@ class ClassScheduleOut(BaseModel):
     room: str
     class_type: str
     created_at: datetime.datetime
+    is_synced_counselling: bool = False
+    sync_source: Optional[str] = None
+    student_name: Optional[str] = None
+    appointment_date: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
 

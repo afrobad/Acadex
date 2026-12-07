@@ -250,3 +250,178 @@ def test_auto_upload_template_download_and_rbac():
     r_xlsx = client.get(f"/api/courses/{cid}/marks/auto-upload-template?format=xlsx", headers=faculty_headers)
     assert r_xlsx.status_code == 200
     assert "spreadsheetml" in r_xlsx.headers["content-type"]
+
+
+def test_admin_create_student_with_auth_and_zero_404_across_roles():
+    admin_headers = _login("admin@diu.edu.bd")
+    head_headers = _login("head@diu.edu.bd")
+
+    # Admin & Dept Head get 200 (never 404) across course endpoints, tasks, and schedules
+    for hdrs in (admin_headers, head_headers):
+        courses = client.get("/api/courses", headers=hdrs).json()
+        assert len(courses) >= 4
+        se331 = next(c for c in courses if c["code"] == "SE 331")
+        assert client.get(f"/api/courses/{se331['id']}/performance-warnings", headers=hdrs).status_code == 200
+        assert client.get(f"/api/courses/{se331['id']}/marks/grid", headers=hdrs).status_code == 200
+        assert client.get(f"/api/courses/{se331['id']}/assessment-plan", headers=hdrs).status_code == 200
+        assert client.get(f"/api/courses/{se331['id']}/danger-zone-rules", headers=hdrs).status_code == 200
+        assert client.get("/api/tasks", headers=hdrs).status_code == 200
+        assert client.get("/api/schedules", headers=hdrs).status_code == 200
+
+    # Admin creates a student with login + profile + SE 331 enrollment in one atomic call
+    se331_id = next(c for c in client.get("/api/courses", headers=admin_headers).json() if c["code"] == "SE 331")["id"]
+    create_res = client.post("/api/admin/students", headers=admin_headers, json={
+        "name": "Admin Created Student",
+        "email": "admin.created.stu@diu.edu.bd",
+        "student_code": "241-35-777",
+        "password": "Password123",
+        "course_id": se331_id,
+    })
+    assert create_res.status_code == 201, create_res.text
+    assert create_res.json()["enrolled_course_code"] == "SE 331"
+
+    # Newly created student can log in and view Student Portal Dashboard (with 0/pending marks, no 404)
+    stu_headers = _login("admin.created.stu@diu.edu.bd")
+    dash_res = client.get("/api/student/dashboard", headers=stu_headers)
+    assert dash_res.status_code == 200, dash_res.text
+    dash = dash_res.json()
+    assert dash["student_code"] == "241-35-777"
+    assert any(c["course_code"] == "SE 331" for c in dash["courses"])
+
+    # Seeded SE 331 student accounts can log in and view their risk status
+    for stu_email in ("s1@diu.edu.bd", "s3@diu.edu.bd", "s5@diu.edu.bd"):
+        s_hdr = _login(stu_email)
+        s_dash = client.get("/api/student/dashboard", headers=s_hdr)
+        assert s_dash.status_code == 200
+        assert len(s_dash.json()["courses"]) >= 1
+
+
+def test_tickets_approved_status_course_filter_and_counselling_approve():
+    faculty_headers = _login("faculty@diu.edu.bd")
+    courses = client.get("/api/courses", headers=faculty_headers).json()
+    se331_id = next(c for c in courses if c["code"] == "SE 331")["id"]
+
+    # 3 seeded tickets for SE 331 (pending, in_review, resolved)
+    t_res = client.get(f"/api/requests?course_id={se331_id}", headers=faculty_headers)
+    assert t_res.status_code == 200
+    tickets = t_res.json()
+    assert len(tickets) >= 3
+    statuses = {t["status"] for t in tickets}
+    assert {"pending", "in_review", "resolved"}.issubset(statuses)
+
+    # Faculty can approve a pending ticket with remark and persist to DB
+    pending_t = next(t for t in tickets if t["status"] == "pending")
+    upd_t = client.patch(f"/api/requests/{pending_t['id']}", headers=faculty_headers, json={
+        "status": "approved",
+        "faculty_remark": "Approved for SE 331 re-evaluation."
+    })
+    assert upd_t.status_code == 200
+    assert upd_t.json()["status"] == "approved"
+
+    # 2 seeded booked counselling appointments; faculty can approve and complete with notes
+    a_res = client.get("/api/counselling/appointments?status=booked", headers=faculty_headers)
+    assert a_res.status_code == 200
+    appts = a_res.json()
+    assert len(appts) >= 2
+
+    appt_id = appts[0]["id"]
+    app_approve = client.patch(f"/api/counselling/appointments/{appt_id}", headers=faculty_headers, json={
+        "status": "approved"
+    })
+    assert app_approve.status_code == 200
+    assert app_approve.json()["status"] == "approved"
+
+    app_done = client.patch(f"/api/counselling/appointments/{appt_id}", headers=faculty_headers, json={
+        "status": "completed",
+        "meeting_notes": "Reviewed SE 331 study plan."
+    })
+    assert app_done.status_code == 200
+    assert app_done.json()["status"] == "completed"
+    assert app_done.json()["meeting_notes"] == "Reviewed SE 331 study plan."
+
+
+def test_counselling_slots_and_approved_appointments_autosync_to_schedules():
+    faculty_headers = _login("faculty@diu.edu.bd")
+
+    # 1. Create a new recurring counselling slot -> immediately appears in /api/schedules
+    slot_res = client.post("/api/counselling/slots", headers=faculty_headers, json={
+        "day_of_week": "Thursday",
+        "start_time": "03:00 PM",
+        "end_time": "04:00 PM",
+        "room_or_link": "Room 501, AB-4",
+        "is_active": True
+    })
+    assert slot_res.status_code == 201
+    slot_id = slot_res.json()["id"]
+
+    sched_res = client.get("/api/schedules?day_of_week=Thursday", headers=faculty_headers)
+    assert sched_res.status_code == 200
+    schedules = sched_res.json()
+    assert any(s["is_synced_counselling"] is True and s["sync_source"] == "counselling_slot" and s["room"] == "Room 501, AB-4" for s in schedules)
+
+    # 2. Approve a booked appointment -> confirmed booking also appears in /api/schedules
+    appts = client.get("/api/counselling/appointments?status=booked", headers=faculty_headers).json()
+    assert len(appts) >= 1
+    appt_id = appts[0]["id"]
+    upd = client.patch(f"/api/counselling/appointments/{appt_id}", headers=faculty_headers, json={"status": "approved"})
+    assert upd.status_code == 200
+
+    all_scheds = client.get("/api/schedules", headers=faculty_headers).json()
+    assert any(s["is_synced_counselling"] is True and s["sync_source"] == "counselling_appointment" for s in all_scheds)
+
+    # Clean up created slot
+    assert client.delete(f"/api/counselling/slots/{slot_id}", headers=faculty_headers).status_code == 200
+
+
+def test_notice_to_task_extractor_and_interactive_smart_suggest():
+    faculty_headers = _login("faculty@diu.edu.bd")
+
+    # 1. Notice/Email-to-Task deterministic extraction (offline-safe without GEMINI_API_KEY)
+    with patch.dict("os.environ", {"GEMINI_API_KEY": "", "OPENAI_API_KEY": ""}, clear=False):
+        ext_res = client.post("/api/tasks/extract-from-notice", headers=faculty_headers, json={
+            "text": "Urgent: Submit SE 331 Midterm evaluation sheets to Exam Office by 2026-12-20."
+        })
+        assert ext_res.status_code == 200, ext_res.text
+        ext_data = ext_res.json()
+        assert ext_data["source"] == "deterministic"
+        assert len(ext_data["tasks"]) >= 1
+        t0 = ext_data["tasks"][0]
+        assert t0["course_code"] == "SE 331"
+        assert t0["priority"] == "urgent"
+        assert t0["due_date"] == "2026-12-20"
+
+        # Save extracted preview to To Do
+        save_res = client.post("/api/tasks", headers=faculty_headers, json={
+            "title": t0["title"],
+            "course_id": t0["course_id"],
+            "priority": t0["priority"],
+            "due_date": t0["due_date"],
+            "status": "todo"
+        })
+        assert save_res.status_code == 201
+        assert save_res.json()["status"] == "todo"
+
+    # 2. Interactive Smart Auto-Suggest preview pulls Critical, Warning, Pending Tickets, Booked Counselling
+    prev_res = client.get("/api/tasks/auto-suggest/preview", headers=faculty_headers)
+    assert prev_res.status_code == 200, prev_res.text
+    suggestions = prev_res.json()["suggestions"]
+    cats = {s["category"] for s in suggestions}
+    assert "CRITICAL STUDENTS" in cats
+    assert "WARNING STUDENTS" in cats
+    assert "PENDING TICKETS" in cats
+    assert "BOOKED COUNSELLING" in cats
+
+    # Accept one suggestion -> saves to To Do and deduplicates on next preview
+    first_sug = suggestions[0]
+    acc_res = client.post("/api/tasks", headers=faculty_headers, json={
+        "title": first_sug["title"],
+        "course_id": first_sug["course_id"],
+        "priority": first_sug["priority"],
+        "due_date": first_sug["due_date"],
+        "description": first_sug["description"],
+        "status": "todo"
+    })
+    assert acc_res.status_code == 201
+
+    prev_after = client.get("/api/tasks/auto-suggest/preview", headers=faculty_headers).json()["suggestions"]
+    assert all(s["suggestion_key"] != first_sug["suggestion_key"] for s in prev_after)
