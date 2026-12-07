@@ -1,0 +1,3 @@
+package com.Afrobad.Acadex.features.recommendation_letters.dto;
+import java.math.BigDecimal; import java.time.LocalDate; import java.util.List;
+public record StudentAcademicContext(String studentId,String fullName,String department,String program,String batch,Integer currentSemester,List<CourseRecord> coursework,List<AchievementRecord> achievements){public record CourseRecord(String courseCode,String courseTitle,String status,BigDecimal gradePoint,String academicYear,String semester){} public record AchievementRecord(String title,String category,String description,LocalDate achievedOn,String awardedBy){}}

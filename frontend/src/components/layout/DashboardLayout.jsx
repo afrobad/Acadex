@@ -27,6 +27,10 @@ const pages = {
     '/ai-advisor': [
         'AI academic advisor',
         'Academic information assistance'
+    ],
+    '/recommendation-letters': [
+        'Recommendation letters',
+        'Prepare faculty reviewed academic and character letter drafts'
     ]
 };
 
