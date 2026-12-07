@@ -27,6 +27,10 @@ const pages = {
     '/ai-advisor': [
         'AI academic advisor',
         'Academic information assistance'
+    ],
+    '/academic-requests': [
+        'Academic requests',
+        'Manage student requests, supporting files and counselling'
     ]
 };
 

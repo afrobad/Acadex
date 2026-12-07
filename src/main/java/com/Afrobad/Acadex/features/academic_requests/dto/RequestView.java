@@ -1,0 +1,6 @@
+package com.Afrobad.Acadex.features.academic_requests.dto;
+import com.Afrobad.Acadex.features.academic_requests.entity.*; import java.time.LocalDateTime; import java.util.List;
+public record RequestView(Long id,String studentId,String studentName,String subject,String category,String description,String status,String assignedFaculty,LocalDateTime createdAt,LocalDateTime updatedAt,List<CommentView> comments,List<AttachmentView> attachments){
+ public static RequestView from(AcademicRequest r,List<RequestComment> comments,List<RequestAttachment> files){return new RequestView(r.getId(),r.getStudent().getStudentId(),r.getStudent().getFullName(),r.getSubject(),r.getCategory(),r.getDescription(),r.getStatus().name(),r.getAssignedFaculty()==null?null:r.getAssignedFaculty().getFullName(),r.getCreatedAt(),r.getUpdatedAt(),comments.stream().map(c->new CommentView(c.getFaculty().getFullName(),c.getComment(),c.getCreatedAt())).toList(),files.stream().map(f->new AttachmentView(f.getId(),f.getOriginalName(),f.getContentType(),f.getSizeBytes())).toList());}
+ public record CommentView(String author,String comment,LocalDateTime createdAt){} public record AttachmentView(Long id,String fileName,String contentType,long sizeBytes){}
+}

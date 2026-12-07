@@ -1,0 +1,3 @@
+package com.Afrobad.Acadex.features.academic_requests.dto;
+import com.Afrobad.Acadex.features.academic_requests.entity.CounsellingAppointment; import java.time.LocalDateTime;
+public record AppointmentView(Long id,String studentId,String studentName,String facultyName,Long requestId,LocalDateTime startsAt,String location,String status,String notes){public static AppointmentView from(CounsellingAppointment a){return new AppointmentView(a.getId(),a.getStudent().getStudentId(),a.getStudent().getFullName(),a.getFaculty().getFullName(),a.getRequest()==null?null:a.getRequest().getId(),a.getStartsAt(),a.getLocation(),a.getStatus(),a.getNotes());}}

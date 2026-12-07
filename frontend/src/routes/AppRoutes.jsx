@@ -10,6 +10,7 @@ import StudentAcademicPage from '../pages/StudentAcademicPage';
 import PerformancePage from '../pages/PerformancePage';
 import EarlyWarningsPage from '../pages/EarlyWarningsPage';
 import AIAdvisorPage from '../pages/AIAdvisorPage';
+import AcademicRequestsPage from '../pages/AcademicRequestsPage';
 
 function Guard() {
     const { isAuthenticated } = useAuth();
@@ -67,6 +68,8 @@ export default function AppRoutes() {
                     path="/ai-advisor"
                     element={<AIAdvisorPage />}
                 />
+
+                <Route path="/academic-requests" element={<AcademicRequestsPage />} />
 
             </Route>
 
