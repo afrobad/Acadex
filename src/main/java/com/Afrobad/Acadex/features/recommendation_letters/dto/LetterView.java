@@ -1,0 +1,3 @@
+package com.Afrobad.Acadex.features.recommendation_letters.dto;
+import com.Afrobad.Acadex.features.recommendation_letters.entity.*; import java.time.LocalDateTime;
+public record LetterView(Long id,String studentId,String studentName,String facultyName,LetterType type,String purpose,String content,LetterStatus status,LocalDateTime createdAt,LocalDateTime updatedAt){public static LetterView from(RecommendationLetter l){return new LetterView(l.getId(),l.getStudent().getStudentId(),l.getStudent().getFullName(),l.getFaculty().getFullName(),l.getType(),l.getPurpose(),l.getContent(),l.getStatus(),l.getCreatedAt(),l.getUpdatedAt());}}

@@ -8,6 +8,7 @@ import {
     Activity,
     ShieldAlert,
     BrainCircuit,
+    ScrollText,
     LogOut
 } from 'lucide-react';
 
@@ -18,7 +19,8 @@ const links = [
     ['/registration', 'Course Registration', BookOpenCheck],
     ['/performance', 'Performance Analysis', Activity],
     ['/early-warnings', 'Early Warnings', ShieldAlert],
-    ['/ai-advisor', 'AI Academic Advisor', BrainCircuit]
+    ['/ai-advisor', 'AI Academic Advisor', BrainCircuit],
+    ['/recommendation-letters', 'Recommendation Letters', ScrollText]
 ];
 
 export default function Sidebar() {
