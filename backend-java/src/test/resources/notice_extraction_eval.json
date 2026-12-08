@@ -1,0 +1,85 @@
+[
+  {
+    "id": "EVAL-01",
+    "referenceDate": "2026-11-16",
+    "text": "Urgent: Submit SE 331 CO-PO attainment report by next Thursday.",
+    "expectedCourse": "SE 331",
+    "expectedDueDate": "2026-11-19",
+    "expectedPriority": "URGENT"
+  },
+  {
+    "id": "EVAL-02",
+    "referenceDate": "2026-11-16",
+    "text": "Mandatory SWE exam moderation meeting for SE 332 on 20 Nov 10:00 AM - 11:30 AM.",
+    "expectedCourse": "SE 332",
+    "expectedDueDate": "2026-11-20",
+    "expectedPriority": "HIGH",
+    "expectedEventStart": "2026-11-20T10:00"
+  },
+  {
+    "id": "EVAL-03",
+    "referenceDate": "2026-12-08",
+    "text": "Please finalize SE 331 final project defense rubric tomorrow.",
+    "expectedCourse": "SE 331",
+    "expectedDueDate": "2026-12-09",
+    "expectedPriority": "MEDIUM"
+  },
+  {
+    "id": "EVAL-04",
+    "referenceDate": "2026-12-08",
+    "text": "Important: Moderate SE 332 final question paper by 2026-12-18.",
+    "expectedCourse": "SE 332",
+    "expectedDueDate": "2026-12-18",
+    "expectedPriority": "HIGH"
+  },
+  {
+    "id": "EVAL-05",
+    "referenceDate": "2026-12-08",
+    "text": "Faculty grading deadline: Upload SE 331 pre-final quiz marks in 3 days.",
+    "expectedCourse": "SE 331",
+    "expectedDueDate": "2026-12-11",
+    "expectedPriority": "HIGH"
+  },
+  {
+    "id": "EVAL-06",
+    "referenceDate": "2026-12-08",
+    "text": "Academic committee briefing meeting for Batch 42 Section B2 on 15 Dec 14:30-15:30.",
+    "expectedCourse": "",
+    "expectedDueDate": "2026-12-15",
+    "expectedPriority": "MEDIUM",
+    "expectedEventStart": "2026-12-15T14:30"
+  },
+  {
+    "id": "EVAL-07",
+    "referenceDate": "2026-12-08",
+    "text": "Urgent: Verify makeup midterm scripts for SE 332 immediately today.",
+    "expectedCourse": "SE 332",
+    "expectedDueDate": "2026-12-08",
+    "expectedPriority": "URGENT"
+  },
+  {
+    "id": "EVAL-08",
+    "referenceDate": "2026-12-08",
+    "text": "Schedule counselling session for SE 331 at-risk students on 14 Dec at 3:00 PM.",
+    "expectedCourse": "SE 331",
+    "expectedDueDate": "2026-12-14",
+    "expectedPriority": "MEDIUM",
+    "expectedEventStart": "2026-12-14T15:00"
+  },
+  {
+    "id": "EVAL-09",
+    "referenceDate": "2026-12-08",
+    "text": "Optional: Review updated SWE Lab Safety Guidelines by 2026-12-24.",
+    "expectedCourse": "",
+    "expectedDueDate": "2026-12-24",
+    "expectedPriority": "LOW"
+  },
+  {
+    "id": "EVAL-10",
+    "referenceDate": "2026-12-07",
+    "text": "Mandatory BAETE OBE course file audit submission for SE 331 on next Monday.",
+    "expectedCourse": "SE 331",
+    "expectedDueDate": "2026-12-14",
+    "expectedPriority": "HIGH"
+  }
+]
