@@ -6,7 +6,6 @@ import LoginPage from '../pages/LoginPage';
 import DashboardLayout from '../components/layout/DashboardLayout';
 import DashboardPage from '../pages/DashboardPage';
 import RegistrationPage from '../pages/RegistrationPage';
-import StudentAcademicPage from '../pages/StudentAcademicPage';
 import PerformancePage from '../pages/PerformancePage';
 import EarlyWarningsPage from '../pages/EarlyWarningsPage';
 import AIAdvisorPage from '../pages/AIAdvisorPage';
@@ -46,11 +45,6 @@ export default function AppRoutes() {
                 <Route
                     path="/registration"
                     element={<RegistrationPage />}
-                />
-
-                <Route
-                    path="/student-academic"
-                    element={<StudentAcademicPage />}
                 />
 
                 <Route
