@@ -10,11 +10,7 @@ const pages = {
     ],
     '/registration': [
         'Course registration',
-        'Review academic history and verify prerequisites'
-    ],
-    '/student-academic': [
-        'Student academic profile',
-        'Performance, eligibility, history and credit progress'
+        'Review academic history, offered courses and enroll students'
     ],
     '/performance': [
         'Performance analysis',
