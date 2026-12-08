@@ -51,11 +51,6 @@ public class StudentCourse {
     @Column(name = "semester", length = 30)
     private String semester;
     
-    @Column(name = "section", length = 20)
-    private String section;
-
-    @Column(name = "lab_section", length = 20)
-    private String labSection;
 
     @Column(name = "attempt_number", nullable = false)
     @Builder.Default
