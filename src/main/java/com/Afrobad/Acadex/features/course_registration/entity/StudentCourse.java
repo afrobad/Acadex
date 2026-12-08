@@ -55,6 +55,14 @@ public class StudentCourse {
     @Builder.Default
     private Integer attemptNumber = 1;
 
+    /** Class section chosen at registration, e.g. 42_A. */
+    @Column(name = "section", length = 20)
+    private String section;
+
+    /** Lab section chosen at registration, e.g. A1. */
+    @Column(name = "lab_section", length = 20)
+    private String labSection;
+
     @Column(name = "enrolled_at")
     private LocalDateTime enrolledAt;
 

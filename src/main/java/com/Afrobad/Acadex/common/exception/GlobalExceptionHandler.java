@@ -10,6 +10,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.Map;
 
 @RestControllerAdvice
@@ -45,6 +47,21 @@ public class GlobalExceptionHandler {
                 .body(Map.of(
                         "success", false,
                         "message", message
+                ));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<?> handleStatus(
+            ResponseStatusException exception
+    ) {
+
+        return ResponseEntity
+                .status(exception.getStatusCode())
+                .body(Map.of(
+                        "success", false,
+                        "message", exception.getReason() == null
+                                ? "Request failed"
+                                : exception.getReason()
                 ));
     }
 }

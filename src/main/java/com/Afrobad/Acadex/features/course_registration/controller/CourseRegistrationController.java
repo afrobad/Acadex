@@ -1,5 +1,6 @@
 package com.Afrobad.Acadex.features.course_registration.controller;
 
+import com.Afrobad.Acadex.features.course_registration.dto.EnrollmentRequest;
 import com.Afrobad.Acadex.features.course_registration.dto.StudentRegistrationOverviewResponse;
 import com.Afrobad.Acadex.features.course_registration.service.CourseRegistrationService;
 
@@ -30,5 +31,14 @@ public class CourseRegistrationController {
                 academicYear,
                 semester
         );
+    }
+
+    @PutMapping("/students/{studentId}/enrollment")
+    public StudentRegistrationOverviewResponse saveEnrollment(
+            @PathVariable String studentId,
+            @RequestBody EnrollmentRequest request
+    ) {
+
+        return courseRegistrationService.saveEnrollment(studentId, request);
     }
 }
