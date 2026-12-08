@@ -1,108 +1,91 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
-import { apiRequest } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
-import PerformanceProfile from '../components/performance/PerformanceProfile';
+import StudentTab from '../components/performance/StudentTab';
+import SectionsTab from '../components/performance/SectionsTab';
+import ProfileDrawer from '../components/performance/ProfileDrawer';
+import EmailModal from '../components/performance/EmailModal';
 
-import '../styles/studentAcademic.css';
-import '../styles/performanceProfile.css';
+import '../styles/performanceAnalysis.css';
 
 export default function PerformancePage() {
 
+    const { faculty } = useAuth();
     const [params, setParams] = useSearchParams();
+
+    // /performance?studentId=...  (from Course Registration) opens the Student tab for that student.
     const urlId = params.get('studentId') || '';
+    const urlCourse = params.get('courseCode') || '';
 
-    const [id, setId] = useState(urlId);
-    const [profile, setProfile] = useState(null);
-    const [error, setError] = useState('');
-    const [busy, setBusy] = useState(false);
+    const [tab, setTab] = useState(urlId ? 'student' : 'sections');
+    const [drawer, setDrawer] = useState(null);   // { studentId, courseCode }
+    const [mail, setMail] = useState(null);       // email context
+    const [toast, setToast] = useState(null);
+    const timer = useRef(null);
 
-    const load = useCallback(async (studentId) => {
-        setBusy(true);
-        setError('');
-        setProfile(null);
+    useEffect(() => { if (urlId) setTab('student'); }, [urlId]);
+    useEffect(() => () => clearTimeout(timer.current), []);
 
-        try {
-            setProfile(await apiRequest(
-                `/faculty/performance/students/${encodeURIComponent(studentId)}`
-                + '?academicYear=2026&semester=Fall'
-            ));
-        } catch (x) {
-            setError(x.message);
-        } finally {
-            setBusy(false);
-        }
+    const notify = useCallback((text, type = 'success') => {
+        setToast({ text, type });
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setToast(null), 3800);
     }, []);
 
-    // Opened from Course Registration (?studentId=...): load right away.
-    // Opened from the sidebar (no id): show only the search bar.
-    useEffect(() => {
-        setId(urlId);
+    const openMail = useCallback((ctx) => {
+        setMail({ ...ctx, facultyName: faculty?.fullName || 'Faculty' });
+    }, [faculty]);
 
-        if (urlId) {
-            load(urlId);
-        } else {
-            setProfile(null);
-            setError('');
-        }
-    }, [urlId, load]);
+    function openFull(studentId, courseCode) {
+        setDrawer(null);
+        setParams({ studentId, courseCode }, { replace: true });
+        setTab('student');
+    }
 
-    function search(e) {
-        e.preventDefault();
-
-        const next = id.trim();
-        if (!next) return;
-
-        if (next === urlId) {
-            load(next);            // same id: just refresh
-        } else {
-            setParams({ studentId: next });
-        }
+    function switchTab(t) {
+        setTab(t);
+        if (t === 'sections' && urlId) setParams({}, { replace: true });
     }
 
     return (
-        <div className="sa">
+        <div className="pa-root">
 
-            <form className="sa-card sa-search" onSubmit={search}>
-
-                <input
-                    value={id}
-                    onChange={(e) => setId(e.target.value)}
-                    placeholder="Student ID, e.g. 241-35-088"
-                    required
-                />
-
-                <button disabled={busy}>
-                    {busy ? 'Loading…' : 'Analyze'}
-                </button>
-
-            </form>
-
-            {urlId && (
-                <p className="sp-back">
-                    <Link to="/registration">← Back to course registration</Link>
-                </p>
-            )}
-
-            {error && <p className="sa-error">{error}</p>}
-
-            {!urlId && !error && (
-                <p className="sa-empty">
-                    Enter a student ID to see their performance analysis.
-                </p>
-            )}
-
-            {busy && !profile && !error && (
-                <p className="sa-empty">Loading performance analysis…</p>
-            )}
-
-            {profile && (
-                <div className="sp-wrap">
-                    <PerformanceProfile profile={profile} />
+            {toast && (
+                <div className={`pa-toast ${toast.type}`} role="status">
+                    {toast.type === 'warning' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
+                    <span>{toast.text}</span>
                 </div>
             )}
 
+            <div className="pa-tabs" role="tablist">
+                <button role="tab" aria-selected={tab === 'student'} className={tab === 'student' ? 'on' : ''}
+                    onClick={() => switchTab('student')}>Student</button>
+                <button role="tab" aria-selected={tab === 'sections'} className={tab === 'sections' ? 'on' : ''}
+                    onClick={() => switchTab('sections')}>Sections</button>
+            </div>
+
+            {/* both stay mounted so filters and results survive tab switches */}
+            <div hidden={tab !== 'student'}>
+                <StudentTab initialId={urlId} initialCourse={urlCourse}
+                    fromRegistration={!!urlId && !urlCourse} onEmail={openMail} />
+            </div>
+            <div hidden={tab !== 'sections'}>
+                <SectionsTab onProfile={(studentId, courseCode) => setDrawer({ studentId, courseCode })}
+                    onEmail={openMail} />
+            </div>
+
+            {drawer && (
+                <ProfileDrawer studentId={drawer.studentId} courseCode={drawer.courseCode}
+                    onClose={() => setDrawer(null)} onEmail={openMail} onOpenFull={openFull} />
+            )}
+
+            {mail && (
+                <EmailModal key={`${mail.studentId}-${mail.courseCode}-${mail.kind}`} ctx={mail} initialKind={mail.kind}
+                    onClose={() => setMail(null)} onSent={() => notify('Email sent.')} />
+            )}
         </div>
     );
 }
