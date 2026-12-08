@@ -57,6 +57,10 @@ public class Student {
     @Column(length = 20)
     private StudentStatus status;
 
+    /** Contact address used when faculty email a student. */
+    @Column(length = 120)
+    private String email;
+
     /** Total credits required to graduate. Null falls back to the service default. */
     @Column(name = "total_program_credits")
     private Integer totalProgramCredits;
