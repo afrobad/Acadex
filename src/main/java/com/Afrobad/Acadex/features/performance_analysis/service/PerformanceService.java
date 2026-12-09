@@ -109,11 +109,52 @@ public class PerformanceService {
             BigDecimal attendance = average(rows.stream().map(r -> r.scores.get("attendance")).toList());
 
             result.add(new SectionOverview(
-                    a.getBatch(), code, a.getCourse().getCourseTitle(), isLab(a.getCourse()),
+                    a.getBatch(), code, a.getCourse().getCourseTitle(),
+                    a.getCourse().getDepartment() != null && !a.getCourse().getDepartment().isBlank()
+                            ? a.getCourse().getDepartment()
+                            : a.getCourse().getProgramName(),
+                    isLab(a.getCourse()),
                     a.getSection(), rows.size(), attendance, s.avgOverall(),
                     s.urgent(), s.monitor(), s.onTrack(), s.noData()));
         }
         return result;
+    }
+
+    public DashboardSummary dashboardSummary(String year, String sem) {
+        Map<String, CourseAssignment> unique = new LinkedHashMap<>();
+        for (CourseAssignment a : visibleAssignments(year, sem)) {
+            unique.putIfAbsent(a.getBatch() + "|" + a.getCourse().getCourseCode() + "|" + a.getSection(), a);
+        }
+
+        Map<String, List<StudentCourse>> enrollmentsByCourse = new HashMap<>();
+        Set<String> monitoredStudents = new HashSet<>();
+        Set<String> atRiskStudents = new HashSet<>();
+        int currentEnrollments = 0;
+
+        for (CourseAssignment assignment : unique.values()) {
+            String courseCode = assignment.getCourse().getCourseCode();
+            List<StudentCourse> enrollments = enrollmentsByCourse.computeIfAbsent(
+                    courseCode,
+                    code -> enrollmentRepository.findByCourse(StudentCourseStatus.ENROLLED, year, sem, code));
+            List<Row> rows = buildRows(enrollments, assignment.getCourse(),
+                    assignment.getBatch(), assignment.getSection());
+
+            currentEnrollments += rows.size();
+            for (Row row : rows) {
+                String studentId = row.student.getStudentId();
+                monitoredStudents.add(studentId);
+                if ("URGENT_REVIEW".equals(row.eval.level) || "MONITOR".equals(row.eval.level)) {
+                    atRiskStudents.add(studentId);
+                }
+            }
+        }
+
+        return new DashboardSummary(
+                sem + " " + year,
+                monitoredStudents.size(),
+                currentEnrollments,
+                atRiskStudents.size(),
+                unique.size());
     }
 
     // ============================================================ section view

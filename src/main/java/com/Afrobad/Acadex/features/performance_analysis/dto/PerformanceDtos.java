@@ -13,10 +13,18 @@ public final class PerformanceDtos {
 
     /** One row of "My sections". */
     public record SectionOverview(
-            String batch, String courseCode, String courseName, boolean lab,
+            String batch, String courseCode, String courseName, String department, boolean lab,
             String section, int students,
             BigDecimal avgAttendance, BigDecimal avgOverall,
             int urgent, int monitor, int onTrack, int noData
+    ) {}
+
+    public record DashboardSummary(
+            String term,
+            int studentsMonitored,
+            int currentEnrollments,
+            int studentsAtRisk,
+            int academicSections
     ) {}
 
     public record Summary(

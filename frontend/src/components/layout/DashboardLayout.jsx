@@ -9,19 +9,31 @@ const pages = {
         'Your academic workspace at a glance'
     ],
     '/registration': [
-        'Course registration',
+        'Course Registration',
         'Review academic history, offered courses and enroll students'
     ],
     '/performance': [
-        'Performance analysis',
+        'Performance Analysis',
         'Understand student academic performance'
     ],
     '/early-warnings': [
-        'Early warnings',
+        'Early Warnings',
         'Identify students who may need support'
     ],
+    '/early-warnings/auto-upload-marks': [
+        'Auto Upload Marks',
+        'Upload and validate assessment marks'
+    ],
+    '/early-warnings/assessment-template-generator': [
+        'Assessment Marking Template Generator',
+        'Create a consistent assessment rubric'
+    ],
+    '/early-warnings/makeup-request': [
+        'Makeup Request',
+        'Manage assessment makeup requests'
+    ],
     '/ai-advisor': [
-        'AI academic advisor',
+        'AI Academic Advisor',
         'Academic information assistance'
     ]
 };

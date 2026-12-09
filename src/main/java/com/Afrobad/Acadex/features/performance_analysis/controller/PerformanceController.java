@@ -26,6 +26,13 @@ public class PerformanceController {
         return performanceService.availableBatches(academicYear, semester);
     }
 
+    @GetMapping("/dashboard/summary")
+    public DashboardSummary dashboardSummary(
+            @RequestParam(defaultValue = "2026") String academicYear,
+            @RequestParam(defaultValue = "Fall") String semester) {
+        return performanceService.dashboardSummary(academicYear, semester);
+    }
+
     /** All sections (course + batch + section) the signed-in faculty teaches, with overall results. */
     @GetMapping("/sections")
     public List<SectionOverview> mySections(

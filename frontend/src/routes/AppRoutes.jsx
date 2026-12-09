@@ -9,6 +9,8 @@ import RegistrationPage from '../pages/RegistrationPage';
 import PerformancePage from '../pages/PerformancePage';
 import EarlyWarningsPage from '../pages/EarlyWarningsPage';
 import AIAdvisorPage from '../pages/AIAdvisorPage';
+import FacultyToolPage from '../pages/FacultyToolPage';
+import AutoUploadMarksPage from '../pages/AutoUploadMarksPage';
 
 function Guard() {
     const { isAuthenticated } = useAuth();
@@ -58,10 +60,33 @@ export default function AppRoutes() {
                 />
 
                 <Route
+                    path="/early-warnings/assessment-template-generator"
+                    element={<FacultyToolPage
+                        title="Assessment Marking Template Generator"
+                        description="Prepare a reusable marking rubric for your assessments."
+                    />}
+                />
+
+                <Route
+                    path="/early-warnings/makeup-request"
+                    element={<FacultyToolPage
+                        title="Makeup Request"
+                        description="Review and manage requests for makeup assessments."
+                    />}
+                />
+
+                <Route
                     path="/ai-advisor"
                     element={<AIAdvisorPage />}
                 />
 
+            </Route>
+
+            <Route element={import.meta.env.DEV ? <DashboardLayout /> : <Guard />}>
+                <Route
+                    path="/early-warnings/auto-upload-marks"
+                    element={<AutoUploadMarksPage />}
+                />
             </Route>
 
             <Route

@@ -4,8 +4,10 @@ import { useAuth } from '../../context/AuthContext';
 
 export default function Topbar({ title, subtitle }) {
     const { faculty } = useAuth();
+    const displayName = faculty?.fullName || 'Faculty preview';
+    const displayRole = faculty?.role || 'Interactive demo';
 
-    const initials = (faculty?.fullName || 'F')
+    const initials = displayName
         .split(' ')
         .map((x) => x[0])
         .slice(0, 2)
@@ -28,8 +30,8 @@ export default function Topbar({ title, subtitle }) {
                 </div>
 
                 <div>
-                    <b>{faculty?.fullName}</b>
-                    <small>{faculty?.role}</small>
+                    <b>{displayName}</b>
+                    <small>{displayRole}</small>
                 </div>
             </div>
         </header>
