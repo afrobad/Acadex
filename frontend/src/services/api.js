@@ -1,7 +1,12 @@
 
-const BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+const configuredBase = import.meta.env.VITE_API_BASE_URL?.trim();
+const BASE = (configuredBase || (import.meta.env.DEV ? '/api' : '')).replace(/\/+$/, '');
 
 export async function apiRequest(path, options = {}) {
+    if (!BASE) {
+        throw new Error('API is not configured. Set VITE_API_BASE_URL to your deployed backend URL.');
+    }
+
     const token = sessionStorage.getItem('acadex_access_token');
 
     const headers = {
