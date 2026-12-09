@@ -1,11 +1,17 @@
-import { useMemo, useState } from 'react';
-import { Plus, Check, Clock } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Plus, Check } from 'lucide-react';
 
 import { apiRequest } from '../../services/api';
 import CourseEnrollmentPanel from './CourseEnrollmentPanel';
 
 const YEAR = '2026';
 const SEMESTER = 'Fall';
+// Keep this profile's existing rows out of the draft; the database changes only after confirmation.
+const EMPTY_DEFAULT_REGISTRATION_STUDENT_ID = '241-35-102';
+
+function initialCourseCodes(studentId, confirmedCodes) {
+    return studentId === EMPTY_DEFAULT_REGISTRATION_STUDENT_ID ? [] : confirmedCodes;
+}
 
 export default function CourseOfferedTab({ data, onSaved, toast }) {
     const { student, summary, courses, enrollment } = data;
@@ -16,12 +22,29 @@ export default function CourseOfferedTab({ data, onSaved, toast }) {
 
     // Courses sitting in "Course Enrollment". Starts from what is already
     // registered in the database for this term.
-    const [stagedCodes, setStagedCodes] = useState(confirmedCodes);
-    const [section, setSection] = useState(enrollment.section || '');
-    const [labSection, setLabSection] = useState(enrollment.labSection || '');
+    const [stagedCodes, setStagedCodes] = useState(
+        initialCourseCodes(student.studentId, confirmedCodes)
+    );
+    const [pendingCodes, setPendingCodes] = useState([]);
+    const [section, setSection] = useState('');
+    const [labSection, setLabSection] = useState('');
     const [saving, setSaving] = useState(false);
+    const [editingStudentId, setEditingStudentId] = useState(student.studentId);
 
     const term = summary.currentTerm;
+
+    useEffect(() => {
+        if (editingStudentId === student.studentId) return;
+        setEditingStudentId(student.studentId);
+        setStagedCodes(initialCourseCodes(student.studentId, confirmedCodes));
+        setPendingCodes([]);
+        setSection('');
+        setLabSection('');
+    }, [confirmedCodes, editingStudentId, student.studentId]);
+
+    const confirmedCodesForView = confirmedCodes.filter(
+        (code) => !pendingCodes.includes(code)
+    );
 
     const regularCourses = useMemo(
         () => courses.filter((c) => c.regularOffering),
@@ -53,11 +76,13 @@ export default function CourseOfferedTab({ data, onSaved, toast }) {
             return;
         }
         setStagedCodes((prev) => [...prev, course.courseCode]);
+        setPendingCodes((prev) => [...prev, course.courseCode]);
         toast(`Added ${course.courseCode} to Course Enrollment (Pending confirmation).`);
     }
 
     function removeCourse(course) {
         setStagedCodes((prev) => prev.filter((code) => code !== course.courseCode));
+        setPendingCodes((prev) => prev.filter((code) => code !== course.courseCode));
         toast(`Removed ${course.courseCode} from Course Enrollment.`);
     }
 
@@ -69,14 +94,19 @@ export default function CourseOfferedTab({ data, onSaved, toast }) {
             toast('No eligible regular courses or mandatory retakes to automate.', 'warning');
             return;
         }
+        const additions = targets
+            .map((course) => course.courseCode)
+            .filter((code) => !stagedCodes.includes(code));
         setStagedCodes((prev) =>
             Array.from(new Set([...prev, ...targets.map((c) => c.courseCode)]))
         );
+        setPendingCodes((prev) => Array.from(new Set([...prev, ...additions])));
         toast(`Automated ${targets.length} course(s): Eligible regular courses & mandatory retakes added.`);
     }
 
     function clearAll() {
         setStagedCodes([]);
+        setPendingCodes([]);
         setSection('');
         setLabSection('');
         toast('Cleared Course Enrollment list.');
@@ -134,6 +164,7 @@ export default function CourseOfferedTab({ data, onSaved, toast }) {
                 }
             );
             onSaved(updated);
+            setPendingCodes([]);
             toast(
                 `Enrollment confirmed & saved for ${term} (${stagedCodes.length} courses · Section ${section} / Lab ${labSection}).`
             );
@@ -171,7 +202,7 @@ export default function CourseOfferedTab({ data, onSaved, toast }) {
                         </div>
                         <div className="bg-[#111622] border border-[#262E3F] rounded-xl p-4">
                             <p className="text-2xl font-bold text-white">{staged.length}</p>
-                            <p className="text-xs text-slate-400 mt-1">Enrolled</p>
+                            <p className="text-xs text-slate-400 mt-1">Added</p>
                         </div>
                         <div className="bg-[#111622] border border-[#262E3F] rounded-xl p-4">
                             <p className="text-2xl font-bold text-white">{retakeCount}</p>
@@ -194,7 +225,7 @@ export default function CourseOfferedTab({ data, onSaved, toast }) {
 
                         {regularCourses.map((course) => {
                             const isStaged = stagedCodes.includes(course.courseCode);
-                            const isConfirmed = confirmedCodes.includes(course.courseCode);
+                            const isConfirmed = confirmedCodesForView.includes(course.courseCode);
                             const isCompleted = course.status === 'COMPLETED';
                             const notEligible = course.missingPrerequisites.length > 0;
 
@@ -256,12 +287,12 @@ export default function CourseOfferedTab({ data, onSaved, toast }) {
                                         ) : isStaged && isConfirmed ? (
                                             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#22c55e] text-slate-950 shadow-sm">
                                                 <Check className="w-3.5 h-3.5" />
-                                                Enrolled
+                                                Added
                                             </span>
                                         ) : isStaged ? (
                                             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                                                <Clock className="w-3.5 h-3.5" />
-                                                Pending
+                                                <Check className="w-3.5 h-3.5" />
+                                                Added
                                             </span>
                                         ) : (
                                             <button
@@ -290,7 +321,7 @@ export default function CourseOfferedTab({ data, onSaved, toast }) {
                     courses={courses}
                     staged={staged}
                     stagedCodes={stagedCodes}
-                    confirmedCodes={confirmedCodes}
+                    confirmedCodes={confirmedCodesForView}
                     stagedCredits={stagedCredits}
                     section={section}
                     sectionSlots={sectionSlots}

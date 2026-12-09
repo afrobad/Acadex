@@ -84,7 +84,7 @@ export default function RegistrationPage() {
                         type="text"
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        placeholder="Student ID, e.g. 241-35-088"
+                        placeholder="Student ID, e.g. 241-35-102"
                         className="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none"
                     />
                 </div>

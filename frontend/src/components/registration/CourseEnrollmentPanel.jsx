@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, X, Check, ChevronDown, RotateCcw, Search, Wand2 } from 'lucide-react';
+import { Plus, X, Check, Clock3, ChevronDown, RotateCcw, Search, Wand2 } from 'lucide-react';
 
 const FILTERS = [
     { id: 'ALL', label: 'All Dept Courses' },
@@ -172,7 +172,8 @@ export default function CourseEnrollmentPanel({
                                     ) : (
                                         filtered.map((course) => {
                                             const isStaged = stagedCodes.includes(course.courseCode);
-                                            const isConfirmed = confirmedCodes.includes(course.courseCode);
+                                            const isConfirmed = confirmedCodes.includes(course.courseCode)
+                                                && Boolean(savedSection && savedLab);
                                             const completed = course.status === 'COMPLETED';
                                             const failed = course.status === 'FAILED';
                                             const optionalRetake = failed && !course.mandatoryRetake;
@@ -257,8 +258,8 @@ export default function CourseEnrollmentPanel({
                                                             </span>
                                                         ) : isStaged ? (
                                                             <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                                                                <Check className="w-3.5 h-3.5" />
-                                                                Added
+                                                                <Clock3 className="w-3.5 h-3.5" />
+                                                                Pending
                                                             </span>
                                                         ) : course.canAdd ? (
                                                             <button
@@ -303,7 +304,8 @@ export default function CourseEnrollmentPanel({
             ) : (
                 <div className="space-y-2.5">
                     {staged.map((course) => {
-                        const isConfirmed = confirmedCodes.includes(course.courseCode);
+                        const isConfirmed = confirmedCodes.includes(course.courseCode)
+                            && Boolean(savedSection && savedLab);
                         const failed = course.status === 'FAILED';
                         return (
                             <div
@@ -380,10 +382,11 @@ export default function CourseEnrollmentPanel({
                                     Select Section ({sections[0]} - {sections[sections.length - 1]})
                                 </option>
                                 {sections.map((sec) => {
-                                    const full = secFilled(sec) >= SECTION_CAP && sec !== savedSection;
+                                    const filled = secFilled(sec);
+                                    const full = filled >= SECTION_CAP && sec !== savedSection;
                                     return (
                                         <option key={sec} value={sec} disabled={full}>
-                                            {sec} — {secFilled(sec)}/{SECTION_CAP} filled{full ? ' (Full)' : ''}
+                                            {sec} — {filled}/{SECTION_CAP}
                                         </option>
                                     );
                                 })}
@@ -404,9 +407,16 @@ export default function CourseEnrollmentPanel({
                                     className="w-full appearance-none bg-[#161B26] border border-[#2a3447] rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#2563EB]"
                                 >
                                     <option value="">Select Lab ({labs.join(' / ')})</option>
-                                    {labs.map((lab) => (
-                                        <option key={lab} value={lab}>{lab}</option>
-                                    ))}
+                                    {labs.map((lab) => {
+                                        const filled = labFilled(lab);
+                                        const full = filled >= LAB_CAP
+                                            && !(section === savedSection && lab === savedLab);
+                                        return (
+                                            <option key={lab} value={lab} disabled={full}>
+                                                {lab} — {filled}/{LAB_CAP}
+                                            </option>
+                                        );
+                                    })}
                                 </select>
                                 <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             </div>

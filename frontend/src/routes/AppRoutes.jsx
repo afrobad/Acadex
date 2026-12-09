@@ -9,7 +9,8 @@ import RegistrationPage from '../pages/RegistrationPage';
 import PerformancePage from '../pages/PerformancePage';
 import EarlyWarningsPage from '../pages/EarlyWarningsPage';
 import AIAdvisorPage from '../pages/AIAdvisorPage';
-import FacultyToolPage from '../pages/FacultyToolPage';
+import AssessmentMarkingTemplatePage from '../pages/AssessmentMarkingTemplatePage';
+import MakeupRequestPage from '../pages/MakeupRequestPage';
 import AutoUploadMarksPage from '../pages/AutoUploadMarksPage';
 
 function Guard() {
@@ -61,18 +62,12 @@ export default function AppRoutes() {
 
                 <Route
                     path="/early-warnings/assessment-template-generator"
-                    element={<FacultyToolPage
-                        title="Assessment Marking Template Generator"
-                        description="Prepare a reusable marking rubric for your assessments."
-                    />}
+                    element={<AssessmentMarkingTemplatePage />}
                 />
 
                 <Route
                     path="/early-warnings/makeup-request"
-                    element={<FacultyToolPage
-                        title="Makeup Request"
-                        description="Review and manage requests for makeup assessments."
-                    />}
+                    element={<MakeupRequestPage />}
                 />
 
                 <Route

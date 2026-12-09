@@ -13,6 +13,8 @@ public interface FacultyRepository
 
     Optional<Faculty> findByEmail(String email);
 
+    Optional<Faculty> findByEmailIgnoreCase(String email);
+
     Optional<Faculty> findByEmployeeIdAndEmail(
             String employeeId,
             String email

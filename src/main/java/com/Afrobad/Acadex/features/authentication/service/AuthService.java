@@ -18,6 +18,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -31,14 +33,11 @@ public class AuthService {
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
 
-        String employeeId =
-                request.getEmployeeId().trim().toUpperCase();
-
         String email =
-                request.getEmail().trim().toLowerCase();
+                request.getEmail().trim().toLowerCase(Locale.ROOT);
 
         Faculty faculty = facultyRepository
-                .findByEmployeeId(employeeId)
+                .findByEmailIgnoreCase(email)
                 .orElseThrow(() ->
                         new BadCredentialsException(
                                 "Invalid login credentials"
@@ -61,11 +60,12 @@ public class AuthService {
 
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        employeeId,
+                        faculty.getEmployeeId(),
                         request.getPassword()
                 )
         );
 
+        String employeeId = faculty.getEmployeeId();
         String token =
                 jwtService.generateToken(employeeId);
 

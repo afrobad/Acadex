@@ -15,9 +15,6 @@ public class LoginRequest {
     @Email(message = "Enter a valid email address")
     private String email;
 
-    @NotBlank(message = "Employee ID is required")
-    private String employeeId;
-
     @NotBlank(message = "Password is required")
     private String password;
 }
