@@ -47,6 +47,14 @@ public final class PerformanceDtos {
             List<String> alerts, int missing
     ) {}
 
+    public record EarlyWarningStudent(
+            String department, String batch, String section,
+            String courseCode, String courseName, boolean lab, String term,
+            String studentId, String studentName, String email,
+            String level, BigDecimal overall, BigDecimal attendance,
+            List<String> alerts, Map<String, BigDecimal> scores
+    ) {}
+
     public record SectionDetail(
             String batch, String courseCode, String courseName, boolean lab,
             String section, String term,

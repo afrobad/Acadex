@@ -2,6 +2,7 @@ package com.Afrobad.Acadex.security.config;
 
 import com.Afrobad.Acadex.security.jwt.JwtAuthenticationFilter;
 import com.Afrobad.Acadex.security.user.CustomUserDetailsService;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.MediaType;
 
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -88,6 +90,18 @@ public class SecurityConfig {
                 .hasAnyRole("FACULTY", "ACADEMIC_MENTOR", "ADMIN")
 
                 .anyRequest().authenticated()
+            )
+
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint((request, response, exception) -> {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.setCharacterEncoding("UTF-8");
+                    response.getWriter().write(
+                        "{\"status\":401,\"error\":\"Unauthorized\"," +
+                        "\"message\":\"Authentication required or session expired. Please sign in again.\"}"
+                    );
+                })
             )
 
             .addFilterBefore(

@@ -8,6 +8,7 @@ import com.Afrobad.Acadex.features.course_registration.entity.StudentCourse;
 import com.Afrobad.Acadex.features.course_registration.enums.StudentCourseStatus;
 import com.Afrobad.Acadex.features.course_registration.repository.StudentRepository;
 import com.Afrobad.Acadex.features.performance_analysis.dto.PerformanceDtos.DashboardSummary;
+import com.Afrobad.Acadex.features.performance_analysis.dto.PerformanceDtos.EarlyWarningStudent;
 import com.Afrobad.Acadex.features.performance_analysis.dto.PerformanceDtos.SectionOverview;
 import com.Afrobad.Acadex.features.performance_analysis.entity.CourseAssignment;
 import com.Afrobad.Acadex.features.performance_analysis.entity.CoursePerformance;
@@ -32,6 +33,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -126,6 +129,81 @@ class PerformanceServiceDashboardTest {
         List<SectionOverview> sections = performanceService.mySections("2026", "Fall");
 
         assertEquals("Software Engineering", sections.get(0).department());
+    }
+
+    @Test
+    void earlyWarningsReturnsOnlyAtRiskStudentsFromAssignedSections() {
+        Course course = course("SE331");
+        when(course.getDepartment()).thenReturn("Software Engineering");
+        CourseAssignment assignment = assignment(course, "A");
+        when(assignmentRepository.findForFaculty(1L, "2026", "Fall")).thenReturn(List.of(assignment));
+
+        Student atRiskStudent = student("S-1", "42");
+        Student demoStudent = mock(Student.class);
+        when(demoStudent.getStudentId()).thenReturn("DEMO_B40_B_09");
+        Student onTrackStudent = mock(Student.class);
+        when(onTrackStudent.getBatch()).thenReturn("42");
+        Student otherSectionStudent = mock(Student.class);
+        when(otherSectionStudent.getBatch()).thenReturn("42");
+        StudentCourse atRiskEnrollment = enrollment(1L, atRiskStudent, "42_A");
+        StudentCourse demoEnrollment = mock(StudentCourse.class);
+        when(demoEnrollment.getStudent()).thenReturn(demoStudent);
+        StudentCourse onTrackEnrollment = enrollment(2L, onTrackStudent, "42_A");
+        StudentCourse otherSectionEnrollment = mock(StudentCourse.class);
+        when(otherSectionEnrollment.getStudent()).thenReturn(otherSectionStudent);
+        when(otherSectionEnrollment.getSection()).thenReturn("42_B");
+        when(enrollmentRepository.findByCourse(
+                StudentCourseStatus.ENROLLED, "2026", "Fall", "SE331"))
+                .thenReturn(List.of(atRiskEnrollment, demoEnrollment, onTrackEnrollment, otherSectionEnrollment));
+
+        CoursePerformance atRisk = performance(atRiskEnrollment, 50, 30);
+        CoursePerformance onTrack = performance(onTrackEnrollment, 85, 80);
+        when(performanceRepository.findByEnrollmentIds(anyCollection()))
+                .thenReturn(List.of(atRisk, onTrack));
+
+        List<EarlyWarningStudent> warnings = performanceService.earlyWarnings("2026", "Fall");
+
+        assertEquals(1, warnings.size());
+        assertEquals("S-1", warnings.get(0).studentId());
+        assertEquals("42", warnings.get(0).batch());
+        assertEquals("A", warnings.get(0).section());
+        assertEquals("Software Engineering", warnings.get(0).department());
+        assertEquals("URGENT_REVIEW", warnings.get(0).level());
+        assertEquals("Fall 2026", warnings.get(0).term());
+        verify(performanceRepository).findByEnrollmentIds(List.of(1L, 2L));
+    }
+
+    @Test
+    void earlyWarningsKeepAdminAccountScopedToItsOwnFacultyAssignments() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "faculty-1",
+                        "unused",
+                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+        when(assignmentRepository.findForFaculty(1L, "2026", "Fall")).thenReturn(List.of());
+
+        List<EarlyWarningStudent> warnings = performanceService.earlyWarnings("2026", "Fall");
+
+        assertEquals(List.of(), warnings);
+        verify(assignmentRepository).findForFaculty(1L, "2026", "Fall");
+        verify(assignmentRepository, never()).findAllForTerm("2026", "Fall");
+    }
+
+    private Student student(String id, String batch) {
+        Student student = mock(Student.class);
+        when(student.getStudentId()).thenReturn(id);
+        when(student.getFullName()).thenReturn("Student " + id);
+        when(student.getBatch()).thenReturn(batch);
+        return student;
+    }
+
+    private CoursePerformance performance(StudentCourse enrollment, int attendance, int midterm) {
+        CoursePerformance performance = mock(CoursePerformance.class);
+        when(performance.getStudentCourse()).thenReturn(enrollment);
+        when(performance.getAttendance()).thenReturn(BigDecimal.valueOf(attendance));
+        when(performance.getMidterm()).thenReturn(BigDecimal.valueOf(midterm));
+        when(performance.getMissingAssessments()).thenReturn(0);
+        return performance;
     }
 
     private Course course(String code) {

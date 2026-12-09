@@ -33,6 +33,13 @@ public class PerformanceController {
         return performanceService.dashboardSummary(academicYear, semester);
     }
 
+    @GetMapping("/early-warnings")
+    public List<EarlyWarningStudent> earlyWarnings(
+            @RequestParam(defaultValue = "2026") String academicYear,
+            @RequestParam(defaultValue = "Fall") String semester) {
+        return performanceService.earlyWarnings(academicYear, semester);
+    }
+
     /** All sections (course + batch + section) the signed-in faculty teaches, with overall results. */
     @GetMapping("/sections")
     public List<SectionOverview> mySections(

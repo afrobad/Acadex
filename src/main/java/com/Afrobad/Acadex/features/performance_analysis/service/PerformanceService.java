@@ -91,7 +91,7 @@ public class PerformanceService {
     public List<SectionOverview> mySections(String year, String sem) {
 
         Map<String, CourseAssignment> unique = new LinkedHashMap<>();
-        for (CourseAssignment a : visibleAssignments(year, sem)) {
+        for (CourseAssignment a : facultyAssignments(year, sem)) {
             unique.putIfAbsent(a.getBatch() + "|" + a.getCourse().getCourseCode() + "|" + a.getSection(), a);
         }
 
@@ -155,6 +155,59 @@ public class PerformanceService {
                 currentEnrollments,
                 atRiskStudents.size(),
                 unique.size());
+    }
+
+    public List<EarlyWarningStudent> earlyWarnings(String year, String sem) {
+        Map<String, CourseAssignment> unique = new LinkedHashMap<>();
+        for (CourseAssignment assignment : facultyAssignments(year, sem)) {
+            unique.putIfAbsent(assignment.getBatch() + "|" + assignment.getCourse().getCourseCode()
+                    + "|" + assignment.getSection(), assignment);
+        }
+
+        Map<String, List<StudentCourse>> enrollmentsByCourse = new HashMap<>();
+        List<EarlyWarningStudent> warnings = new ArrayList<>();
+        String term = sem + " " + year;
+
+        for (CourseAssignment assignment : unique.values()) {
+            Course course = assignment.getCourse();
+            List<StudentCourse> enrollments = enrollmentsByCourse.computeIfAbsent(
+                    course.getCourseCode(),
+                    code -> enrollmentRepository.findByCourse(StudentCourseStatus.ENROLLED, year, sem, code));
+
+            List<StudentCourse> realStudentEnrollments = enrollments.stream()
+                    .filter(enrollment -> !isDemoStudent(enrollment.getStudent()))
+                    .toList();
+            for (Row row : buildRows(realStudentEnrollments, course, assignment.getBatch(), assignment.getSection())) {
+                if (!"URGENT_REVIEW".equals(row.eval.level) && !"MONITOR".equals(row.eval.level)) continue;
+                warnings.add(new EarlyWarningStudent(
+                        course.getDepartment() != null && !course.getDepartment().isBlank()
+                                ? course.getDepartment()
+                                : course.getProgramName(),
+                        assignment.getBatch(),
+                        assignment.getSection(),
+                        course.getCourseCode(),
+                        course.getCourseTitle(),
+                        isLab(course),
+                        term,
+                        row.student.getStudentId(),
+                        row.student.getFullName(),
+                        row.student.getEmail(),
+                        row.eval.level,
+                        row.eval.overall,
+                        row.scores.get("attendance"),
+                        row.eval.alerts,
+                        row.scores));
+            }
+        }
+
+        warnings.sort(Comparator
+                .comparingInt((EarlyWarningStudent warning) -> "URGENT_REVIEW".equals(warning.level()) ? 0 : 1)
+                .thenComparing(EarlyWarningStudent::department, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))
+                .thenComparing(EarlyWarningStudent::batch, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(EarlyWarningStudent::section, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(EarlyWarningStudent::courseCode, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))
+                .thenComparing(EarlyWarningStudent::studentName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
+        return warnings;
     }
 
     // ============================================================ section view
@@ -397,6 +450,11 @@ public class PerformanceService {
         return course.getCourseTitle() != null && LAB_TITLE.matcher(course.getCourseTitle()).find();
     }
 
+    private boolean isDemoStudent(Student student) {
+        String studentId = student.getStudentId();
+        return studentId != null && studentId.regionMatches(true, 0, "DEMO_", 0, 5);
+    }
+
     /** Theory: letter of the section (42_A -> A). Lab: the lab section (A1). */
     private String sectionKey(StudentCourse sc, boolean lab) {
         if (lab) return sc.getLabSection() == null ? "" : sc.getLabSection().trim();
@@ -419,6 +477,16 @@ public class PerformanceService {
         boolean admin = auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
         if (admin) return assignmentRepository.findAllForTerm(year, sem);
 
+        return facultyAssignments(auth, year, sem);
+    }
+
+    private List<CourseAssignment> facultyAssignments(String year, String sem) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not signed in.");
+        return facultyAssignments(auth, year, sem);
+    }
+
+    private List<CourseAssignment> facultyAssignments(Authentication auth, String year, String sem) {
         Faculty faculty = facultyRepository.findByEmployeeId(auth.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Faculty not found."));
         return assignmentRepository.findForFaculty(faculty.getId(), year, sem);

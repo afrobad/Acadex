@@ -26,10 +26,11 @@ export async function apiRequest(path, options = {}) {
         : await res.text();
 
     if (!res.ok) {
+        const message = typeof data === 'object'
+            ? (data.message || data.error || `HTTP ${res.status}`)
+            : (data || `HTTP ${res.status}`);
         throw new Error(
-            typeof data === 'object'
-                ? (data.message || data.error || `HTTP ${res.status}`)
-                : (data || `HTTP ${res.status}`)
+            res.status === 401 ? `HTTP 401: ${message}` : message
         );
     }
 
